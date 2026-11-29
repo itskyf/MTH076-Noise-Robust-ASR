@@ -1,0 +1,86 @@
+// Dependency order (mutating hooks: `fix`, `pre-commit`):
+// - Auto-fixing linter: formatter (formatter normalizes linter edits)
+// - Formatter: read-only linter (lint checks the final formatted file)
+// `hooks["check"]` clears `depends` so read-only/CI checks run in parallel
+
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
+
+steps {
+  // Data Formats
+  ["tombi-format"] = Builtins.tombi_format
+  ["tombi"] = (Builtins.tombi) {
+    depends = "tombi-format"
+  }
+
+  // JavaScript/TypeScript
+  ["biome"] = (Builtins.biome) {
+    depends = "rumdl"
+    glob = super.glob + List("**/*.md", "**/*.yml", "**/*.yaml")
+  }
+
+  // Markdown
+  ["rumdl"] = Builtins.rumdl
+
+  // Python
+  ["ruff"] = Builtins.ruff
+  ["ruff-format"] = (Builtins.ruff_format) {
+    depends = "ruff"
+  }
+  ["ty"] = (Builtins.ty) {
+    depends = "ruff-format"
+  }
+
+  // Secrets
+  ["kingfisher"] = Builtins.kingfisher
+
+  // Shell
+  ["shfmt"] = Builtins.shfmt
+  ["shellcheck"] = (Builtins.shellcheck) {
+    depends = "shfmt"
+  }
+
+  // Special Purpose
+  ["byte-order-marker"] = Builtins.byte_order_marker
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["destroyed-symlinks"] = Builtins.destroyed_symlinks
+  ["detect-private-key"] = Builtins.detect_private_key
+  ["fix-smart-quotes"] = Builtins.fix_smart_quotes
+  ["forbid-submodules"] = Builtins.forbid_submodules
+  ["mixed-line-ending"] = Builtins.mixed_line_ending
+  ["newlines"] = Builtins.newlines
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+
+  // Typst
+  ["typstyle"] = new Step {
+    glob = List("*.typ")
+    check = "typstyle --check {{files}}"
+    fix = "typstyle --inplace {{files}}"
+    batch = true
+  }
+}
+
+hooks {
+  ["check"] {
+    steps {
+      for (name, step in module.steps) {
+        when (step is Step && !step.depends.isEmpty) {
+          [name] = (step) {
+            depends = List()
+          }
+        }
+      }
+    }
+  }
+
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}

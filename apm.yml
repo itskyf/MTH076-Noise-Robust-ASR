@@ -1,0 +1,46 @@
+name: mth076
+version: 1.0.0
+description: APM project for mth076
+author: Kỳ
+targets:
+  - antigravity
+  - claude
+  - codex
+dependencies:
+  apm: []
+  mcp: []
+includes: auto
+scripts: {}
+devDependencies:
+  apm:
+    - apcamargo/typst-skills/typst-author#main
+    - googlecolab/google-colab-cli/skills/colab-operator#v0.8.0
+  mcp:
+    - name: zai-mcp-server
+      registry: false
+      transport: stdio
+      command: npx
+      args:
+        - --yes
+        - "@z_ai/mcp-server@latest"
+      env:
+        Z_AI_API_KEY: ${Z_AI_API_KEY}
+        Z_AI_MODE: ZAI
+    - name: web-search-prime
+      registry: false
+      transport: http
+      url: https://api.z.ai/api/mcp/web_search_prime/mcp
+      headers:
+        Authorization: Bearer ${Z_AI_API_KEY}
+    - name: web-reader
+      registry: false
+      transport: http
+      url: https://api.z.ai/api/mcp/web_reader/mcp
+      headers:
+        Authorization: Bearer ${Z_AI_API_KEY}
+    - name: zread
+      registry: false
+      transport: http
+      url: https://api.z.ai/api/mcp/zread/mcp
+      headers:
+        Authorization: Bearer ${Z_AI_API_KEY}
