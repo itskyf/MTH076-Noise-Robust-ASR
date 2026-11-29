@@ -1,0 +1,38 @@
+[project]
+name = "mth076"
+requires-python = ">= 3.13"
+authors = [{ name = "Kỳ", email = "40734986+itskyf@users.noreply.github.com" }]
+dependencies = [
+  "torch>=2.15.0,<3",
+]
+dynamic = ["version"]
+
+[dependency-groups]
+dev = [
+  "google-colab-cli>=0.8.0,<0.9",
+  "ipykernel>=7.4.0,<8",
+  "pytest>=9.2.0,<10",
+  "pytest-asyncio>=1.5.0,<2",
+]
+
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.pypi-dependencies]
+mth076 = { path = ".", editable = true }
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+
+[tool.pixi.tasks]
+
+[tool.pixi.dependencies]
+cxx-compiler = ">=2.0.0,<3"
+ffmpeg = ">=9.1.0,<10"
+python = ">=3.13,<3.14"
