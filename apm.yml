@@ -13,8 +13,9 @@ includes: auto
 scripts: {}
 devDependencies:
   apm:
-    - apcamargo/typst-skills/typst-author#main
+    - apcamargo/typst-skills/touying-author#main
     - googlecolab/google-colab-cli/skills/colab-operator#v0.8.0
+    - lucifer1004/claude-skill-typst#main
   mcp:
     - name: zai-mcp-server
       registry: false

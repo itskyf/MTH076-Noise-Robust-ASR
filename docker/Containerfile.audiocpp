@@ -1,0 +1,13 @@
+FROM ghcr.io/0xshug0/audio.cpp:full-cuda13-20261129-8536575@sha256:a9a2518c259ba5e7b96b0799ee0e0549e2775d5375673ae9a977e6f17eb57cf0 AS base
+
+FROM base AS server
+
+USER root
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        libespeak-ng1 \
+        espeak-ng-data \
+    && rm --force --recursive /var/lib/apt/lists/*
+
+USER ubuntu

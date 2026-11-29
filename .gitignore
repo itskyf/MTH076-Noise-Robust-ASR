@@ -2,6 +2,7 @@
 .claude/
 .codex/
 .mcp.json
+data/
 
 ###------------------###
 ###  GitHub: Python  ###
