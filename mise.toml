@@ -9,3 +9,21 @@ rumdl = "latest"
 ty = "latest"
 typst = "latest"
 typstyle = "latest"
+
+[tasks.doc]
+description = "Compile or watch Typst documents"
+sources = ["docs/{{ usage.target }}/**/*"]
+outputs = []
+usage = '''
+arg "<target>" help="Document target" {
+  choices "slide" "report"
+}
+arg "[command]" default="compile" help="Typst subcommand" {
+  choices "compile" "watch"
+}
+flag "--handout" help="Build static handout PDF (slide only)"
+'''
+run = [
+  "mkdir --parents data/submission",
+  "typst {{ usage.command }}{% if usage.handout %} --input handout=true{% endif %} docs/{{ usage.target }}/main.typ data/submission/Nhom6_{{ usage.target }}.pdf",
+]
