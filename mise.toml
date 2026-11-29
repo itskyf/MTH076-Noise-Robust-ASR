@@ -1,7 +1,11 @@
 [tools]
+docker-compose = "latest"
+"github:immanuwell/dockerfile-roast" = "latest"
 hk = "latest"
 kingfisher = "latest"
 pixi = "latest"
 ruff = "latest"
 rumdl = "latest"
 ty = "latest"
+typst = "latest"
+typstyle = "latest"

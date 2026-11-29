@@ -13,6 +13,9 @@ steps {
     depends = "tombi-format"
   }
 
+  // Infrastructure
+  ["droast"] = Builtins.droast
+
   // JavaScript/TypeScript
   ["biome"] = (Builtins.biome) {
     depends = "rumdl"
