@@ -249,7 +249,7 @@
   - Cần nhãn để huấn luyện bộ ước lượng, nhưng lúc chạy không cần bản chép đúng. Tối đa 3 lần nhận dạng, bằng Conf-OA.
   - Ý tưởng gần với hai hướng đã có: dự đoán trọng số từ đặc trưng âm học (Cui; Huang) và ước lượng WER không cần tham chiếu (e-WER, NoRefER).
 ]
-#box-note[#text(size: 15pt)[*Chưa cài đặt, chưa kiểm chứng.* Để kiểm chứng, cần so với OA cố định, Conf-OA và oracle trên cùng tập ứng viên, với người nói chưa dùng khi huấn luyện.]]
+#box-note[#text(size: 15pt)[*Bước tiếp theo:* So sánh với OA cố định, Conf-OA và oracle trên cùng tập trọng số ứng viên, dùng dữ liệu của những người nói ngoài tập huấn luyện.]]
 
 == Kết luận
 
