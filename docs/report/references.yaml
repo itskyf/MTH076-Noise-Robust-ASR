@@ -1,0 +1,1420 @@
+artifacts:
+  type: article
+  title: "How bad are artifacts?: Analyzing the impact of speech enhancement errors on ASR"
+  author:
+    [
+      "Iwamoto, Kazuma",
+      "Ochiai, Tsubasa",
+      "Delcroix, Marc",
+      "Ikeshita, Rintaro",
+      "Sato, Hiroshi",
+      "Araki, Shoko",
+      "Katagiri, Shigeru",
+    ]
+  page-range: 5418–5422
+  serial-number:
+    doi: "10.21437/interspeech.2022-318"
+  url: "https://www.isca-archive.org/interspeech_2022/iwamoto22_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech 2022"
+  date: 2022
+
+asrsurvey:
+  type: article
+  title: "End-to-End Speech Recognition: A Survey"
+  author:
+    [
+      "Prabhavalkar, Rohit",
+      "Hori, Takaaki",
+      "Sainath, Tara N.",
+      "Schlüter, Ralf",
+      "Watanabe, Shinji",
+    ]
+  page-range: 325–351
+  serial-number:
+    doi: "10.1109/taslp.2023.3328283"
+  url: "https://doi.org/10.1109/taslp.2023.3328283"
+  parent:
+    title: "IEEE/ACM Transactions on Audio, Speech, and Language Processing"
+    volume: 32
+  date: 2024
+
+audiocharacter:
+  type: article
+  title: "Optimizing Vietnamese Speech Recognition Models Through Dataset-Level Audio and Speech Characteristics"
+  author: ["Gia, Kiet", "Huynh, Tin", "Hoang, Kiem"]
+  page-range: 1–21
+  serial-number:
+    doi: "10.1145/3797912"
+  url: "https://dl.acm.org/doi/10.1145/3797912"
+  parent:
+    title: "ACM Transactions on Asian and Low-Resource Language Information Processing"
+    volume: 25
+    issue: 4
+  date: 2026
+
+avb:
+  type: article
+  title: "Assessing True Generalisability of Audio-Visual Speech Recognisers"
+  author: ["Lin, Zhaofeng", "Petridis, Stavros", "Pantic, Maja", "Harte, Naomi"]
+  page-range: 3208–3216
+  serial-number:
+    doi: "10.21437/interspeech.2026-2583"
+  url: "https://www.isca-archive.org/interspeech_2026/lin26m_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2026
+
+avhubert:
+  type: article
+  title: "Learning Audio-Visual Speech Representation by Masked Multimodal Cluster Prediction"
+  author:
+    [
+      "Shi, Bowen",
+      "Hsu, Wei-Ning",
+      "Lakhotia, Kushal",
+      "Mohamed, Abdelrahman",
+    ]
+  url: "https://openreview.net/pdf/db3061a63dfde7babf9a5fa76d250390f56b8771.pdf"
+  parent:
+    type: proceedings
+    title: "International Conference on Learning Representations"
+  date: 2022
+
+beamform:
+  type: article
+  title: "Neural network based spectral mask estimation for acoustic beamforming"
+  author: ["Heymann, Jahn", "Drude, Lukas", "Haeb-Umbach, Reinhold"]
+  page-range: 196–200
+  serial-number:
+    doi: "10.1109/icassp.2016.7471664"
+  url: "https://doi.org/10.1109/icassp.2016.7471664"
+  parent:
+    type: proceedings
+    title: "2016 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2016
+
+cav:
+  type: article
+  title: "Multi-Task Corrupted Prediction for Learning Robust Audio-Visual Speech Representation"
+  author:
+    [
+      "Kim, Sungnyun",
+      "Cho, Sungwoo",
+      "Bae, Sangmin",
+      "Jang, Kangwook",
+      "Yun, Se-Young",
+    ]
+  url: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/a452a7c6c463e4ae8fbdc614c6e983e6-Abstract-Conference.html"
+  parent:
+    type: proceedings
+    title: "International Conference on Learning Representations"
+  date: 2025
+
+cleanmel:
+  type: article
+  title: "CleanMel: Mel-Spectrogram Enhancement for Improving Both Speech Quality and ASR"
+  author:
+    [
+      "Shao, Nian",
+      "Zhou, Rui",
+      "Wang, Pengyu",
+      "Li, Xian",
+      "Fang, Ying",
+      "Yang, Yujie",
+      "Li, Xiaofei",
+    ]
+  page-range: 3202–3214
+  serial-number:
+    doi: "10.1109/taslpro.2025.3592333"
+  url: "https://doi.org/10.1109/taslpro.2025.3592333"
+  parent:
+    title: "IEEE Transactions on Audio, Speech and Language Processing"
+    volume: 33
+  date: 2025
+
+clearer:
+  type: article
+  title: "ClearerVoice-Studio: Bridging Advanced Speech Processing Research and Practical Deployment"
+  author: ["Zhao, Shengkui", "Pan, Zexu", "Ma, Bin"]
+  page-range: 2980–2984
+  serial-number:
+    doi: "10.21437/interspeech.2025-680"
+  url: "https://www.isca-archive.org/interspeech_2025/zhao25f_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+conf:
+  type: article
+  title: "Training-Free Intelligibility-Guided Observation Addition for Noisy ASR"
+  author:
+    [
+      "Li, Haoyang",
+      "Liu, Changsong",
+      "Rao, Wei",
+      "Shi, Hao",
+      "Sakti, Sakriani",
+      "Chng, Eng Siong",
+    ]
+  page-range: 3138–3143
+  serial-number:
+    doi: "10.21437/Interspeech.2026-1096"
+  url: "https://www.isca-archive.org/interspeech_2026/li26s_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2026
+
+dash:
+  type: article
+  title: "DASH: Dual-View Self-Distillation with Multi-Layer Hidden Representations for Robust Speech Recognition"
+  author:
+    [
+      "Baik, Jaeeun",
+      "Shin, Ui-Hyeop",
+      "Lee, Jiwon",
+      "Jeong, Woocheol",
+      "Park, Hyung-Min",
+    ]
+  serial-number:
+    doi: "10.21437/Interspeech.2026-3232"
+  url: "https://www.isca-archive.org/interspeech_2026/baik26_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2026
+
+dmsuta:
+  type: article
+  title: "Dynamic Model-Bank Test-Time Adaptation for Automatic Speech Recognition"
+  author:
+    [
+      "Wang, Yanshuo",
+      "Zhou, Yanghao",
+      "Lin, Yukang",
+      "Chen, Haoxing",
+      "Zhang, Jin",
+      "Zhu, Wentao",
+      "Hong, Jie",
+      "Li, Xuesong",
+    ]
+  serial-number:
+    doi: "10.18653/v1/2025.emnlp-main.1107"
+  url: "https://aclanthology.org/2025.emnlp-main.1107/"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing"
+  date: 2025
+
+dsuta:
+  type: article
+  title: "Continual Test-time Adaptation for End-to-end Speech Recognition on Noisy Speech"
+  author: ["Lin, Guan-Ting", "Huang, Wei Ping", "Lee, Hung-yi"]
+  serial-number:
+    doi: "10.18653/v1/2024.emnlp-main.1116"
+  url: "https://aclanthology.org/2024.emnlp-main.1116/"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing"
+  date: 2024
+
+ebats:
+  type: article
+  title: "E-BATS: Efficient Backpropagation-Free Test-Time Adaptation for Speech Foundation Models"
+  author:
+    [
+      "Dong, Jiaheng",
+      "Jia, Hong",
+      "Chatterjee, Soumyajit",
+      "Ghosh, Abhirup",
+      "Bailey, James",
+      "Dang, Ting",
+    ]
+  page-range: 156512–156539
+  serial-number:
+    doi: "10.52202/085713-4714"
+  url: "https://proceedings.neurips.cc/paper_files/paper/2025/hash/ce6326ac4794bb04d5eb16f597446baf-Abstract-Conference.html"
+  parent:
+    type: proceedings
+    title: "Advances in Neural Information Processing Systems"
+    volume: 38
+  date: 2025
+
+hyporadise:
+  type: article
+  title: "HyPoradise: An Open Baseline for Generative Speech Recognition with Large Language Models"
+  author:
+    [
+      "Chen, Chen",
+      "Hu, Yuchen",
+      "Yang, Chao-Han Huck",
+      "Siniscalchi, Sabato Marco",
+      "Chen, Pin-Yu",
+      "Chng, Eng-Siong",
+    ]
+  page-range: 31665–31688
+  serial-number:
+    doi: "10.52202/075280-1375"
+  url: "https://proceedings.neurips.cc/paper_files/paper/2023/hash/6492267465a7ac507be1f9fd1174e78d-Abstract-Datasets_and_Benchmarks.html"
+  parent:
+    type: proceedings
+    title: "Advances in Neural Information Processing Systems 36"
+  date: 2023
+
+latent:
+  type: article
+  title: "Latent-Level Enhancement With Flow Matching for Robust Automatic Speech Recognition"
+  author: ["Yang, Da-Hee", "Chang, Joon-Hyuk"]
+  page-range: 589–593
+  serial-number:
+    doi: "10.1109/lsp.2026.3653238"
+  url: "https://doi.org/10.1109/lsp.2026.3653238"
+  parent:
+    title: "IEEE Signal Processing Letters"
+    volume: 33
+  date: 2026
+
+li2014:
+  type: article
+  title: "An Overview of Noise-Robust Automatic Speech Recognition"
+  author: ["Li, Jinyu", "Deng, Li", "Gong, Yifan", "Haeb-Umbach, Reinhold"]
+  page-range: 745–777
+  serial-number:
+    doi: "10.1109/taslp.2014.2304637"
+  url: "https://doi.org/10.1109/taslp.2014.2304637"
+  parent:
+    title: "IEEE/ACM Transactions on Audio, Speech, and Language Processing"
+    volume: 22
+    issue: 4
+  date: 2014
+
+masuyama:
+  type: article
+  title: "An end-to-end integration of speech separation and recognition with self-supervised learning representation"
+  author:
+    [
+      "Masuyama, Yoshiki",
+      "Chang, Xuankai",
+      "Zhang, Wangyou",
+      "Cornell, Samuele",
+      "Wang, Zhong-Qiu",
+      "Ono, Nobutaka",
+      "Qian, Yanmin",
+      "Watanabe, Shinji",
+    ]
+  page-range: 101813
+  serial-number:
+    doi: "10.1016/j.csl.2025.101813"
+  url: "https://doi.org/10.1016/j.csl.2025.101813"
+  parent:
+    title: "Computer Speech & Language"
+    volume: 95
+  date: 2026
+
+meeteval:
+  type: article
+  title: "MeetEval: A Toolkit for Computation of Word Error Rates for Meeting Transcription Systems"
+  author:
+    [
+      "von Neumann, Thilo",
+      "Boeddeker, Christoph",
+      "Delcroix, Marc",
+      "Haeb-Umbach, Reinhold",
+    ]
+  page-range: 27–32
+  serial-number:
+    doi: "10.21437/CHiME.2023-6"
+  url: "https://www.isca-archive.org/chime_2023/neumann23_chime.html"
+  parent:
+    type: proceedings
+    title: "7th International Workshop on Speech Processing in Everyday Environments (CHiME)"
+  date: 2023
+
+meetreview:
+  type: article
+  title: "Recent trends in distant conversational speech recognition: A review of CHiME-7 and 8 DASR challenges"
+  author:
+    [
+      "Cornell, Samuele",
+      "Boeddeker, Christoph",
+      "Park, Taejin",
+      "Huang, He",
+      "Raj, Desh",
+      "Wiesner, Matthew",
+      "Masuyama, Yoshiki",
+      "Chang, Xuankai",
+      "Wang, Zhong-Qiu",
+      "Squartini, Stefano",
+      "Garcia, Paola",
+      "Watanabe, Shinji",
+    ]
+  page-range: 101901
+  serial-number:
+    doi: "10.1016/j.csl.2025.101901"
+  url: "https://doi.org/10.1016/j.csl.2025.101901"
+  parent:
+    title: "Computer Speech & Language"
+    volume: 97
+  date: 2026
+
+meetsurvey:
+  type: article
+  title: "Survey of end-to-end multi-speaker automatic speech recognition for monaural audio"
+  author: ["He, Xinlu", "Whitehill, Jacob"]
+  page-range: 101925
+  serial-number:
+    doi: "10.1016/j.csl.2025.101925"
+  url: "https://doi.org/10.1016/j.csl.2025.101925"
+  parent:
+    title: "Computer Speech & Language"
+    volume: 99
+  date: 2026
+
+monodecouple:
+  type: article
+  title: "Towards decoupling frontend enhancement and backend recognition in monaural robust ASR"
+  author: ["Yang, Yufeng", "Pandey, Ashutosh", "Wang, DeLiang"]
+  page-range: 101821
+  serial-number:
+    doi: "10.1016/j.csl.2025.101821"
+  url: "https://doi.org/10.1016/j.csl.2025.101821"
+  parent:
+    title: "Computer Speech & Language"
+    volume: 95
+  date: 2026
+
+multidecouple:
+  type: article
+  title: "Elevating robust multi-talker ASR by decoupling speaker separation and speech recognition"
+  author:
+    [
+      "Yang, Yufeng",
+      "Taherian, Hassan",
+      "Kalkhorani, Vahid Ahmadi",
+      "Wang, DeLiang",
+    ]
+  page-range: 103427
+  serial-number:
+    doi: "10.1016/j.specom.2026.103427"
+  url: "https://doi.org/10.1016/j.specom.2026.103427"
+  parent:
+    title: "Speech Communication"
+    volume: 182
+  date: 2026
+
+mvdrgcn:
+  type: article
+  title: "Multi-Channel Speech Enhancement using a Minimum Variance Distortionless Response Beamformer based on Graph Convolutional Network"
+  author:
+    [
+      "Nguyen, Huu Binh",
+      "Duong, Van Hai",
+      "Bui, Tien Dat",
+      "Hoang, Ngoc Chau",
+      "Nguyen, Quoc Cuong",
+    ]
+  serial-number:
+    doi: "10.14569/IJACSA.2022.0131088"
+  url: "https://thesai.org/Publications/ViewPaper?Code=IJACSA&Issue=10&SerialNo=88&Volume=13"
+  parent:
+    title: "International Journal of Advanced Computer Science and Applications"
+    volume: 13
+    issue: 10
+  date: 2022
+
+phoasr:
+  type: article
+  title: "Vietnamese Automatic Speech Recognition: A Revisit"
+  author: ["Vu, Thi", "Nguyen, Linh The", "Nguyen, Dat Quoc"]
+  serial-number:
+    doi: "10.18653/v1/2026.findings-eacl.345"
+  url: "https://aclanthology.org/2026.findings-eacl.345/"
+  parent:
+    type: proceedings
+    title: "Findings of the Association for Computational Linguistics: EACL"
+  date: 2026
+
+phowhisper:
+  type: article
+  title: "PhoWhisper: Automatic Speech Recognition for Vietnamese"
+  author: ["Le, Thanh-Thien", "Nguyen, Linh The", "Nguyen, Dat Quoc"]
+  url: "https://openreview.net/pdf?id=qsif2awK2L"
+  parent:
+    type: proceedings
+    title: "Tiny Papers at ICLR"
+  date: 2024
+
+pit:
+  type: article
+  title: "Permutation invariant training of deep models for speaker-independent multi-talker speech separation"
+  author: ["Yu, Dong", "Kolbæk, Morten", "Tan, Zheng-Hua", "Jensen, Jesper"]
+  page-range: 241–245
+  serial-number:
+    doi: "10.1109/icassp.2017.7952154"
+  url: "https://doi.org/10.1109/icassp.2017.7952154"
+  parent:
+    type: proceedings
+    title: "2017 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2017
+
+pixit:
+  type: article
+  title: "PixIT: Joint Training of Speaker Diarization and Speech Separation from Real-world Multi-speaker Recordings"
+  author:
+    [
+      "Kalda, Joonas",
+      "Pagés, Clément",
+      "Marxer, Ricard",
+      "Alumäe, Tanel",
+      "Bredin, Hervé",
+    ]
+  page-range: 115–122
+  serial-number:
+    doi: "10.21437/odyssey.2024-17"
+  url: "https://www.isca-archive.org/odyssey_2024/kalda24_odyssey.html"
+  parent:
+    type: proceedings
+    title: "The Speaker and Language Recognition Workshop (Odyssey)"
+  date: 2024
+
+quark:
+  type: misc
+  title: "QuarkAudio Technical Report"
+  author:
+    [
+      "Liu, Chengwei",
+      "Yan, Haoyin",
+      "Xue, Shaofei",
+      "Liang, Xiaotao",
+      "Chen, Xiaofu",
+      "Gong, Bin",
+      "Xue, Zheng",
+      "Song, Gang",
+    ]
+  note: "Báo cáo kỹ thuật, arXiv:2512.20151"
+  serial-number:
+    doi: "10.48550/arXiv.2512.20151"
+  url: "https://arxiv.org/abs/2512.20151"
+  date: 2025
+
+robustger:
+  type: article
+  title: "Large Language Models are Efficient Learners of Noise-Robust Speech Recognition"
+  author:
+    [
+      "Hu, Yuchen",
+      "Chen, Chen",
+      "Yang, Chao-Han Huck",
+      "Li, Ruizhe",
+      "Zhang, Chao",
+      "Chen, Pin-Yu",
+      "Chng, Eng Siong",
+    ]
+  url: "https://proceedings.iclr.cc/paper_files/paper/2024/hash/13f80f05afe56daf8b65fc4384ab6d09-Abstract-Conference.html"
+  parent:
+    type: proceedings
+    title: "International Conference on Learning Representations"
+  date: 2024
+
+robustreal:
+  type: article
+  title: "Speech recognition in adverse conditions: synthetic transformations and real environmental noise"
+  author: ["Katkov, Sergei", "Liotta, Antonio", "Vietti, Alessandro"]
+  serial-number:
+    doi: "10.1186/s13636-026-00458-1"
+  url: "https://doi.org/10.1186/s13636-026-00458-1"
+  parent:
+    title: "Journal on Audio, Speech, and Music Processing"
+    volume: 2026
+    issue: 1
+  date: 2026
+
+rspin:
+  type: article
+  title: "R-Spin: Efficient Speaker and Noise-invariant Representation Learning with Acoustic Pieces"
+  author: ["Chang, Heng-Jui", "Glass, James"]
+  serial-number:
+    doi: "10.18653/v1/2024.naacl-long.36"
+  url: "https://aclanthology.org/2024.naacl-long.36/"
+  parent:
+    type: proceedings
+    title: "Proceedings of NAACL-HLT, Volume 1: Long Papers"
+  date: 2024
+
+sisdr:
+  type: article
+  title: "SDR – Half-baked or Well Done?"
+  author:
+    [
+      "Le Roux, Jonathan",
+      "Wisdom, Scott",
+      "Erdogan, Hakan",
+      "Hershey, John R.",
+    ]
+  page-range: 626–630
+  serial-number:
+    doi: "10.1109/icassp.2019.8683855"
+  url: "https://doi.org/10.1109/icassp.2019.8683855"
+  parent:
+    type: proceedings
+    title: "ICASSP 2019 - 2019 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2019
+
+sot:
+  type: article
+  title: "Serialized Output Training for End-to-End Overlapped Speech Recognition"
+  author:
+    [
+      "Kanda, Naoyuki",
+      "Gaur, Yashesh",
+      "Wang, Xiaofei",
+      "Meng, Zhong",
+      "Yoshioka, Takuya",
+    ]
+  page-range: 2797–2801
+  serial-number:
+    doi: "10.21437/Interspeech.2020-999"
+  url: "https://www.isca-archive.org/interspeech_2020/kanda20b_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2020
+
+specaugment:
+  type: article
+  title: "SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition"
+  author:
+    [
+      "Park, Daniel S.",
+      "Chan, William",
+      "Zhang, Yu",
+      "Chiu, Chung-Cheng",
+      "Zoph, Barret",
+      "Cubuk, Ekin D.",
+      "Le, Quoc V.",
+    ]
+  page-range: 2613–2617
+  serial-number:
+    doi: "10.21437/Interspeech.2019-2680"
+  url: "https://www.isca-archive.org/interspeech_2019/park19e_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2019
+
+speechbench:
+  type: article
+  title: "Speech Robust Bench: A Robustness Benchmark For Speech Recognition"
+  author:
+    [
+      "Shah, Muhammad",
+      "Solans Noguero, David",
+      "Heikkilä, Mikko",
+      "Raj, Bhiksha",
+      "Kourtellis, Nicolas",
+    ]
+  url: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/605e02ae04cba1ebf6a08206299e76b9-Abstract-Conference.html"
+  parent:
+    type: proceedings
+    title: "International Conference on Learning Representations"
+  date: 2025
+
+ssa:
+  type: article
+  title: "Speaker Targeting via Self-Speaker Adaptation for Multi-talker ASR"
+  author:
+    [
+      "Wang, Weiqing",
+      "Park, Taejin",
+      "Medennikov, Ivan",
+      "Wang, Jinhan",
+      "Dhawan, Kunal",
+      "Huang, He",
+      "Rao Koluguri, Nithin",
+      "Balam, Jagadeesh",
+      "Ginsburg, Boris",
+    ]
+  page-range: 5498–5502
+  serial-number:
+    doi: "10.21437/interspeech.2025-2142"
+  url: "https://www.isca-archive.org/interspeech_2025/wang25y_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+superm2m:
+  type: article
+  title: "SuperM2M: Supervised and mixture-to-mixture co-learning for speech enhancement and noise-robust ASR"
+  author: ["Wang, Zhong-Qiu"]
+  page-range: 107408
+  serial-number:
+    doi: "10.1016/j.neunet.2025.107408"
+  url: "https://doi.org/10.1016/j.neunet.2025.107408"
+  parent:
+    title: "Neural Networks"
+    volume: 188
+  date: 2025
+
+surgery:
+  type: article
+  title: "Convolutional recurrent neural network with attention for Vietnamese speech to text problem in the operating room"
+  author:
+    [
+      "Trinh, Tan Dat",
+      "Le, Tran Anh Dang",
+      "Vu, Ngoc Thanh Sang",
+      "Le, Nhi Lam Thuy",
+      "Pham, The Bao",
+    ]
+  page-range: 294–314
+  serial-number:
+    doi: "10.1504/IJIIDS.2021.116476"
+  url: "https://www.inderscience.com/info/inarticle.php?artid=116476"
+  parent:
+    title: "International Journal of Intelligent Information and Database Systems"
+    volume: 14
+    issue: 3
+  date: 2021
+
+unise:
+  type: article
+  title: "UniSE: A Unified Framework for Decoder-Only Autoregressive LM-Based Speech Enhancement"
+  author:
+    [
+      "Yan, Haoyin",
+      "Liu, Chengwei",
+      "Xue, Shaofei",
+      "Liang, Xiaotao",
+      "Liu, Yinghao",
+      "Kong, Yuxiang",
+      "Xue, Zheng",
+    ]
+  page-range: 1784–1789
+  serial-number:
+    doi: "10.21437/interspeech.2026-192"
+  url: "https://www.isca-archive.org/interspeech_2026/yan26_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2026
+
+viasr:
+  type: article
+  title: "ViASR: A Novel Benchmark Dataset and Methods for Vietnamese Automatic Speech Recognition"
+  author:
+    [
+      "Nguyen, Binh",
+      "Huynh, Son",
+      "Tran, Quoc Khanh",
+      "Tran-Hoai, An Le",
+      "Nguyen, Trong An",
+      "Tran, Nguyen Tung Doan",
+      "Thi, Thuy An Phan",
+      "Nguyen, Le Thanh",
+      "Nguyen, Hieu Nghia",
+      "Huynh, Dang",
+    ]
+  page-range: 387–397
+  url: "https://aclanthology.org/2023.paclic-1.38/"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 37th Pacific Asia Conference on Language, Information and Computation"
+  date: 2023
+
+vic:
+  type: article
+  title: "HuBERT-VIC: Improving Noise-Robust Automatic Speech Recognition of Speech Foundation Model via Variance-Invariance-Covariance Regularization"
+  author: ["Ahn, Hyebin", "Jang, Kangwook", "Kim, Hoirin"]
+  page-range: 3419–3423
+  serial-number:
+    doi: "10.21437/interspeech.2025-397"
+  url: "https://www.isca-archive.org/interspeech_2025/ahn25_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+vietasr:
+  type: article
+  title: "VietASR: Achieving Industry-level Vietnamese ASR with 50-hour labeled data and Large-Scale Speech Pretraining"
+  author:
+    [
+      "Zhuo, Jianheng",
+      "Yang, Yifan",
+      "Shao, Yiwen",
+      "Xu, Yong",
+      "Yu, Dong",
+      "Yu, Kai",
+      "Chen, Xie",
+    ]
+  page-range: 1163–1167
+  serial-number:
+    doi: "10.21437/Interspeech.2025-398"
+  url: "https://www.isca-archive.org/interspeech_2025/zhuo25_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+vietnoise:
+  type: article
+  title: "Improving acoustic modeling for Vietnamese speech recognition via noise modeling"
+  author: ["Nguyễn, Thu Phương", "Nguyễn, Thị Dung", "Nguyễn, Quốc Bảo"]
+  page-range: 83–91
+  serial-number:
+    doi: "10.56824/vujs.2025a0118a"
+  url: "https://vujs.vn/all-issues/copy/A.0118-2025"
+  parent:
+    title: "Vinh University Journal of Science: Natural Science, Engineering and Technology"
+    volume: 54
+    issue: "4A"
+  date: 2025
+
+vinp:
+  type: article
+  title: "VINP: Variational Bayesian Inference With Neural Speech Prior for Joint ASR-Effective Speech Dereverberation and Blind RIR Identification"
+  author: ["Wang, Pengyu", "Fang, Ying", "Li, Xiaofei"]
+  serial-number:
+    doi: "10.1109/TASLPRO.2025.3622947"
+  url: "https://doi.org/10.1109/TASLPRO.2025.3622947"
+  parent:
+    title: "IEEE Transactions on Audio, Speech and Language Processing"
+  date: 2025
+
+visqa:
+  type: article
+  title: "ViSQA: A benchmark dataset and baseline models for Vietnamese spoken question answering"
+  author:
+    [
+      "Le, Trong Minh",
+      "Nguyen, Duc Thinh",
+      "Nguyen, Khanh Tho Loc",
+      "Le, Van Quan",
+      "Ngo, Duc Tam",
+      "Le, Hoang Son",
+    ]
+  page-range: e0340771
+  serial-number:
+    doi: "10.1371/journal.pone.0340771"
+  url: "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0340771"
+  parent:
+    title: "PLOS One"
+    volume: 21
+    issue: 1
+  date: 2026
+
+vivos:
+  type: misc
+  title: "VIVOS: Vietnamese Speech Corpus for ASR"
+  author: ["Luong, Hieu-Thi", "Vu, Hai-Quan"]
+  note: "Bộ dữ liệu trên Zenodo"
+  serial-number:
+    doi: "10.5281/zenodo.7068130"
+  url: "https://zenodo.org/records/7068130"
+  date: 2016
+
+vlsp:
+  type: misc
+  title: "Automatic Speech Recognition for Vietnamese"
+  author:
+    - name: "Association for Vietnamese Language and Speech Processing"
+  note: "Giao thức đánh giá VLSP 2020"
+  url: "https://vlsp.org.vn/vlsp2020/eval/asr"
+  date: 2020
+
+wavlm:
+  type: article
+  title: "WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing"
+  author:
+    [
+      "Chen, Sanyuan",
+      "Wang, Chengyi",
+      "Chen, Zhengyang",
+      "Wu, Yu",
+      "Liu, Shujie",
+      "Chen, Zhuo",
+      "Li, Jinyu",
+      "Kanda, Naoyuki",
+      "Yoshioka, Takuya",
+      "Xiao, Xiong",
+      "Wu, Jian",
+      "Zhou, Long",
+      "Ren, Shuo",
+      "Qian, Yanmin",
+      "Qian, Yao",
+      "Wu, Jian",
+      "Zeng, Michael",
+      "Yu, Xiangzhan",
+      "Wei, Furu",
+    ]
+  page-range: 1505–1518
+  serial-number:
+    doi: "10.1109/jstsp.2022.3188113"
+  url: "https://doi.org/10.1109/jstsp.2022.3188113"
+  parent:
+    title: "IEEE Journal of Selected Topics in Signal Processing"
+    volume: 16
+    issue: 6
+  date: 2022
+
+whisper:
+  type: article
+  title: "Robust Speech Recognition via Large-Scale Weak Supervision"
+  author:
+    [
+      "Radford, Alec",
+      "Kim, Jong Wook",
+      "Xu, Tao",
+      "Brockman, Greg",
+      "McLeavey, Christine",
+      "Sutskever, Ilya",
+    ]
+  page-range: 28492–28518
+  url: "https://proceedings.mlr.press/v202/radford23a.html"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 40th International Conference on Machine Learning"
+    volume: 202
+  date: 2023
+
+who:
+  type: article
+  title: "Who Spoke What When? Evaluating Spoken Language Models for Conversational ASR with Semantic and Overlap-Aware Metrics"
+  author:
+    [
+      "Tawara, Naohiro",
+      "Cornell, Samuele",
+      "Polok, Alexander",
+      "Delcroix, Marc",
+      "Burget, Lukáš",
+      "Watanabe, Shinji",
+    ]
+  page-range: 322–327
+  serial-number:
+    doi: "10.21437/Interspeech.2026-2912"
+  url: "https://www.isca-archive.org/interspeech_2026/tawara26_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2026
+
+megaasr:
+  type: misc
+  title: "Mega-ASR: Towards In-the-wild² Speech Recognition via Scaling up Real-world Acoustic Simulation"
+  author:
+    [
+      "Xie, Zhifei",
+      "Pang, Kaiyu",
+      "Zhang, Haobin",
+      "Ye, Deheng",
+      "Hu, Xiaobin",
+      "Yan, Shuicheng",
+      "Miao, Chunyan",
+    ]
+  note: "Báo cáo kỹ thuật, arXiv:2605.19833v1"
+  serial-number:
+    doi: "10.48550/arXiv.2605.19833"
+  url: "https://arxiv.org/abs/2605.19833v1"
+  date: 2026
+
+megacode:
+  type: misc
+  title: "Mega-ASR: Official Code Repository"
+  author: ["Mega-ASR contributors"]
+  note: "Commit 1703232"
+  url: "https://github.com/xzf-thu/Mega-ASR/tree/170323232213fedfea9b3ac4308f2c49ba46b25d"
+  date: 2026
+
+voicestrain:
+  type: misc
+  title: "Voices-in-the-Wild-2M"
+  author: ["Xie, Zhifei", "others"]
+  note: "Thẻ dữ liệu huấn luyện"
+  url: "https://huggingface.co/datasets/zhifeixie/Voices-in-the-Wild-2M"
+  date: 2026
+
+voiceswild:
+  type: misc
+  title: "Voices-in-the-Wild-Bench"
+  author: ["Mega-ASR contributors"]
+  note: "Tài nguyên đánh giá và mã chấm điểm"
+  url: "https://github.com/xzf-thu/Voices-in-the-Wild-Bench"
+  date: 2026
+
+voices2018:
+  type: article
+  title: "Voices Obscured in Complex Environmental Settings (VOiCES) Corpus"
+  author:
+    [
+      "Richey, Colleen",
+      "Barrios, Maria A.",
+      "Armstrong, Zeb",
+      "Bartels, Chris",
+      "Franco, Horacio",
+      "Graciarena, Martin",
+      "Lawson, Aaron",
+      "Nandwana, Mahesh Kumar",
+      "Stauffer, Allen",
+      "van Hout, Julien",
+      "Gamble, Paul",
+      "Hetherly, Jeffrey",
+      "Stephenson, Cory",
+      "Ni, Karl",
+    ]
+  page-range: 1566–1570
+  serial-number:
+    doi: "10.21437/Interspeech.2018-1454"
+  url: "https://www.isca-archive.org/interspeech_2018/richey18_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2018
+
+librispeech:
+  type: article
+  title: "LibriSpeech: An ASR Corpus Based on Public Domain Audio Books"
+  author:
+    [
+      "Panayotov, Vassil",
+      "Chen, Guoguo",
+      "Povey, Daniel",
+      "Khudanpur, Sanjeev",
+    ]
+  page-range: 5206–5210
+  serial-number:
+    doi: "10.1109/ICASSP.2015.7178964"
+  url: "https://www.openslr.org/12/"
+  parent:
+    type: proceedings
+    title: "IEEE ICASSP"
+  date: 2015
+
+fleurs:
+  type: article
+  title: "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech"
+  author:
+    [
+      "Conneau, Alexis",
+      "Ma, Min",
+      "Khanuja, Simran",
+      "Zhang, Yu",
+      "Axelrod, Vera",
+      "Dalmia, Siddharth",
+      "Riesa, Jason",
+      "Rivera, Clara",
+      "Bapna, Ankur",
+    ]
+  page-range: 798–805
+  serial-number:
+    doi: "10.1109/SLT54892.2023.10023141"
+  url: "https://huggingface.co/datasets/google/fleurs"
+  parent:
+    type: proceedings
+    title: "2022 IEEE Spoken Language Technology Workshop (SLT)"
+  date: 2023
+
+musan:
+  type: misc
+  title: "MUSAN: A Music, Speech, and Noise Corpus"
+  author: ["Snyder, David", "Chen, Guoguo", "Povey, Daniel"]
+  note: "OpenSLR SLR17"
+  serial-number:
+    doi: "10.48550/arXiv.1510.08484"
+  url: "https://www.openslr.org/17/"
+  date: 2015
+
+rirs:
+  type: misc
+  title: "Room Impulse Response and Noise Database"
+  author:
+    - name: "Open Speech and Language Resources"
+  note: "OpenSLR SLR28"
+  url: "https://www.openslr.org/28/"
+
+wham:
+  type: article
+  title: "WHAM!: Extending Speech Separation to Noisy Environments"
+  author:
+    [
+      "Wichern, Gordon",
+      "Antognini, Joe",
+      "Flynn, Michael",
+      "Zhu, Licheng Richard",
+      "McQuinn, Emmett",
+      "Crow, Dwight",
+      "Manilow, Ethan",
+      "Le Roux, Jonathan",
+    ]
+  page-range: 1368–1372
+  serial-number:
+    doi: "10.21437/Interspeech.2019-2821"
+  url: "https://wham.whisper.ai/"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2019
+
+vbd:
+  type: misc
+  title: "Noisy Speech Database for Training Speech Enhancement Algorithms and TTS Models"
+  author: ["Valentini-Botinhao, Cassia"]
+  publisher: "University of Edinburgh, Centre for Speech Technology Research"
+  serial-number:
+    doi: "10.7488/ds/2117"
+  url: "https://doi.org/10.7488/ds/2117"
+  date: 2017
+
+noizeus:
+  type: article
+  title: "Subjective Comparison and Evaluation of Speech Enhancement Algorithms"
+  author: ["Hu, Yi", "Loizou, Philipos C."]
+  page-range: 588–601
+  serial-number:
+    doi: "10.1016/j.specom.2006.12.006"
+  url: "https://ecs.utdallas.edu/loizou/speech/noizeus/"
+  parent:
+    title: "Speech Communication"
+    volume: 49
+    issue: 7
+  date: 2007
+
+chimefour:
+  type: misc
+  title: "Fourth CHiME Speech Separation and Recognition Challenge (CHiME-4)"
+  author: ["CHiME Challenge organizers"]
+  url: "https://www.chimechallenge.org/challenges/chime4"
+  date: 2016
+
+reverbench:
+  type: misc
+  title: "The REVERB Challenge: Evaluating De-reverberation and ASR Techniques in Reverberant Environments"
+  author: ["REVERB Challenge organizers"]
+  url: "https://reverb2014.audiolabs-erlangen.de/data.html"
+  date: 2014
+
+librimix:
+  type: misc
+  title: "LibriMix: An Open-Source Dataset for Generalizable Speech Separation"
+  author:
+    [
+      "Cosentino, Joris",
+      "Pariente, Manuel",
+      "Cornell, Samuele",
+      "Deleforge, Antoine",
+      "Vincent, Emmanuel",
+    ]
+  serial-number:
+    doi: "10.48550/arXiv.2005.11262"
+  url: "https://arxiv.org/abs/2005.11262"
+  date: 2020
+
+sparselibrimix:
+  type: misc
+  title: "SparseLibriMix"
+  author: ["Cornell, Samuele"]
+  note: "Mã tạo và siêu dữ liệu tập kiểm thử"
+  url: "https://github.com/popcornell/SparseLibriMix"
+  date: 2020
+
+ami:
+  type: misc
+  title: "The AMI Meeting Corpus"
+  author: ["AMI Project"]
+  url: "https://groups.inf.ed.ac.uk/ami/corpus/"
+
+alimeeting:
+  type: misc
+  title: "AliMeeting: Mandarin Multi-channel Meeting Speech Corpus"
+  author: ["Alibaba Group"]
+  note: "OpenSLR SLR119"
+  url: "https://www.openslr.org/119/"
+
+robusthp:
+  type: misc
+  title: "Robust-HyPoradise"
+  author: ["Hu, Yuchen", "others"]
+  note: "Tài nguyên N-best và bản chép tham chiếu"
+  url: "https://huggingface.co/datasets/PeacefulData/Robust-HyPoradise"
+  date: 2024
+
+ggroup:
+  type: misc
+  title: "Vietnamese ASR Test Set – Technology"
+  author: ["G-Group AI Lab"]
+  url: "https://huggingface.co/datasets/g-group-ai-lab/vi-asr-tech-test"
+  date: 2026
+
+gigaspeech2:
+  type: article
+  title: "GigaSpeech 2: An Evolving, Large-Scale and Multi-domain ASR Corpus for Low-Resource Languages with Automated Crawling, Transcription and Refinement"
+  author:
+    [
+      "Yang, Yifan",
+      "Song, Zheshu",
+      "Zhuo, Jianheng",
+      "Cui, Mingyu",
+      "Li, Jinpeng",
+      "Yang, Bo",
+      "Du, Yexing",
+      "Ma, Ziyang",
+      "Liu, Xunying",
+      "Wang, Ziyuan",
+      "Li, Ke",
+      "Fan, Shuai",
+      "Yu, Kai",
+      "Zhang, Wei-Qiang",
+      "Chen, Guoguo",
+      "Chen, Xie",
+    ]
+  page-range: 2673–2686
+  serial-number:
+    doi: "10.18653/v1/2025.acl-long.135"
+  url: "https://aclanthology.org/2025.acl-long.135/"
+  parent:
+    type: proceedings
+    title: "ACL, Volume 1: Long Papers"
+  date: 2025
+
+vimd:
+  type: article
+  title: "Multi-Dialect Vietnamese: Task, Dataset, Baseline Models and Challenges"
+  author:
+    [
+      "Dinh, Nguyen Van",
+      "Dang, Thanh Chi",
+      "Thanh Nguyen, Luan",
+      "Nguyen, Kiet Van",
+    ]
+  page-range: 7476–7498
+  serial-number:
+    doi: "10.18653/v1/2024.emnlp-main.426"
+  url: "https://aclanthology.org/2024.emnlp-main.426/"
+  parent:
+    type: proceedings
+    title: "EMNLP"
+  date: 2024
+
+ochiai2024:
+  type: article
+  title: "Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance"
+  author:
+    [
+      "Ochiai, Tsubasa",
+      "Iwamoto, Kazuma",
+      "Delcroix, Marc",
+      "Ikeshita, Rintaro",
+      "Sato, Hiroshi",
+      "Araki, Shoko",
+      "Katagiri, Shigeru",
+    ]
+  page-range: 3589–3602
+  serial-number:
+    doi: "10.1109/taslp.2024.3426924"
+  url: "https://arxiv.org/abs/2404.14860"
+  parent:
+    title: "IEEE/ACM Transactions on Audio, Speech, and Language Processing"
+    volume: 32
+  date: 2024
+
+sato2022:
+  type: article
+  title: "Learning to Enhance or Not: Neural Network-Based Switching of Enhanced and Observed Signals for Overlapping Speech Recognition"
+  author:
+    [
+      "Sato, Hiroshi",
+      "Ochiai, Tsubasa",
+      "Delcroix, Marc",
+      "Kinoshita, Keisuke",
+      "Kamo, Naoyuki",
+      "Moriya, Takafumi",
+    ]
+  page-range: 6287–6291
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9746347"
+  url: "https://arxiv.org/abs/2201.03881"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+cui2025:
+  type: article
+  title: "Reducing the Gap Between Pretrained Speech Enhancement and Recognition Models Using a Real Speech-Trained Bridging Module"
+  author:
+    [
+      "Cui, Zhongjian",
+      "Cui, Chenrui",
+      "Wang, Tianrui",
+      "He, Mengnan",
+      "Shi, Hao",
+      "Ge, Meng",
+      "Gong, Caixia",
+      "Wang, Longbiao",
+      "Dang, Jianwu",
+    ]
+  page-range: 1–5
+  serial-number:
+    doi: "10.1109/icassp49660.2025.10889737"
+  url: "https://arxiv.org/abs/2501.02452"
+  parent:
+    type: proceedings
+    title: "ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2025
+
+huang2025:
+  type: article
+  title: "Overlap-Adaptive Hybrid Speaker Diarization and ASR-Aware Observation Addition for MISP 2025 Challenge"
+  author:
+    [
+      "Huang, Shangkun",
+      "Du, Yuxuan",
+      "Yang, Jingwen",
+      "Zhang, Dejun",
+      "Jia, Xupeng",
+      "Deng, Jing",
+      "Kang, Jintao",
+      "Zheng, Rong",
+    ]
+  page-range: 1908–1912
+  serial-number:
+    doi: "10.21437/interspeech.2025-2648"
+  url: "https://arxiv.org/abs/2505.22013"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+hu2022:
+  type: article
+  title: "Interactive Feature Fusion for End-to-End Noise-Robust Speech Recognition"
+  author: ["Hu, Yuchen", "Hou, Nana", "Chen, Chen", "Chng, Eng Siong"]
+  page-range: 6292–6296
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9746314"
+  url: "https://arxiv.org/abs/2110.05267"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+ewer2018:
+  type: article
+  title: "Word Error Rate Estimation for Speech Recognition: e-WER"
+  author: ["Ali, Ahmed", "Renals, Steve"]
+  page-range: 20–24
+  serial-number:
+    doi: "10.18653/v1/P18-2004"
+  url: "https://aclanthology.org/P18-2004/"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)"
+  date: 2018
+
+norefer2023:
+  type: article
+  title: "NoRefER: a Referenceless Quality Metric for Automatic Speech Recognition via Semi-Supervised Language Model Fine-Tuning with Contrastive Learning"
+  author:
+    [
+      "Yuksel, Kamer Ali",
+      "Castro Ferreira, Thiago",
+      "Javadi, Golara",
+      "Al-Badrashiny, Mohamed",
+      "Gunduz, Ahmet",
+    ]
+  page-range: 466–470
+  serial-number:
+    doi: "10.21437/interspeech.2023-643"
+  url: "https://www.isca-archive.org/interspeech_2023/yuksel23_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2023
+
+wav2vec2:
+  type: article
+  title: "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+  author: ["Baevski, Alexei", "Zhou, Henry", "Mohamed, Abdelrahman", "Auli, Michael"]
+  page-range: 12449–12460
+  url: "https://arxiv.org/abs/2006.11477"
+  parent:
+    type: proceedings
+    title: "Advances in Neural Information Processing Systems"
+    volume: 33
+  date: 2020
+
+frcrn:
+  type: article
+  title: "FRCRN: Boosting Feature Representation Using Frequency Recurrence for Monaural Speech Enhancement"
+  author: ["Zhao, Shengkui", "Ma, Bin", "Watcharasupat, Karn N.", "Gan, Woon-Seng"]
+  page-range: 9281–9285
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9747578"
+  url: "https://arxiv.org/abs/2206.07293"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+mossformergan:
+  type: misc
+  title: "MossFormerGAN_SE_16K"
+  author:
+    - name: "Alibaba Speech Lab"
+  note: "Bộ trọng số tăng cường tiếng nói 16 kHz trong ClearerVoice-Studio, Hugging Face"
+  url: "https://huggingface.co/alibabasglab/MossFormerGAN_SE_16K"
+
+chime6:
+  type: article
+  title: "CHiME-6 Challenge: Tackling Multispeaker Speech Recognition for Unsegmented Recordings"
+  author:
+    [
+      "Watanabe, Shinji",
+      "Mandel, Michael",
+      "Barker, Jon",
+      "Vincent, Emmanuel",
+      "Arora, Ashish",
+      "Chang, Xuankai",
+      "Khudanpur, Sanjeev",
+      "Manohar, Vimal",
+      "Povey, Daniel",
+      "Raj, Desh",
+      "Snyder, David",
+      "Subramanian, Aswin Shanmugam",
+      "Trmal, Jan",
+      "Ben Yair, Bar",
+      "Boeddeker, Christoph",
+      "Ni, Zhaoheng",
+      "Fujita, Yusuke",
+      "Horiguchi, Shota",
+      "Kanda, Naoyuki",
+      "Yoshioka, Takuya",
+      "Ryant, Neville",
+    ]
+  page-range: 1–7
+  serial-number:
+    doi: "10.21437/chime.2020-1"
+  url: "https://arxiv.org/abs/2004.09249"
+  parent:
+    type: proceedings
+    title: "6th International Workshop on Speech Processing in Everyday Environments (CHiME 2020)"
+  date: 2020
+
+calibration:
+  type: article
+  title: "On Calibration of Modern Neural Networks"
+  author: ["Guo, Chuan", "Pleiss, Geoff", "Sun, Yu", "Weinberger, Kilian Q."]
+  page-range: 1321–1330
+  url: "https://proceedings.mlr.press/v70/guo17a.html"
+  parent:
+    type: proceedings
+    title: "International Conference on Machine Learning"
+    volume: 70
+    parent:
+      type: anthology
+      title: "PMLR"
+  date: 2017

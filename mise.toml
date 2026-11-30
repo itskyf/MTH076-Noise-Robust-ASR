@@ -12,7 +12,7 @@ typstyle = "latest"
 
 [tasks.doc]
 description = "Compile or watch Typst documents"
-sources = ["docs/{{ usage.target }}/**/*"]
+sources = ["docs/**/*"]
 outputs = []
 usage = '''
 arg "<target>" help="Document target" {
@@ -25,5 +25,5 @@ flag "--handout" help="Build static handout PDF (slide only)"
 '''
 run = [
   "mkdir --parents data/submission",
-  "typst {{ usage.command }}{% if usage.handout %} --input handout=true{% endif %} docs/{{ usage.target }}/main.typ data/submission/Nhom6_{{ usage.target }}.pdf",
+  "typst {{ usage.command }} --root docs{% if usage.handout %} --input handout=true{% endif %} docs/{{ usage.target }}/main.typ data/submission/Nhom6_{{ usage.target }}.pdf",
 ]

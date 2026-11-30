@@ -237,3 +237,6 @@ __marimo__/
 
 # APM dependencies
 apm_modules/
+
+# PDF outputs are published as GitHub release assets, not tracked
+*.pdf
