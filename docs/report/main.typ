@@ -4,8 +4,10 @@
 #set document(title: report-title, author: "Nhóm 6")
 #set page(paper: "a4", margin: (x: 2.35cm, top: 2.25cm, bottom: 2.2cm), numbering: "1")
 #set text(font: ("Noto Serif", "Libertinus Serif"), size: 10.5pt, lang: "vi")
-#set par(justify: true, leading: 0.64em, spacing: 0.8em)
+#set par(justify: true, leading: 0.64em, spacing: 0.65em)
+#set table(stroke: (x: none, y: 0.45pt + rgb("#d0d7de")), inset: 5pt, fill: (x, y) => if y == 0 { rgb("#e9eff4") } else { none })
 #set heading(numbering: "1.1")
+#set math.equation(numbering: "(1)")
 #show heading: set text(font: "Noto Sans")
 #show figure.caption: set text(size: 9pt)
 #show link: set text(fill: rgb("#25496c"))
@@ -26,12 +28,12 @@
 #outline(title: [Mục lục], depth: 2)
 
 #pagebreak(weak: true)
-#include "../report-draft/background.typ"
+#include "background.typ"
 
-@acoustic-conditions minh họa ba dạng suy giảm trên cùng một câu đọc.
+@acoustic-conditions cho thấy ba dạng suy giảm trên cùng một câu đọc.
 
 #figure(
-  image("../assets/acoustic-conditions.png", width: 92%,
+  image("../assets/acoustic-conditions.png", width: 100%,
     alt: "Phổ của cùng tiếng đọc ở điều kiện sạch, pha tạp âm, thêm vang và trộn với tiếng nói thứ hai."),
   caption: [Ví dụ trên câu `121-121726-0000` của LibriSpeech test-clean. Từ cùng tín hiệu đích,
     tạp âm nguồn điểm từ RIRS_NOISES được trộn ở SNR 0 dB theo toàn câu và vang được thêm bằng đáp
@@ -41,10 +43,10 @@
     @librispeech @rirs],
 ) <acoustic-conditions>
 
-#include "../report-draft/international.typ"
-#include "../report-draft/vietnam.typ"
+#include "international.typ"
+#include "vietnam.typ"
 #include "synthesis.typ"
-#include "../report-draft/evaluation.typ"
+#include "evaluation.typ"
 
 #text(size: 9.5pt)[
   #set par(leading: 0.5em)
