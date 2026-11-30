@@ -49,64 +49,33 @@
   ),
 )
 
-== Nhiễu, vang và nói chồng che dấu hiệu của lời nói
+== Nhiễu, vang và nói chồng làm sai lệch bằng chứng âm học
 
 #align(center)[
   #image("../assets/acoustic-conditions.png", width: 100%, height: 290pt, fit: "contain",
     alt: "Bốn phổ của cùng câu đọc khi sạch, pha tạp âm, thêm vang và thêm người nói.")
 ]
 
-#text(size: 12pt)[LibriSpeech test-clean · RIRS_NOISES và RIR RWCP · Cùng thang biên độ]
+#text(size: 12pt)[Minh họa từ LibriSpeech test-clean · RIRS_NOISES/RWCP · SNR 0 dB; SIR 0 dB trong vùng chồng · Cùng thang biên độ]
 
 == Có thể can thiệp từ lúc thu đến lúc sửa bản chép
 
-#let stage(title, body) = block(
-  width: 100%, height: 112pt, fill: rgb("#f9f2e8"), radius: 6pt, inset: 11pt,
-)[
-  #strong(title)
-  #v(7pt)
-  #text(size: 15pt)[#body]
+#align(center)[
+  #image("../report/figures/asr-interventions.svg", width: 100%, height: 205pt, fit: "contain")
 ]
+#text(size: 13pt)[Sơ đồ tổng hợp: các nhóm có thể phối hợp; đường đứt biểu diễn can thiệp hoặc thông tin bổ trợ.]
+#fig-caption[Tổng hợp từ CleanMel (2025), PixIT (2024), SSA (2025), Mega-ASR (2026), DSUTA, RobustGER (2024) và CAV2vec.]
 
-#grid(
-  columns: (1fr, auto, 1.22fr, auto, 1.22fr, auto, 1fr),
-  column-gutter: 9pt,
-  align: horizon,
-  stage([Thu âm], [Cảm biến bổ trợ]), [→],
-  stage([Tín hiệu đầu vào], [Phục hồi âm học \ Tách và ghép luồng]), [→],
-  stage([Mô hình ASR], [Huấn luyện bền vững \ Thích nghi triển khai]), [→],
-  stage([Bản chép], [Hiệu chỉnh ngôn ngữ]),
-)
+== Lọc âm có thể làm tăng lỗi nhận dạng
 
-#v(15pt)
-#highlight-box[Ở hệ nhiều người nói, PixIT tách và ghép luồng trước khi nhận dạng. SSA dùng vết
-hoạt động của từng người ngay trong encoder.]
+#align(center)[
+  #image("../report/figures/conf-oa-wer.svg", width: 86%, height: 205pt, fit: "contain")
+]
+#fig-caption[Li và cộng sự (2026), Bảng 1 · CHiME-4 test-real, kênh 5 · Whisper-large · Oracle dùng bản chép tham chiếu.]
 
-== Phục hồi tín hiệu cần đối chứng trên cùng bộ ASR
+#text(size: 14pt)[*CleanMel:* đưa Mel phục hồi trực tiếp vào E-Branchformer giảm WER từ 13,1% xuống 7,7% trên CHiME-4 test-real (Shao và cộng sự, 2025, Bảng VI). Hai kết quả thuộc hai giao thức riêng.]
 
-#two-col(
-  [
-    *CleanMel* · Khôi phục đặc trưng
-
-    #text(size: 27pt, weight: "semibold")[13,1% → 7,7% WER]
-
-    Từ âm thô đến Mel phục hồi trực tiếp, với cùng E-Branchformer. Tái tạo sóng âm qua vocoder có
-    thể làm tăng lỗi.
-
-    #fig-caption[CHiME-4 test-real · Shao và cộng sự (2025), Bảng VI, VIII]
-  ],
-  [
-    *Conf-OA* · Trộn hai tín hiệu quan sát
-
-    #text(size: 27pt, weight: "semibold")[6,48% → 15,75% → 5,86%]
-
-    WER của âm thô, âm đã lọc và tín hiệu trộn, với cùng Whisper-large.
-
-    #fig-caption[CHiME-4 test-real, kênh 5 · Li và cộng sự (2026), Bảng 1]
-  ],
-)
-
-== Các nghiên cứu tiếng Việt có giao thức khác nhau
+== Tiếng Việt: tăng cường dữ liệu giúp giảm lỗi trên VIVOS-noise
 
 #two-col(
   [
@@ -114,19 +83,18 @@ hoạt động của từng người ngay trong encoder.]
 
     #text(size: 29pt, weight: "semibold")[38,02% → 23,10%]
 
-    WER VIVOS-noise ở 5 dB khi bổ sung dữ liệu pha nhiễu và nhãn nhiễu cho TDNN–LSTM.
+    WER VIVOS-noise ở 5 dB: hệ TDNN–LSTM học sạch so với hệ thêm dữ liệu và nhãn nhiễu.
 
     #fig-caption[Nguyễn và cộng sự (2025), Bảng 1]
   ],
   [
     *ViSQA* thay đổi điều kiện âm học để đo lỗi chép và lỗi hỏi đáp.
 
-    *PhoASR* đối chiếu mô hình trên tập tiếng Việt tinh lọc. Bài báo công bố WER chung, với hai
-    quy tắc chấm khác nhau.
+    *PhoASR* đối chiếu mô hình trên tập tiếng Việt tinh lọc. Bài báo đo WER chung; không có đối chứng theo SNR hoặc vang.
   ],
 )
 
-== Chỉ số đánh giá theo loại đầu ra
+== Chỉ số đánh giá phải phù hợp với đầu ra
 
 #table(
   columns: (1.55fr, 1fr, 2.2fr),
@@ -134,7 +102,9 @@ hoạt động của từng người ngay trong encoder.]
   stroke: 0.45pt + rgb("#dfcfb7"),
   table.header([*Đầu ra*], [*Chỉ số*], [*Điều được chấm*]),
   [Bản chép], [WER / CER], [Lỗi từ hoặc ký tự],
-  [Bản chép theo người], [cpWER], [Lỗi từ sau khi ghép các luồng giữa hai phía],
+  [Bản chép theo người], [cpWER / tcpWER], [Lỗi từ sau ghép luồng; tcpWER có ràng buộc thời gian],
   [Ai nói lúc nào], [DER], [Thời lượng bỏ sót, báo nhầm hoặc nhầm người],
-  [Sóng âm tách], [SI-SDR], [Mức méo của tín hiệu so với nguồn tham chiếu],
+  [Sóng âm tách], [SI-SDR], [Tỷ số tín hiệu trên méo, bất biến theo hệ số khuếch đại],
 )
+
+#fig-caption[MeetEval (von Neumann và cộng sự, 2023); Le Roux và cộng sự (2019).]

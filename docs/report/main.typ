@@ -30,25 +30,15 @@
 #pagebreak(weak: true)
 #include "background.typ"
 
-@acoustic-conditions cho thấy ba dạng suy giảm trên cùng một câu đọc.
-
-#figure(
-  image("../assets/acoustic-conditions.png", width: 100%,
-    alt: "Phổ của cùng tiếng đọc ở điều kiện sạch, pha tạp âm, thêm vang và trộn với tiếng nói thứ hai."),
-  caption: [Ví dụ trên câu `121-121726-0000` của LibriSpeech test-clean. Từ cùng tín hiệu đích,
-    tạp âm nguồn điểm từ RIRS_NOISES được trộn ở SNR 0 dB theo toàn câu và vang được thêm bằng đáp
-    ứng xung RWCP. Ô nói chồng thêm 2 s đầu câu `4077-13754-0003` từ mốc 1,5 s, với SIR 0 dB
-    trong khoảng trộn. Các ô dùng STFT Hann 25 ms và bước 10 ms, cùng thang biên độ so với đỉnh phổ
-    của ô sạch. Nguồn cấu hình nhiễu và vang là `data/silver/manifest.jsonl` của phép thăm dò dự án.
-    @librispeech @rirs],
-) <acoustic-conditions>
-
 #include "international.typ"
 #include "vietnam.typ"
 #include "synthesis.typ"
 #include "evaluation.typ"
 
+// Các phần phương pháp, thực nghiệm, phân tích và kết luận được chèn trước phụ lục.
+#include "venue-evidence.typ"
+
 #text(size: 9.5pt)[
   #set par(leading: 0.5em)
-  #bibliography("../report-draft/references.bib", title: [Tài liệu tham khảo], style: "ieee")
+  #bibliography("../references.bib", title: [Tài liệu tham khảo], style: "ieee")
 ]

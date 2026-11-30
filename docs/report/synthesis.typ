@@ -1,6 +1,6 @@
 = Đối chiếu các hướng nghiên cứu
 
-Các nghiên cứu can thiệp ở những vị trí khác nhau (@pipeline). Bảng dưới đây tổng hợp
+Các nghiên cứu can thiệp ở những vị trí khác nhau (@pipeline). @families tổng hợp
 lợi ích và điều kiện thất bại thay vì xếp hạng WER giữa các giao thức.
 
 #figure(
@@ -20,25 +20,5 @@ lợi ích và điều kiện thất bại thay vì xếp hạng WER giữa các
 Một hướng phân tích chung là kiểm tra thông tin còn được bảo toàn qua từng khối:
 âm thô và âm đã phục hồi, luồng tách và ghép theo người, hoặc mô hình gốc và adapter.
 Cần giữ cùng giao thức để quy thay đổi đầu ra cho đúng thành phần.
-Đây là cơ sở thiết kế đối chứng, chưa phải kết luận về hướng thực nghiệm cuối cùng.
+Các kết quả này cho thấy giá trị của việc đánh giá trực tiếp đầu ra ASR, cùng với chỉ số ở tầng can thiệp.
 
-== Công bố và xếp hạng
-
-#figure(
-  table(
-    columns: (2.25fr, 1.3fr, 1.7fr),
-    table.header([Công trình], [Hội nghị], [Xếp hạng]),
-    [ClearerVoice-Studio, SSA, HuBERT-VIC @clearer @ssa @vic], [Interspeech 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A]],
-    [Conf-OA, UniSE, Who Spoke What When? @conf @unise @who], [Interspeech 2026],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A]],
-    [RobustGER @robustger], [ICLR 2024],
-    [#link("https://portal.core.edu.au/conf-ranks/2273/")[ICORE2026 A\*]],
-  ),
-  caption: [Bảy công bố trong kỷ yếu hội nghị đối chiếu yêu cầu xếp hạng học phần.],
-) <venues>
-
-CleanMel xuất bản trên IEEE Transactions on Audio, Speech, and Language Processing
-(eISSN 2998-4173). Danh mục IEEE tháng 9/2026 ghi chú việc dùng chỉ số của tên tiền nhiệm,
-nên chưa tính bài này vào số công trình đủ điều kiện ở @venues.
-#link("https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf")[Danh mục IEEE]. @cleanmel

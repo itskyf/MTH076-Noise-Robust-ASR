@@ -1,6 +1,6 @@
 = Nghiên cứu và tài nguyên tại Việt Nam
 
-Cần phân biệt nơi thực hiện nghiên cứu, ngôn ngữ của dữ liệu và bằng chứng về độ bền.
+Khảo sát trong nước tập trung vào nghiên cứu ASR trong điều kiện âm học bất lợi và các tài nguyên tiếng Việt.
 PhoWhisper (VinAI) và PhoASR (Qualcomm AI Research tại Việt Nam) là công trình tiếng Việt;
 VietASR do nhóm Shanghai Jiao Tong University và Tencent AI Lab thực hiện, tập trung hiệu quả
 sử dụng nhãn. @phowhisper @phoasr @vietasr
@@ -12,7 +12,7 @@ TDNN–LSTM với LF-MMI trên 200 giờ tiếng sạch và kho 2.000 giờ nhi�
 Phương pháp bổ sung nhiễu và gán nhãn riêng cho vùng chỉ có nhiễu.
 @viet-noise-table cho thấy phần lớn cải thiện ở VIVOS-noise đến từ tăng cường dữ liệu; thêm
 nhãn nhiễu tiếp tục giảm lỗi ở VIVOS-noise và MeetingNote nhưng làm WER VLSP 2018 tăng.
-Kết quả của hệ lai cần được kiểm tra lại với ASR đầu cuối. @vietnoise
+Kết quả này thuộc hệ lai TDNN–LSTM; chưa xác lập mức cải thiện tương ứng trên ASR đầu cuối. @vietnoise
 
 #figure(
   table(
@@ -30,19 +30,21 @@ Kết quả của hệ lai cần được kiểm tra lại với ASR đầu cu�
     S4: bổ sung nhãn nhiễu.],
 ) <viet-noise-table>
 
+Các công trình liên quan còn tiếp cận bài toán ở cấp dữ liệu, tín hiệu và tác vụ đầu cuối (@vn-evidence).
+
 #figure(
   table(
     columns: (1.2fr, 1.55fr, 1.8fr),
     table.header([Công trình], [Can thiệp hoặc dữ liệu], [Bằng chứng và giới hạn]),
     [PhoWhisper @phowhisper], [Pha ESC-50 vào một nửa dữ liệu tinh chỉnh], [WER benchmark chung; thiếu đối chứng cùng mô hình có/không nhiễu],
-    [Gia, Huỳnh, Hoàng @audiocharacter], [Chọn dữ liệu theo SNR, độ rõ và thuộc tính giọng], [WER SIUBOT 35,92% → 23,07%; chưa kiểm tra được toàn văn],
-    [Trịnh Tấn Đạt và cộng sự @surgery], [ASR với nhiễu phòng mổ], [Tiền lệ thực địa; mới xác minh tóm tắt],
+    [Gia, Huỳnh, Hoàng @audiocharacter], [Chọn dữ liệu theo SNR, độ rõ và thuộc tính giọng], [Đánh giá chọn dữ liệu cho miền robot; toàn văn không khả dụng để đối chiếu giao thức],
+    [Trịnh Tấn Đạt và cộng sự @surgery], [ASR với nhiễu phòng mổ], [Tiền lệ thực địa; bằng chứng ở cấp tóm tắt],
     [MVDR-GCN @mvdrgcn], [Beamforming mảng tám micro], [PESQ 2,260 so với 2,129; SI-SDR 12,270 so với 13,118 dB; chưa đo ASR],
     [ViASR @viasr @vimd], [Video tiếng Việt; 1.388/4.276 đoạn có nhiễu, nhạc hoặc vang], [WER/CER chung; chưa xác minh link tải audio và bản chép],
     [ViSQA @visqa], [Thêm nhiễu và hiệu ứng âm học vào kiểm thử], [Đo WER và lan truyền lỗi đến hỏi đáp; tác vụ chính là hỏi đáp],
   ),
   caption: [Các dạng bằng chứng trực tiếp và liên quan. Mỗi kết quả thuộc giao thức riêng.],
-)
+) <vn-evidence>
 
 == Tài nguyên nhận dạng và đánh giá
 
@@ -73,6 +75,6 @@ PhoWhisper/PhoASR và điều khoản truy cập (xem @data-resources).
 @vivos @vlsp @ggroup @gigaspeech2 @phowhisper @phoasr
 
 Trong phạm vi công trình khảo sát, bằng chứng tiếng Việt tập trung vào tăng cường huấn luyện và
-khớp miền. Một khoảng trống đáng kiểm tra là đối chứng giữ cố định recognizer hiện đại, so âm thô
-với âm đã phục hồi trên nhiều mức và loại suy giảm. Đây là nhận xét từ tập tài liệu đã rà soát,
-không phải khẳng định chưa có công trình nào trên thế giới thực hiện.
+khớp miền. Các đối chứng có kiểm soát trên recognizer hiện đại, qua nhiều mức và loại suy giảm, còn ít
+trong các công trình tiếng Việt được khảo sát. Đây là giới hạn của bằng chứng hiện có,
+đặc biệt khi muốn đánh giá riêng tác động của frontend hoặc khả năng chuyển miền.
