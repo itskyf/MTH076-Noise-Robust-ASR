@@ -65,7 +65,7 @@ dạng trong các đoạn đã biết, còn giao thức challenge chấm hội t
 Các đường dẫn trỏ sang checkout gốc `MTH076-Noise-Robust-ASR`. Các tệp thí nghiệm cần được lưu cùng
 cấu hình và kết quả sau khi chốt nhánh.
 
-- A · `experiments/A_se_control/{RESULTS,STATUS}.md` và `experiments/A_se_control/followup/RESEARCH_EVIDENCE.md` cho kết quả chính và phân tích cơ chế. Trong `experiments/A_se_control/final_followup/`, xem `EVIDENCE.md` cho ba đối chứng cuối, `RERUN.md` cho lệnh tái chạy và `figures/{frame_replay,real_noise_transfer}.pdf` cho hình. Dữ liệu cấp mẫu ở `data/gold/A/final_followup/{frame,native,chime6}.jsonl`.
+- A · `experiments/A_se_control/{RESULTS,STATUS}.md` và `experiments/A_se_control/followup/RESEARCH_EVIDENCE.md` cho kết quả chính và phân tích cơ chế. Trong `experiments/A_se_control/final_followup/`, xem `EVIDENCE.md` cho ba đối chứng cuối, `RERUN.md` cho lệnh tái chạy và `figures/{frame_replay,real_noise_transfer}.png` cho hình. Dữ liệu cấp mẫu ở `data/gold/A/final_followup/{frame,native,chime6}.jsonl`.
 - B · `experiments/B_mega_asr/RESULTS.md` và `data/gold/B/{metrics,replay_metrics,drift_gpu}.json`.
 - C · `experiments/C_pixit/RESULTS.md`, `experiments/C_pixit/vi_transfer/redirect/RESEARCH_EVIDENCE.md` và `data/gold/C/{metrics_main,metrics_confirm,metrics_rirs5}.json`.
 - D · `experiments/D_cleanmel/RESULTS.md` và `data/gold/D/{metrics_main_all,abl_metrics,mech}.json`.

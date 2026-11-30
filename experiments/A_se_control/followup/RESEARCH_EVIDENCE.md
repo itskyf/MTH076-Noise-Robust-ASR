@@ -54,13 +54,13 @@ The padded calculations use $T+511$ samples for the estimate and every component
 | 10 dB, all | 480 | −26.02 | −19.82 | −14.94 | −25.86 |
 | 10 dB, unclipped | 470 | −25.99 | −19.77 | −14.93 | −25.83 |
 
-At 0 dB, the per-item old-to-finite change in enhanced residual noise level is 0.002 dB median and 0.188 dB maximum in magnitude. The artifact level difference is below 0.00001 dB median and 0.008 dB maximum. The joint waveform projection changes by 0.014% median and 1.20% maximum relative norm. At 10 dB, the median old-to-finite residual difference is 0.0014 dB and artifact difference 0.000003 dB. The observed trade-off therefore survives the numerical correction. Removing saturation shifts some medians by more than the boundary correction, especially MS-SNSD at 0 dB. [Corrected acoustic figure](figures/tradeoff_exact.pdf)
+At 0 dB, the per-item old-to-finite change in enhanced residual noise level is 0.002 dB median and 0.188 dB maximum in magnitude. The artifact level difference is below 0.00001 dB median and 0.008 dB maximum. The joint waveform projection changes by 0.014% median and 1.20% maximum relative norm. At 10 dB, the median old-to-finite residual difference is 0.0014 dB and artifact difference 0.000003 dB. The observed trade-off therefore survives the numerical correction. Removing saturation shifts some medians by more than the boundary correction, especially MS-SNSD at 0 dB. [Corrected acoustic figure](figures/tradeoff_exact.png)
 
 Across the 480 English 0 dB waveforms, the maximum absolute delayed-column dot divided by the column norm and enhanced-wave norm is 1.5×10⁻¹⁵ (old 3.6×10⁻³). The largest absolute cosine between the three projected components is 1.11×10⁻¹² (old 1.02×10⁻²). Relative reconstruction error in float64 is ≤2.28×10⁻¹⁷. Direct versus component-wise half-mixture linearity is ≤5.1×10⁻¹³ of the enhanced norm. All 480 enhanced/observation inner products are positive, and all measured SAR curves increase. The raw artifact norm is ≤6.3×10⁻¹³ relative to the raw norm with the stored $y-s$ basis. This last property follows algebraically even on saturated inputs.
 
 Across the 208 VIVOS noisies, maximum normalized column dot and pairwise cosine are 6.91×10⁻¹⁵ and 8.76×10⁻¹¹. The difference $\|y-s-n\|/\|y\|$ is ≤2.73×10⁻⁸ from float32 addition, and the maximum pointwise difference is 2.99×10⁻⁸. Direct versus component-wise half-mixture linearity is ≤1.43×10⁻¹¹. The absolute residual-energy matching error divided by the target matched energy is ≤4.2×10⁻¹⁵ across both corpora. Exact-view checks use $10^{-8}$ cosine/linearity and $10^{-9}$ relative energy tolerances. The raw-artifact and half-mixture checks account for the measured float32 addition gap. All VIVOS observation/enhanced inner products are positive. As a bounded extra check, subtracting the float32 target from the 30 rescaled variants of the first three cases per noise in both corpora preserves matched energy to within 1.62×10⁻⁸ relative.
 
-*Chú thích hình.* Năng lượng nhiễu dư và artifact so với thành phần đích khi tăng trọng số tín hiệu nhiễu $w$. Trung vị trên 428 trường hợp 0 dB và 470 trường hợp 10 dB không bão hòa, cùng 40 người nói và bộ tăng cường MossFormerGAN. Nét liền dùng phép chiếu hữu hạn, nét chấm dùng phép chiếu cũ. Hai nét gần trùng ở độ phân giải của hình. Ở $w=1$ artifact nằm dưới phạm vi trục tung. [PDF](figures/tradeoff_exact.pdf)
+*Chú thích hình.* Năng lượng nhiễu dư và artifact so với thành phần đích khi tăng trọng số tín hiệu nhiễu $w$. Trung vị trên 428 trường hợp 0 dB và 470 trường hợp 10 dB không bão hòa, cùng 40 người nói và bộ tăng cường MossFormerGAN. Nét liền dùng phép chiếu hữu hạn, nét chấm dùng phép chiếu cũ. Hai nét gần trùng ở độ phân giải của hình. Ở $w=1$ artifact nằm dưới phạm vi trục tung. [PNG](figures/tradeoff_exact.png)
 
 ## Same-path Whisper DSA on SRB
 
@@ -84,7 +84,7 @@ Across the 208 VIVOS noisies, maximum normalized column dot and pairwise cosine 
 | A − N at lower matched energy | +0.10 [−0.07, 0.29] | +0.13 [−0.04, 0.34] |
 | WER-scale interaction | +3.08 [2.10, 4.08] | +3.34 [2.31, 4.39] |
 
-The higher matched-energy A-minus-N contrast on unflagged white is +5.84 pp [4.36, 7.49], MS-SNSD +3.20 pp [2.01, 4.53], and WHAM +1.72 pp [1.10, 2.40]. The interaction is +6.62 pp [4.76, 8.46] in white, +2.83 pp [1.08, 5.06] in MS-SNSD, and +0.37 pp [−0.46, 1.18] in WHAM. A physically joint waveform can yield a disproportionate WER change. The edit-count interaction alone does not identify an acoustic or neural interaction. [DSA figure](figures/dsa_exact.pdf)
+The higher matched-energy A-minus-N contrast on unflagged white is +5.84 pp [4.36, 7.49], MS-SNSD +3.20 pp [2.01, 4.53], and WHAM +1.72 pp [1.10, 2.40]. The interaction is +6.62 pp [4.76, 8.46] in white, +2.83 pp [1.08, 5.06] in MS-SNSD, and +0.37 pp [−0.46, 1.18] in WHAM. A physically joint waveform can yield a disproportionate WER change. The edit-count interaction alone does not identify an acoustic or neural interaction. [DSA figure](figures/dsa_exact.png)
 
 Fresh-decoded legacy target and target+A differ from corrected versions by −0.01 pp each across all mixtures when subtracting legacy from finite. Legacy target+N gives 2.44% where finite gives 2.18%, −0.26 pp [−0.94, +0.09]. One unclipped MS-SNSD case (`2961-960-0019`) moves from 34 legacy target+N edits to 2 with the finite projection, accounting for most of the count change. We retained this case. The acoustic medians shift little, and individual decoding errors can react sharply to a projection change. Use the corrected WER and difference estimates in place of the historical DSA numbers.
 
@@ -182,7 +182,7 @@ NFC, lowercase, punctuation to spaces, whitespace collapse, preserve Vietnamese 
 
 The pooled token difference is 9 edits over 1,920 tokens. Conf-OA improves 10 cases versus fixed, worsens 1, and ties 157. CER differs by 2 edits over 8,144 chars, −0.02 pp [−0.23, +0.27], with opposite signs by noise type. Noise-induced degradation from the clean anchor remains +6.98 pp [4.62, 9.57] for fixed and +6.51 pp [4.13, 9.08] for Conf-OA. The digit-free sensitivity contains 157/168 conditions from the same speakers and gives −0.61 pp [−0.98, −0.28] for Conf-OA versus fixed. Signal enhancement helps the point-noise cohort and hurts white noise. This is a transfer check of a frozen policy across selected data and corruption recipes. The design does not isolate language as a cause of any English–Vietnamese difference.
 
-On VIVOS the median weight is .4945, IQR [.4847, .5036]. Endpoints tie in errors on 78/168 cases, and confidence ranks 69 of 90 non-ties correctly. Non-tie AUROC .827 [.775, .878] quantifies endpoint ranking. Ranking quality does not measure the benefit of weighting the waveforms. [VIVOS transfer figure](figures/vivos_transfer.pdf)
+On VIVOS the median weight is .4945, IQR [.4847, .5036]. Endpoints tie in errors on 78/168 cases, and confidence ranks 69 of 90 non-ties correctly. Non-tie AUROC .827 [.775, .878] quantifies endpoint ranking. Ranking quality does not measure the benefit of weighting the waveforms. [VIVOS transfer figure](figures/vivos_transfer.png)
 
 ## Exact additive DSA on VIVOS
 
@@ -266,9 +266,9 @@ Trên 84 câu VIVOS test của 14 người nói, tỷ lệ lỗi token gộp là
 
 ## Figure captions for the report
 
-- **Fixed versus confidence.** Chênh lệch WER giữa Conf-OA và hệ số cố định chọn trên dev, với KTC 95% ghép cặp theo người nói. Các mô hình dùng cùng 108 câu test từ 27 người nói. Mỗi nhóm nhiễu có 2.336 từ tham chiếu. Giá trị âm có lợi cho Conf-OA. Lưới mịn của wav2vec2 trong phân tích chính là mở rộng hậu nghiệm. [PDF](figures/fixed_vs_conf.pdf)
-- **VIVOS transfer.** Tỷ lệ lỗi token theo khoảng trắng trên 84 câu VIVOS từ 14 người nói test, cùng tên mô hình Whisper-large-v3 trong mỗi phương án và cùng lời nói sạch cho hai loại nhiễu. Hai cột sạch dùng cùng một tập waveforms. Thanh sai số là KTC 95% theo cụm người nói. [PDF](figures/vivos_transfer.pdf)
-- **DSA.** Chênh lệch so với giải mã thành phần đích $t$, tính bằng điểm phần trăm WER. SRB dùng 428 trường hợp không bão hòa của 40 người nói. VIVOS dùng 208 trường hợp nhiễu cộng từ 19 người nói, gồm dev và test. Cả hai dùng Whisper-large-v3 và khoảng ghép cặp theo người nói. A là artifact và N là nhiễu dư. [PDF](figures/dsa_exact.pdf)
+- **Fixed versus confidence.** Chênh lệch WER giữa Conf-OA và hệ số cố định chọn trên dev, với KTC 95% ghép cặp theo người nói. Các mô hình dùng cùng 108 câu test từ 27 người nói. Mỗi nhóm nhiễu có 2.336 từ tham chiếu. Giá trị âm có lợi cho Conf-OA. Lưới mịn của wav2vec2 trong phân tích chính là mở rộng hậu nghiệm. [PNG](figures/fixed_vs_conf.png)
+- **VIVOS transfer.** Tỷ lệ lỗi token theo khoảng trắng trên 84 câu VIVOS từ 14 người nói test, cùng tên mô hình Whisper-large-v3 trong mỗi phương án và cùng lời nói sạch cho hai loại nhiễu. Hai cột sạch dùng cùng một tập waveforms. Thanh sai số là KTC 95% theo cụm người nói. [PNG](figures/vivos_transfer.png)
+- **DSA.** Chênh lệch so với giải mã thành phần đích $t$, tính bằng điểm phần trăm WER. SRB dùng 428 trường hợp không bão hòa của 40 người nói. VIVOS dùng 208 trường hợp nhiễu cộng từ 19 người nói, gồm dev và test. Cả hai dùng Whisper-large-v3 và khoảng ghép cặp theo người nói. A là artifact và N là nhiễu dư. [PNG](figures/dsa_exact.png)
 
 ## Rerun and audit files
 

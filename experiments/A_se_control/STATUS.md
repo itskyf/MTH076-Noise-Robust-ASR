@@ -4,7 +4,7 @@
 
 ## Final follow-up complete
 
-- **Real-noise transfer, descriptive.** 75 single-channel CHiME-6 eval turns from two homes, official reference array CH1 and human transcripts. Frozen English .50 and Conf-OA both lowered pooled WER versus raw in every home × room cell. The ordering of the two OA methods varied. With two independent sessions, use paired descriptive changes and scope claims to this cohort. [Real-noise figure](final_followup/figures/real_noise_transfer.pdf)
+- **Real-noise transfer, descriptive.** 75 single-channel CHiME-6 eval turns from two homes, official reference array CH1 and human transcripts. Frozen English .50 and Conf-OA both lowered pooled WER versus raw in every home × room cell. The ordering of the two OA methods varied. With two independent sessions, use paired descriptive changes and scope claims to this cohort. [Real-noise figure](final_followup/figures/real_noise_transfer.png)
 
 | Room / reference words | Raw WER % | SE | Fixed .50 | Conf-OA |
 | --- | ---: | ---: | ---: | ---: |
@@ -12,7 +12,7 @@
 | Dining / 413 | 21.55 | 21.55 | 17.43 | 16.95 |
 | Living / 235 | 28.94 | 34.89 | 23.83 | 23.40 |
 
-- **English 0 dB CTC replay.** Across 324 rows, 27 speakers and 7,008 words, WER raw / SE / fixed .10 / utterance Conf-OA / frame OA / constant per-utterance frame mean / constant dev frame mean was **53.77 / 16.48 / 14.17 / 15.27 / 16.95 / 17.74 / 20.63%**. Frame minus utterance Conf-OA was **+1.68 pp [0.70, 2.83]**. Frame minus the control with the same per-utterance mean was **−0.78 pp [−1.82, +0.23]**. The effect of temporal variation at equal mean remains unresolved. [Frame ablation figure](final_followup/figures/frame_replay.pdf)
+- **English 0 dB CTC replay.** Across 324 rows, 27 speakers and 7,008 words, WER raw / SE / fixed .10 / utterance Conf-OA / frame OA / constant per-utterance frame mean / constant dev frame mean was **53.77 / 16.48 / 14.17 / 15.27 / 16.95 / 17.74 / 20.63%**. Frame minus utterance Conf-OA was **+1.68 pp [0.70, 2.83]**. Frame minus the control with the same per-utterance mean was **−0.78 pp [−1.82, +0.23]**. The effect of temporal variation at equal mean remains unresolved. [Frame ablation figure](final_followup/figures/frame_replay.png)
 - **Native Whisper VIVOS replay.** On 168 cases from 14 speakers, timestamped FP16 raw / SE / .50 / Conf-OA token error was **16.88 / 18.23 / 12.97 / 12.92%**. Native Conf−fixed **−0.05 pp [−0.34, +0.20]** versus **−0.47 pp [−0.88, −0.05]** in prior HF BF16. Paired difference between effects **+0.42 pp [0.10, 0.77]**. Fixed .50 versus raw in native was **−3.91 pp [−5.74, −2.35]**. Waveform hashes match between configurations for raw, SE and fixed. This comparison tests the full decoder settings bundle. No fallback or skipped windows occurred.
 - All frozen cases completed. The RTX 4090 rental was destroyed **17:05:11 +07**, after verifying SHA-256 for 167 exported files. **$1.229** total provider charge including transfer, **$5.31684** remaining credit, **zero instances or volumes**. Peak sampled device memory 21,473 of 24,564 MiB. Prior and current audio/results are under the ignored A paths.
 
@@ -37,6 +37,6 @@ Fixed .50 versus raw is −2.03 pp [−3.77, −0.69]. A post-hoc diagnostic app
 
 Use recognizer-aware fixed OA calibrated on dev as the first pipeline candidate. Warm full-pipeline RTF is .130 for fixed and .310 for Conf-OA on the same 24 VIVOS dev waves. The earlier native checks used short dev excerpts. The full VIVOS replay above extends that evidence, and transfer across more real recording sessions remains open.
 
-- [Vietnamese transfer figure](followup/figures/vivos_transfer.pdf), [finite OPD figure](followup/figures/tradeoff_exact.pdf), [same-path DSA figure](followup/figures/dsa_exact.pdf), [fixed versus confidence by recognizer](followup/figures/fixed_vs_conf.pdf).
+- [Vietnamese transfer figure](followup/figures/vivos_transfer.png), [finite OPD figure](followup/figures/tradeoff_exact.png), [same-path DSA figure](followup/figures/dsa_exact.png), [fixed versus confidence by recognizer](followup/figures/fixed_vs_conf.png).
 - [Matched VIVOS offline demo](followup/VIVOS_DEMO.md) and [original FLEURS demo](vi_transfer/DEMO_INDEX.md).
 - Artifacts and logs are in `data/{silver,gold}/A/followup/`. All planned inputs, hypotheses and source/noise hashes checked. Both Vast rentals were destroyed by 16:18:42 +07. The three-worker 5090 run used up to 25,824 / 32,607 MiB in samples. Provider GPU, storage and transfer charges totaled **$1.381**, with zero instances/volumes remaining.
