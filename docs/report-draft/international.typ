@@ -185,48 +185,88 @@ thống, đặc biệt trong điều kiện thu xa và nhiều người. #link(
   "https://github.com/popcornell/tcpsemer",
 )[Cài đặt tcpSemER]. @who
 
-== Huấn luyện bộ nhận dạng bền vững
+== Huấn luyện bộ nhận dạng bền vững <robust-learning>
 
-Tăng cường dữ liệu tạo điều kiện để recognizer tiếp xúc với biến dạng khi học. SpecAugment che vùng
-thời gian và tần số trong đặc trưng, còn mô phỏng âm học trộn nhiễu hoặc chập RIR để kiểm soát dạng
-suy giảm. Whisper dùng dữ liệu đa ngôn ngữ, đa tác vụ, với giám sát yếu quy mô lớn. Với học tự giám
-sát, WavLM trộn tiếng cạnh tranh và nhiễu ở đầu vào trong khi duy trì đích dự đoán từ tiếng nói
-nguồn. R-Spin tối ưu tính nhất quán của các đơn vị âm học trên những phiên bản biến đổi về người nói
-và nhiễu, đồng thời dùng các đơn vị dài hơn làm đích phụ. Những thiết kế này đưa tính bền vững vào
-đặc trưng hoặc quyết định của recognizer, với chi phí chính ở giai đoạn huấn luyện. Phân phối nhiễu
-dùng khi học và lượng dữ liệu vẫn ảnh hưởng đến khả năng chuyển miền. Speech Robust Bench mở rộng
-đánh giá sang 114 kịch bản có nhiễu, biến đổi và sai lệch phân phối. Kết quả giữa các mô hình cho
-thấy cần chỉ rõ dạng suy giảm đang xét thay vì suy độ bền từ kết quả trên một tập kiểm thử.
-@specaugment @whisper @wavlm @rspin @speechbench
+Tăng cường dữ liệu làm thay đổi phân phối đầu vào khi học, còn hàm mục tiêu quyết định thông tin nào
+cần giữ ổn định. SpecAugment che vùng thời gian và tần số trong đặc trưng. Pha nhiễu và chập RIR cho
+phép điều khiển suy giảm ở tín hiệu. WavLM và R-Spin dùng các biến đổi để học biểu diễn ổn định hơn.
+Mega-ASR kết hợp mô phỏng nhiều suy giảm với huấn luyện theo giai đoạn, rồi chọn bộ trọng số theo
+chất lượng âm thanh khi suy luận. @specaugment @wavlm @rspin @megaasr
 
-HuBERT-VIC dùng cặp sạch–nhiễu và các thành phần variance, invariance, covariance để hướng biểu diễn
-nhiễu về nội dung ổn định đồng thời tránh nghiệm suy biến. Trên LibriSpeech pha MUSAN (babble, nhạc
-và nhiễu tự nhiên, 0–15 dB), HuBERT-VIC và HuBERT tiền huấn luyện với nhiễu dùng cùng giao thức nhận
-dạng và LM 4-gram. Trung bình WER trên các điều kiện nhiễu giảm từ 7,3% xuống 5,6% với bản có nhiễu
-của test-clean, và từ 17,4% xuống 15,1% với bản có nhiễu của test-other (Bảng 1). Các tên tập chỉ
-nguồn câu nói trước khi pha nhiễu. Một biến thể bổ sung, DASH, chưng cất giữa nhánh sạch và nhiễu ở
-nhiều tầng để duy trì thông tin ASR trên dải biểu diễn. Nhu cầu giữ thông tin phụ thuộc đầu ra. Loại
-bỏ dấu hiệu người nói có thể hữu ích cho nhận dạng một nguồn, trong khi nhận dạng có gán người nói
-cần giữ hoặc truy xuất dấu hiệu đó ở nhánh khác. @vic @dash @ssa
+=== Tính bất biến của biểu diễn qua cặp sạch–nhiễu
+
+HuBERT-VIC dùng teacher nhận tiếng sạch và student nhận cùng câu đã pha nhiễu. Thành phần
+*invariance* kéo biểu diễn tương ứng lại gần. *Variance* giữ độ biến thiên theo từng chiều, còn
+*covariance* giảm tương quan ngoài đường chéo. Hai thành phần sau hạn chế nghiệm co cụm và dư thừa
+giữa các chiều. Nhóm tác giả tiền huấn luyện ở SNR 5–10 dB và đánh giá trên LibriSpeech pha MUSAN ở
+0, 5, 10 và 15 dB. Với cùng LM 4-gram, WER trung bình qua bốn mức giảm từ 7,3% xuống 5,6% trên bản
+pha nhiễu của test-clean và từ 17,4% xuống 15,1% trên bản pha nhiễu của test-other so với HuBERT
+tiền huấn luyện có nhiễu (Bảng 1). @vic
+
+DASH cũng ghép hai quan sát của cùng câu. Phương pháp bắt đầu từ Parakeet TDT–CTC, dùng trạng thái
+của nhiều tầng encoder và KL divergence để so khớp phân phối gán prototype của nhánh sạch và nhánh
+nhiễu. Teacher sạch cập nhật bằng trung bình trượt hàm mũ. Giai đoạn tự chưng cất encoder dùng dữ
+liệu chưa có nhãn, sau đó mới tinh chỉnh ASR có nhãn. Với cùng khoảng SNR huấn luyện 0–15 dB ở giai
+đoạn tinh chỉnh, Bảng 1 báo cáo 13,78% so với 13,11% WER trên LibriSpeech test-clean pha babble
+NOISEX-92 ở 0 dB, lần lượt cho tinh chỉnh có nhiễu đơn thuần và DASH. DASH dẫn HuBERT-VIC như công
+trình liên quan về nhất quán sạch–nhiễu. Hai phương pháp dùng backbone, đối tượng so khớp và giao
+thức khác nhau. Nhận dạng theo người nói còn cần giữ dấu hiệu định danh ở nhánh thích hợp. @dash
+@vic @ssa
+
+=== Mega-ASR và suy giảm âm học kết hợp <mega-learning>
+
+Mega-ASR khởi tạo từ Qwen3-ASR-1.7B. Voices-in-the-Wild-2M mô phỏng bảy nhóm suy giảm, gồm nhiễu
+cộng, thu xa, che chắn đường truyền, dội và vang, màu âm do thu, méo điện tử và gián đoạn truyền
+dẫn. Mỗi cấu hình dùng tối đa một hiệu ứng đường truyền chính (thu xa, che chắn hoặc vang), có thể
+ghép với nhiễu nền, màu âm, méo hoặc gián đoạn. Tác giả dùng một mức độ suy giảm chung cho các hiệu
+ứng trong mỗi clip, với khoảng tham số được xác định qua thăm dò, và lọc mẫu có WER trên 70%. Phụ
+lục C.4 liệt kê 54 cấu hình, gồm 7 cấu hình đơn và 47 cấu hình kết hợp, với tối đa năm hiệu ứng.
+Nguồn tạo mẫu gồm tiếng nói sạch, tiếng nền thu thực và vật liệu mô phỏng. Lọc theo WER giới hạn mẫu
+quá khó khi học và có thể giảm độ phủ của nhóm suy giảm cực đoan. @megaasr
+
+*A2S-SFT* (Acoustic-to-Semantic Progressive Supervised Fine-Tuning) trước hết cập nhật encoder và
+khối căn chỉnh bằng curriculum mở rộng dần theo các mốc WER 30%, 50% và 70% của mô hình tham chiếu.
+Giai đoạn hai cập nhật LLM trên tập dưới 70% WER để học khôi phục nội dung khi bằng chứng âm học
+yếu. Giai đoạn ba tinh chỉnh chung ba khối. Trên các điều kiện trung bình và nặng của VOiCES và
+NOIZEUS ở Bảng 5, WER (%) giảm từ 8,31 và 8,79 với SFT không theo A2S xuống 7,59 và 8,12 với
+Mega-ASR-Base sau A2S-SFT. @megaasr
+
+*DG-WGPO* (Dual-Granularity WER-Gated Policy Optimization) dùng DAPO để tối ưu chính sách sinh bản
+chép. Tín hiệu thưởng cố định dựa vào WER và phạt lặp. Thưởng động mức token giảm phạt các phép thay
+thế gần nhau theo khoảng cách chỉnh sửa ký tự. Thưởng mức câu dùng dãy con chung dài nhất và sai
+khác độ dài để ưu tiên giữ cấu trúc, giảm bỏ sót hoặc sinh quá dài. Ngưỡng WER đổi ưu tiên giữa hai
+mức, từ trọng số 0,75 cho thưởng mức token ở dưới ngưỡng sang 0,75 cho thưởng mức câu từ ngưỡng trở
+lên. WER tham chiếu dùng để tính thưởng lúc huấn luyện. Ở Bảng 5, DAPO chỉ dùng thưởng WER đạt 7,62%
+và 7,98%, còn DG-WGPO đầy đủ đạt 7,35% và 7,64%. Phần phương pháp ghi ngưỡng 30%, còn Bảng 30 trong
+phụ lục ghi 50%. Sai khác này giới hạn khả năng tái lập cấu hình huấn luyện. @megaasr
+
+*Environment-aware routing* dùng bộ phân loại nhị phân nhẹ trên log-Mel để chọn Qwen3-ASR gốc hoặc
+bật LoRA đã huấn luyện. Ngưỡng mặc định của mã là 0,5 cho xác suất đầu vào suy giảm. Router chọn
+trọng số theo âm thanh và không cần tham chiếu bản chép. Bảng 3 ghi WER LibriSpeech test-clean là
+1,62% với Qwen3-ASR, 1,78% khi luôn bật LoRA và 1,63% khi định tuyến. Ở NOIZEUS 0 dB, Bảng 2 ghi
+23,97% cho Qwen3-ASR và 19,80% cho cả hai cấu hình Mega-ASR. Trung bình NOIZEUS tăng từ 7,52% khi
+luôn bật LoRA lên 7,90% khi định tuyến. Trên nhóm *Mixed* của Voices-in-the-Wild-Bench, Bảng 4 ghi
+3,30/5,39 cho Qwen3-ASR và 2,63/4,53 với định tuyến, theo thứ tự các phân nhóm thu thật/mô phỏng. Mã
+benchmark chấm theo từ với tiếng Anh và ký tự với tiếng Hoa. Các điểm song ngữ cần giữ đúng quy ước
+chấm và giao thức của tác giả. @megaasr @megacode @voiceswild
+
+Nhóm tác giả phát hành checkpoint, mã suy luận và chấm điểm, mã A2S-SFT cùng một bản dữ liệu huấn
+luyện công khai. Thẻ dữ liệu ghi 645.925 mẫu công khai, còn mục 3.1 của bài báo mô tả 2,4 triệu clip
+tổng hợp trong quy trình dựng tập. Tại phiên bản mã được rà soát, thư mục DG-WGPO có ghi chú phát
+hành và script khởi chạy rỗng. API Transformers có định tuyến. Khi tắt định tuyến trong infer.py,
+LoRA luôn bật, nên cần gọi Qwen3-ASR gốc riêng để lấy đường cơ sở. Đường vLLM dùng trọng số đã ghép
+LoRA và chạy cố định. Bằng chứng của Mega-ASR tập trung vào bản chép một luồng và tập nhiễu tiếng
+Anh/tiếng Quan thoại. Cần đo riêng ngôn ngữ, nhóm suy giảm chưa thấy và trường hợp bộ phân loại chọn
+sai giữa hai bộ trọng số. @megaasr @megacode @voicestrain
 
 == Thích nghi với miền triển khai
 
-Thích nghi có thể diễn ra trước triển khai với dữ liệu miền đích hoặc trong quá trình kiểm thử khi
-chỉ có âm thanh chưa gán nhãn. Thích nghi episodic đặt lại mô hình cho từng mẫu. Thích nghi
-continual mang trạng thái qua nhiều mẫu để tận dụng tính liên tục của miền. DSUTA kết hợp cập nhật
-nhanh cho câu hiện tại với cập nhật chậm dựa trên bộ đệm, kèm tiêu chí phát hiện thay đổi và đặt lại
-mô hình. Trên chuỗi nhiễu MD-Hard, WER trung bình qua ba lượt của mô hình gốc, DSUTA và DSUTA có đặt
-lại động lần lượt là 74,6%, 45,6% và 39,8% (Bảng 2). Việc đặt lại theo ranh giới miền biết trước là
-một đối chứng oracle. DMSUTA giữ ngân hàng trạng thái và dùng độ tin cậy để chọn, cập nhật hoặc loại
-trạng thái, hướng đến tình huống các miền lặp lại. @dsuta @dmsuta
-
-E-BATS tìm prompt cho encoder CTC qua các lượt chạy tiến mà không lan truyền ngược. Phương pháp dùng
-tìm kiếm CMA-ES, tổ hợp entropy với căn chỉnh đặc trưng cấp câu và token, rồi làm trơn trạng thái
-tìm kiếm giữa các câu. Trên CHiME-3 mixed với Wav2Vec2-CTC-Base, WER gốc là 34,2%, E-BATS đạt 24,3%
-và DSUTA đạt 24,1% (Bảng 1). Đổi bộ tối ưu gradient lấy nhiều lượt tính tiến làm thay đổi bộ nhớ và
-độ trễ theo cách phụ thuộc phần cứng. Trong một luồng nhiễu thay đổi, thứ tự mẫu, số lượt cập nhật
-và quy tắc đặt lại phải được xem như thành phần của hệ thống. Giảm entropy bằng tín hiệu tự sinh
-cũng có thể củng cố giả thuyết sai. @ebats @dsuta
+Thích nghi episodic đặt lại trạng thái theo từng mẫu. Thích nghi continual giữ trạng thái qua nhiều
+mẫu và phụ thuộc thứ tự của luồng. DSUTA tách cập nhật nhanh và chậm, kèm cơ chế phát hiện đổi miền
+để đặt lại. DMSUTA duy trì ngân hàng trạng thái. E-BATS tìm prompt bằng các lượt tính tiến, đổi chi
+phí lan truyền ngược lấy chi phí tìm kiếm. Khi so sánh cần kiểm soát thứ tự mẫu, số lượt cập nhật,
+bộ nhớ và độ trễ. Những phương pháp này cập nhật trạng thái theo dữ liệu đích. Router Mega-ASR chọn
+giữa các trọng số đã học. @dsuta @dmsuta @ebats @megaasr
 
 == Xử lý bất định ở tầng ngôn ngữ
 
@@ -251,18 +291,8 @@ các giao thức đã khảo sát. Đánh giá khi chuyển ngôn ngữ cần đ
 
 == Âm thanh, hình ảnh và cảm biến bổ trợ
 
-Chuyển động môi có thể bổ sung thông tin phát âm khi âm thanh bị che. AV-HuBERT học biểu diễn tự
-giám sát từ đặc trưng hai phương thức và các đích cụm bị che. CAV2vec huấn luyện student nhận đầu
-vào bị suy giảm và bắt chước teacher có đầu vào sạch, đồng thời dự đoán đích sạch của phương thức
-kia để tăng khả năng bù trừ. Trên LRS3 với nhiễu âm thanh từ −10 đến 10 dB và video có che khuất
-bằng vật thể kèm nhiễu hình ảnh, WER trung bình qua bốn loại nhiễu âm thanh và năm mốc SNR giảm từ
-6,0% của AV-HuBERT xuống 5,1% (Bảng 1a). Bằng chứng gắn với video đồng bộ, dữ liệu và quy trình tiền
-huấn luyện của nghiên cứu. @avhubert @cav
-
-Video có thể mờ, bị che, mất frame hoặc nối nhầm khuôn mặt với luồng tiếng. Nghiên cứu MultiVSR đối
-chiếu trên các điều kiện chưa thấy và cho thấy đánh giá trên LRS3 đơn lẻ cung cấp thông tin hạn chế
-về khả năng chuyển miền. Với cuộc họp, tín hiệu khuôn mặt còn giúp chọn nguồn. ClearerVoice-Studio
-đưa đặc trưng hình ảnh vào mạng trích xuất người đích. Với hạ tầng chỉ có nhiều micro, thông tin
-không gian từ mảng thu có thể hỗ trợ tách và lọc mà không cần video. Khi so sánh cần ghi rõ cấu hình
-quan sát, và đánh giá phương án hoạt động khi cảm biến bổ trợ bị thiếu. @avb @clearer @beamform
-@meetreview
+AV-HuBERT tận dụng chuyển động môi khi âm thanh bị che. CAV2vec học từ cặp audio–video suy giảm và
+đích sạch để tăng khả năng bù trừ giữa hai phương thức. Khi dùng video phải kiểm soát đồng bộ, định
+danh khuôn mặt, che khuất và mất hình. Với mảng micro, thông tin không gian cho phép lọc hoặc chọn
+nguồn. Cần ghi rõ số kênh, hình học và điều kiện thu, rồi kiểm tra khả năng chuyển miền trên cấu
+hình cảm biến thực. @avhubert @cav @avb @beamform @meetreview

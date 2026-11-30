@@ -52,6 +52,6 @@ chứng cải tiến._
 _Tổng hợp sau khi có kết quả, nêu phạm vi kết luận và giới hạn còn lại._
 
 #text(size: 9.5pt)[
-  #set par(leading: 0.55em)
+  #set par(leading: 0.5em)
   #bibliography("references.bib", title: [Tài liệu tham khảo], style: "ieee")
 ]

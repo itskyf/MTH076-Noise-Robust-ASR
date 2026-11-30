@@ -76,16 +76,17 @@ lượt là 12,270 và 13,118 dB (Bảng I). Hai chỉ số cho thấy các mụ
 ngay trong cùng thiết lập. Nghiên cứu do nhóm trong nước thực hiện, dùng nguồn tiếng nói từ AISHELL
 và chấm khả năng tăng cường tín hiệu, nên bằng chứng thuộc về phục hồi âm học đa kênh. @mvdrgcn
 
-ViASR do các nhóm nghiên cứu tại Việt Nam xây dựng từ video tin tức tiếng Việt. Tập có 4.276 đoạn đã
-gán nhãn, trong đó 1.388 đoạn được tác giả mô tả có nhạc nền, tạp âm hoặc vang; một số đoạn có nhiều
-người nói. Hệ thử nghiệm dùng Mel và tăng cường theo mặt nạ thời gian–tần số. Bài báo công bố
-WER/CER chung trên tập, vì vậy dữ liệu hữu ích cho kiểm thử miền đa dạng, còn tác động của từng
-nhiễu hoặc phép tăng cường vẫn chưa tách được trong giao thức đó. ViSQA, do các nhóm tại ĐHQG Hà Nội
-và Đại học Thủy lợi cùng cộng tác, đưa nhiễu môi trường ESC-50 cùng các hiệu ứng như vang, lọc dải
-và clipping vào hai biến thể kiểm thử để đo WER và sự lan truyền lỗi đến hỏi đáp tiếng nói. ViSQA
-cung cấp đối chứng theo điều kiện đầu vào, với mục tiêu chính là đánh giá hỏi đáp. Hai nguồn có thể
-hỗ trợ đánh giá tiếng Việt mà không cần dùng điểm hỏi đáp hay WER tổng hợp làm đại diện cho hiệu quả
-của một frontend. @viasr @visqa
+ViASR do các nhóm nghiên cứu tại Việt Nam xây dựng chủ yếu từ video tiếng Việt về tài chính, ngân
+hàng và tín dụng trên YouTube. Tác giả ghi nhận 1.388 trong 4.276 đoạn (32,46%) có nhạc nền, tạp âm
+hoặc vang. Một số đoạn có nhiều người nói. Bài báo công bố WER/CER chung, chưa có điểm theo mức SNR
+hay loại nhiễu. Bài báo mở trên ACL Anthology và cho biết dữ liệu đã đăng ký với Hugging Face, nhưng
+chú thích chỉ dẫn tới trang chủ. ViMD xếp bộ này vào diện truy cập hạn chế. Chưa xác minh được địa
+chỉ tải công khai audio và bản chép ViASR. @viasr @vimd
+
+ViSQA, do các nhóm tại ĐHQG Hà Nội và Đại học Thủy lợi cùng cộng tác, đưa nhiễu môi trường ESC-50
+cùng các hiệu ứng như vang, lọc dải và clipping vào hai biến thể kiểm thử để đo WER và sự lan truyền
+lỗi đến hỏi đáp tiếng nói. ViSQA cung cấp đối chứng theo điều kiện đầu vào, với mục tiêu chính là
+đánh giá hỏi đáp. Điểm hỏi đáp và WER tổng hợp mô tả các khía cạnh khác nhau của pipeline. @visqa
 
 == PhoASR và lựa chọn dữ liệu đánh giá tiếng Việt
 
@@ -122,11 +123,12 @@ khai ghi huấn luyện trên 3.000 giờ, loại 100 giờ có điều kiện c
 VIVOS của AILAB, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM, gồm khoảng 15 giờ tiếng đọc thu trong
 môi trường yên tĩnh. Có thể dùng tập này để tạo cặp nguyên gốc–nhiễu có cùng câu tham chiếu. Common
 Voice tiếng Việt bổ sung nguồn tiếng đọc từ cộng đồng. VLSP 2020 có các tập và quy cách chấm cho tác
-vụ nhận dạng tiếng Việt; cần ghi rõ track và phần dữ liệu sử dụng. Tập ViASR hoặc ViSQA bổ sung
-tiếng thu trong nội dung trực tuyến hoặc điều kiện nhiễu kết hợp, với nhãn được thiết kế cho mục
-đích riêng. Cần kiểm tra nguồn trùng giữa tập thử và dữ liệu tinh chỉnh của mỗi checkpoint.
-PhoWhisper và PhoASR đều sử dụng hoặc tổng hợp từ một số nguồn công khai, nên trùng tên corpus đòi
-hỏi kiểm tra ở mức split và bản ghi. @vivos @vlsp @viasr @visqa @phowhisper @phoasr
+vụ nhận dạng tiếng Việt; cần ghi rõ track và phần dữ liệu sử dụng. ViSQA bổ sung điều kiện nhiễu kết
+hợp cho tác vụ hỏi đáp. Tập G-Group và GigaSpeech 2 bổ sung bản thu tiếng Việt ngoài tiếng đọc có
+kiểm soát, với quy trình chú giải và điều khoản khác nhau. Xem @data-resources. Cần kiểm tra nguồn
+trùng giữa tập thử và dữ liệu tinh chỉnh của mỗi checkpoint. PhoWhisper và PhoASR đều sử dụng hoặc
+tổng hợp từ một số nguồn công khai, nên trùng tên corpus đòi hỏi kiểm tra ở mức split và bản ghi.
+@vivos @vlsp @viasr @visqa @phowhisper @phoasr
 
 Trong tập công trình được rà soát, bằng chứng trực tiếp tập trung vào tăng cường khi huấn luyện,
 chọn dữ liệu theo điều kiện miền đích và đánh giá qua nhiễu mô phỏng hoặc bản thu ứng dụng. Đối với

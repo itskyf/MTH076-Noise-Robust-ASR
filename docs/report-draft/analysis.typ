@@ -22,8 +22,9 @@ tại trong một hệ thống. @cleanmel @multidecouple @who @dsuta
       @ssa],
 
     [Huấn luyện bền vững],
-    [Dữ liệu biến đổi hoặc teacher tạo checkpoint ASR],
-    [Ngân sách, độ phủ huấn luyện, độ chuyển sang nhiễu và kênh chưa thấy. @rspin @vic],
+    [Dữ liệu biến đổi, biểu diễn sạch–nhiễu hoặc thưởng theo bản chép tạo trọng số ASR],
+    [Phạm vi suy giảm, dữ liệu và mục tiêu học, nguy cơ giảm chất lượng trên tiếng sạch. @vic @dash
+      @megaasr],
 
     [Thích nghi triển khai],
     [Quan sát miền đích tạo trạng thái để nhận dạng],
@@ -46,7 +47,7 @@ học phép hiệu chỉnh hậu-ASR từ giả thuyết Whisper và bản chép
 cùng checkpoint, tài nguyên học, phiên bản dữ liệu, giao diện và quy tắc giải mã. Tương tự, chỉ số
 nghe và tách của ClearerVoice-Studio, UniSE và QuarkAudio cung cấp thông tin về frontend, còn kết
 luận về bản chép cần thước đo đầu ra. PixIT và SSA giải quyết các điều kiện người nói với cấu trúc
-đầu vào khác nhau; báo cáo của Tawara và cộng sự cho thấy ngay trong một giao thức hội thoại, thứ tự
+đầu vào khác nhau. Báo cáo của Tawara và cộng sự cho thấy ngay trong một giao thức hội thoại, thứ tự
 các mô hình có thể đổi theo chỉ số. @cleanmel @conf @robustger @clearer @unise @quark @pixit @ssa
 @who
 
@@ -105,58 +106,114 @@ thu thật, và đánh giá phân bố chênh lệch trên từng điều kiện
 tự chuyển miền và quy tắc đặt lại vào thiết kế đối chứng. @vietnoise @audiocharacter @phoasr
 @speechbench @robustreal @dsuta
 
+=== Phân biệt lợi ích học bền vững và lợi ích định tuyến
+
+HuBERT-VIC và DASH gợi ý kiểm tra biểu diễn trên các cặp sạch–nhiễu. Khi huấn luyện encoder, có thể
+so sánh mục tiêu ASR có augmentation với cùng mục tiêu bổ sung ràng buộc nhất quán, giữ backbone,
+mức nhiễu và ngân sách cố định. Với Mega-ASR, có thể đối chiếu ở lúc suy luận giữa Qwen3-ASR gốc,
+LoRA cố định và định tuyến bằng cùng thiết lập giải mã. Giữ âm thanh theo cặp qua điều kiện sạch,
+nhiễu đơn, vang và suy giảm kết hợp. Báo WER/CER, số lỗi chèn/xóa, tỷ lệ bật LoRA và chênh lệch chi
+phí. Dùng quyết định router để chọn lại giữa hai bản chép đã lưu, rồi so với đầu ra của đường chuyển
+trọng số thực tế. Đối chứng chọn nhánh bằng tham chiếu cho biết dư địa giảm lỗi. Chọn ngưỡng trên
+tập phát triển và xem xác suất router liên hệ ra sao với việc LoRA giảm lỗi. Muốn xác định đóng góp
+của mô phỏng kết hợp, curriculum hoặc từng thành phần thưởng cần huấn luyện lại, thay đổi từng yếu
+tố với cùng backbone, lượng dữ liệu và ngân sách. @megaasr @megacode @vic @dash
+
+== Hàm ý từ thăm dò khả thi nội bộ <spike-implications>
+
+Kết quả thăm dò dùng để thiết kế phép kiểm chứng. Các đường dẫn nguồn nội bộ dưới đây trỏ đến bản
+làm việc thí nghiệm của dự án. Dữ liệu ban đầu có tám câu nguồn mỗi ngôn ngữ rồi tái sử dụng qua
+nhiều điều kiện. Do đó số lượt giải mã lớn hơn số câu độc lập. Trên tiếng Anh với Whisper-large-v3
+và MossFormerGAN, WER gộp của Conf-OA và trộn đều cùng làm tròn thành 3,0% trên 56 lượt theo điều
+kiện. Hệ số trộn tập trung gần 0,5. Mốc đối chứng ưu tiên là trộn đều, thêm đối chứng RMS và chuyển
+cứng, trước khi quy hiệu quả cho độ tin cậy. Khi đổi chế độ timestamp, cần tính lỗi trên chính các
+bản chép của chế độ đó. Kiểm tra định tuyến và hiệu chuẩn phải giữ nguyên đơn vị phân tích hoặc phân
+tầng theo câu nguồn. _Nguồn nội bộ_ data/gold/confoa/lv3_en.controls.metrics.json và
+data/gold/confoa/conf_audit_lv3_en.json.
+
+Với UniSE, một số bản chép sau phục hồi lệch xa câu gốc ở mức nhiễu mạnh. Cần nghe âm thanh đầu ra,
+đếm lỗi chèn/xóa và kiểm tra ý nghĩa trước khi quy nguyên nhân cho codec, cách chia đoạn hay
+recognizer. Thăm dò CleanMel đã chạy Mel trực tiếp và đường qua Vocos trên cùng ESPnet REVERB
+Transformer, một recognizer huấn luyện trên tiếng đọc kiểu WSJ có tăng cường nhiễu và vang. Đường
+Mel có đối chứng là đặc trưng từ âm thô của chính backend đó. Đường Vocos → Whisper kiểm tra tính
+tương thích ở giao diện sóng âm. Với RobustGER, adapter phát hành đã chạy trên N-best có sẵn. Chênh
+lệch WER thay đổi theo loại nhiễu và số câu kiểm thử, nên cần đối chiếu với top-1, đếm số bản chép
+hỏng sau sửa và ghi nguồn N-best. _Nguồn nội bộ_ spikes/RESULTS.md, mục 4, 5 và 8.
+
+Trong thăm dò Mega-ASR, luôn bật LoRA làm WER thấp hơn trên nhóm tiếng Anh nhiễu mạnh và cao hơn
+trên nhóm tiếng Việt tương ứng, dù router chọn LoRA cho 23 trong 24 lượt tiếng Việt. Mỗi nhóm chỉ có
+tám câu nguồn được lặp qua ba mức nhiễu. Tiếng Việt nằm ngoài hai ngôn ngữ mô tả trong bản phát hành
+huấn luyện. Việc chọn đúng nhãn âm thanh suy giảm và việc chọn nhánh có ít lỗi từ hơn là hai mục
+tiêu đánh giá khác nhau. Kiểm tra lại bản chép đã lưu cho thấy cả 24 mẫu Quan thoại có nguồn thu
+thật đều được chuyển sang LoRA. Bản chép sau chuẩn hóa CER khác nhau giữa hai chế độ ở 2 trong 24
+mẫu. Cần kiểm tra tính lặp lại và ảnh hưởng của thứ tự chuyển trọng số trước khi quy chênh lệch CER
+cho bộ phân loại. _Nguồn nội bộ_ spikes/RESULTS.md, mục 13, và data/gold/mega/mega_all.jsonl.
+
+Ở các hỗn hợp hai người ban đầu, PixIT và MossFormer2 đổi thứ tự theo mức nói chồng dù dùng cùng
+Whisper. Cần đo thêm lỗi theo đoạn chỉ có một người, vùng nói chồng và nguồn bị rò, dùng đúng số
+luồng và đúng quy tắc ghép hoán vị. Hệ Parakeet đa người nói có backbone và diarizer riêng, phù hợp
+với đối chứng cấp hệ thống. Các đoạn AMI dùng chung một phiên, nên chấm theo phiên và ghi cách tạo
+vùng hoạt động từ chú giải khi diễn giải DER. Với G-Group, cách chọn mẫu theo chênh lệch mức khung
+chỉ sàng lọc theo dấu hiệu âm học. Nó không cho giá trị SNR có nguồn tách. _Nguồn nội bộ_
+spikes/RESULTS.md, spikes/prep_ami.py và spikes/prep_real_vi.py.
+
 == Xác minh công bố và xếp hạng <venue-verification>
 
-Bảng dưới đây ghi tám bài hội nghị chính được dùng để đối chiếu yêu cầu học phần. Tất cả công bố
-trong giai đoạn 2024–2026. Các nguồn xếp hạng là hồ sơ ICORE2026 theo lĩnh vực *Field of Research*
-(FoR). Hiện trạng công bố lấy từ kỷ yếu, cùng bản tác giả khi cần đối chiếu nội dung. Xếp hạng của
-hội nghị phản ánh danh sách tại năm ghi trong bảng.
+@venues ghi 12 công trình ưu tiên. Với hội nghị, hạng lấy theo ICORE2026 và lĩnh vực FoR. Với tạp
+chí, quartile gắn với nguồn, năm và ngành cụ thể. Các mức SCImago 2025 dưới đây là hạng của tạp chí
+trong năm dữ liệu xếp hạng, còn hai bài của Yang và cộng sự thuộc số tạp chí năm 2026.
 
 #figure(
   table(
-    columns: (2fr, 1.12fr, 1.8fr),
-    table.header([Bài báo và hồ sơ kỷ yếu], [Hội nghị chính], [ICORE2026 và FoR]),
+    columns: (2fr, 1.55fr, 2.15fr),
+    table.header([Công trình], [Công bố], [Hạng đã đối chiếu]),
+    [Monaural Decoupled ASR @monodecouple],
+    [Computer Speech & Language, tập 95, 2026],
+    [#link("https://www.scimagojr.com/journalsearch.php?q=27869&tip=sid")[SCImago 2025 Q2,
+      Theoretical Computer Science]],
+
+    [Multi-talker Decoupled ASR @multidecouple],
+    [Speech Communication, tập 182, 2026],
+    [#link("https://www.scimagojr.com/journalsearch.php?q=23671&tip=sid")[SCImago 2025 Q1,
+      Linguistics and Language]],
+
+    [CleanMel @cleanmel],
+    [IEEE Transactions on Audio, Speech and Language Processing, tập 33, 2025],
+    [#link("https://www.scimagojr.com/journalsearch.php?q=21100368801&tip=sid")[SCImago 2025 Q1,
+        Speech and Hearing] cho tên IEEE/ACM tiền nhiệm],
+
+    [Conf-OA @conf, UniSE @unise, Who Spoke What When? @who],
+    [Interspeech 2026],
+    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A, 4602 Artificial
+      Intelligence]],
+
+    [ClearerVoice-Studio @clearer, SSA @ssa],
+    [Interspeech 2025],
+    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A, 4602 Artificial
+      Intelligence]],
+
     [RobustGER @robustger],
     [ICLR 2024],
-    [#link("https://portal.core.edu.au/conf-ranks/2273/")[A\* · 4611, Machine learning]],
+    [#link("https://portal.core.edu.au/conf-ranks/2273/")[ICORE2026 A\*, 4611 Machine Learning]],
 
-    [Speech Robust Bench @speechbench],
-    [ICLR 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/2273/")[A\* · 4611, Machine learning]],
-
-    [CAV2vec @cav],
-    [ICLR 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/2273/")[A\* · 4611, Machine learning]],
-
-    [DSUTA @dsuta],
-    [EMNLP 2024],
-    [#link("https://portal.core.edu.au/conf-ranks/?by=acronym&search=EMNLP&source=ICORE2026")[A\* ·
-      4602, Artificial intelligence]],
-
-    [E-BATS @ebats],
-    [NeurIPS 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/98/")[A\* · 4611, Machine learning]],
-
-    [HuBERT-VIC @vic],
-    [Interspeech 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[A · 4602, Artificial intelligence]],
-
-    [SSA @ssa],
-    [Interspeech 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[A · 4602, Artificial intelligence]],
-
-    [Conf-OA @conf],
-    [Interspeech 2026],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[A · 4602, Artificial intelligence]],
+    [PixIT @pixit], [Odyssey 2024, kỷ yếu workshop], [Chưa xác minh hạng A/A\*],
+    [QuarkAudio @quark, Mega-ASR @megaasr],
+    [Báo cáo kỹ thuật arXiv, 2025 và 2026],
+    [Chưa xác minh công bố phản biện],
   ),
-  caption: [Các công bố đối chiếu yêu cầu A hoặc A\* của học phần. Các mục dẫn đến hồ sơ kỷ yếu qua
-    danh mục tài liệu.],
+  caption: [Hồ sơ công bố và xếp hạng của 12 công trình ưu tiên. DOI và địa chỉ xuất bản được ghi
+    trong danh mục tài liệu.],
 ) <venues>
 
-Các bài tạp chí CleanMel, monaural decoupling và multi-talker decoupling được trích dẫn theo ấn bản
-tạp chí. Việc đáp ứng ngưỡng công bố ở @venues dựa trên xếp hạng hội nghị, do đó không cần suy hạng
-Q cho các ấn bản tạp chí này. PixIT thuộc Odyssey, PhoWhisper thuộc Tiny Papers, PhoASR thuộc
-Findings và QuarkAudio là báo cáo kỹ thuật trên arXiv. Những nguồn này hỗ trợ lập luận theo vai trò
-riêng của chúng. Danh mục dẫn DOI xuất bản khi hồ sơ có DOI và dùng URL kỷ yếu cho những bài hội
-nghị mà hồ sơ kỷ yếu không cấp DOI. @cleanmel @monodecouple @multidecouple @pixit @phowhisper
-@phoasr @quark
+CleanMel xuất bản dưới tên IEEE hiện hành, eISSN 2998-4173. Danh mục IEEE tháng 9 năm 2026 quy mức
+JIF Q1 được liệt kê cho tên IEEE/ACM tiền nhiệm. Chưa xác minh được quartile riêng cho ISSN hiện
+hành, nên báo cáo dùng hạng hội nghị đã xác minh khi đối chiếu ngưỡng học phần. #link(
+  "https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf",
+)[Danh mục IEEE và chú thích về tên tiền nhiệm]. @cleanmel
+
+Các bài bổ trợ đã rà soát gồm Speech Robust Bench và CAV2vec ở ICLR 2025 (A\*), DSUTA ở EMNLP 2024
+(A\*, FoR 4602), E-BATS ở NeurIPS 2025 (A\*, FoR 4611), và HuBERT-VIC ở Interspeech 2025 (A). Các
+mục này và sáu bài hội nghị được xếp hạng trong @venues vượt ngưỡng năm bài của học phần. #link(
+  "https://portal.core.edu.au/conf-ranks/448/",
+)[ICORE EMNLP] · #link("https://portal.core.edu.au/conf-ranks/98/")[ICORE NeurIPS]. @speechbench
+@cav @dsuta @ebats @vic
