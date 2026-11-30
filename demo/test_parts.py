@@ -74,7 +74,7 @@ class CaseTextTests(unittest.TestCase):
         }
         text = observe_c(sample)
         self.assertIn("over-clustering", text)
-        self.assertIn("V9 không tốt hơn V0", text)
+        self.assertIn("PixIT điều chỉnh không tốt hơn PixIT gốc", text)
 
     def test_robustger_worse_case_is_not_hidden(self):
         sample = {

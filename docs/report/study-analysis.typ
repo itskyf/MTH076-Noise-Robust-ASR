@@ -1,90 +1,93 @@
-= Phân tích sâu và đề xuất cải tiến
+= Phân tích và đề xuất cải tiến <sec-analysis>
 
-== Từ confidence của đầu mút đến WER sau trộn <sec-confidence>
+== Vì sao kết hợp có lợi: giảm artifact, đổi lại thêm nhiễu dư <sec-mechanism>
+
+Để biết bộ tăng cường để lại những gì, nhóm dùng phép phân rã dựa trên chiếu trực giao (orthogonal projection-based
+decomposition, OPD) của Ochiai và cộng sự @ochiai2024 @artifacts. Với tham chiếu sạch $s$ và nhiễu $n$ đồng bộ, đầu ra
+tăng cường được tách thành ba phần vuông góc (@opd-decomposition):
+
+$ hat(x) = t + N + A. $ <eq-opd>
+
+Thành phần đích $t$ là hình chiếu của $hat(x)$ lên không gian sinh bởi 512 bản trễ (32 ms) của $s$; nhiễu dư $N$ là phần
+chiếu thêm khi mở rộng không gian bằng các bản trễ của $n$; artifact $A$ là phần còn lại, vuông góc với cả hai. Vì vậy $t$ là một phần
+của đầu ra tăng cường chứ không phải âm sạch, và "artifact" ở đây là khái niệm theo không gian chiếu, không đồng nhất với
+cảm nhận khi nghe. Vì $y = s + n$ nằm trong không gian chiếu, tín hiệu gốc không có artifact, và trong tín hiệu kết hợp @eq-oa biên
+độ artifact bằng $(1 - w)$ lần biên độ artifact của $hat(x)$. Khi $chevron.l hat(x), y chevron.r > 0$ (đúng với mọi mẫu
+đã đo), tỷ số tín hiệu trên artifact tăng đơn điệu theo $w$ (Mệnh đề 1 của @ochiai2024); WER thì phải đo riêng.
 
 #figure(
-  image("figures/confidence.png", width: 100%),
-  caption: [Replay ở 0 dB, 108 câu test × 3 loại nhiễu cho mỗi bộ nhận dạng. Trái: confidence của hai bản chép đầu vào; mỗi điểm là một câu với
-    một loại nhiễu. Phía trên đường chéo, $c(y) > c(hat(x))$. Phải: phân bố trọng số $S'$ của
-    Conf-OA trên cùng các lượt, so với trọng số cố định chọn trên dev. Công thức trong hình lược $epsilon$.],
-) <confidence-scatter>
+  image("figures/opd-decomposition.svg", width: 82%),
+  caption: [Ba thành phần trực giao của đầu ra tăng cường theo phép phân rã của @ochiai2024: thành phần đích $t$,
+    nhiễu dư $N$ và artifact $A$.],
+) <opd-decomposition>
 
-AUROC đo khả năng xếp hạng các lượt có số lỗi khác nhau ở hai đầu vào. Trên sáu điều kiện nhiễu
-của test chính thức (648 lượt), điểm $c(y) - c(hat(x))$ đạt AUROC 0,75 [0,69; 0,81] với
-Whisper-large-v3 (225 lượt khác lỗi) và 0,87 [0,82; 0,91] với wav2vec2 (444 lượt khác lỗi).
-Trong replay 0 dB ở @confidence-scatter, phép chọn đầu mút theo argmax chọn đúng 113/167 lượt
-khác lỗi với Whisper-large-v3 và 282/296 lượt với wav2vec2. Tỷ lệ chọn đúng còn phụ thuộc tỷ lệ
-của hai lớp. Báo cáo chưa kiểm tra hiệu chuẩn của các điểm confidence.
+Ở 0 dB, chỉ tăng cường ($w = 0$) để lại artifact ở mức −13,50 dB và nhiễu dư ở −21,82 dB so với thành phần đích: bộ tăng
+cường loại phần lớn nhiễu nhưng để lại artifact mạnh hơn nhiễu dư khoảng 8 dB. Khi $w = "0,5"$, artifact giảm còn −19,56 dB
+nhưng nhiễu dư tăng lên −5,41 dB (@tradeoff-acoustic). Kết hợp với tín hiệu gốc vì vậy là đổi bớt artifact lấy thêm nhiễu dư.
 
-Với Whisper-large-v3 trong replay này, hai điểm thường gần nhau, nên ánh xạ tỷ số cho $S'$ tập
-trung quanh 0,5 (trung vị 0,4977; khoảng tứ phân vị [0,4901; 0,5052]). WER sau trộn còn phụ thuộc
-vào tín hiệu mới tạo ra. Bảng @rank-strata ghi số theo nhóm xếp hạng.
+#figure(
+  image("figures/tradeoff-acoustic.png", width: 80%),
+  caption: [Năng lượng trung vị của nhiễu dư và artifact so với thành phần đích khi tăng trọng số $w$ của tín hiệu gốc
+    (SRB, MossFormerGAN; 428 mẫu 0 dB và 470 mẫu 10 dB không bão hòa).],
+) <tradeoff-acoustic>
 
-Ở nhóm xếp sai, chuyển cứng có WER 24,14% vì luôn chọn đầu vào nhiều lỗi hơn, còn Conf-OA (16,72%) gần
-OA cố định (16,64%). Ở nhóm này, WER của hai cách trộn thấp hơn chuyển cứng. Ở nhóm hai
-đầu bằng nhau, chiếm 157/324 lượt (48,5%), cả hai đầu mút có WER 3,78% còn OA cố định và Conf-OA đều đạt 3,31%.
-Nhãn "đầu mút nào tốt hơn" khi đó không mang thông tin; tuy vậy một bản trộn nằm giữa hai đầu mút vẫn
-giảm lỗi, từ 3,78% xuống 3,31%.
+Đổi như vậy có lợi hay không còn tùy artifact và nhiễu dư, bên nào gây hại nhiều hơn cho bộ nhận dạng. Phân tích thay đổi trực tiếp
+biên độ (direct scaling analysis, DSA) trả lời câu hỏi này: giữ $t$, thêm lại riêng $N$ hoặc riêng $A$, rồi giải mã. Để so
+sánh công bằng, phần thêm vào được co giãn về cùng năng lượng, ở mức của $A$ (cao) hoặc mức của $N$ (thấp). Trên 428 lượt SRB
+0 dB không bão hòa (40 người nói, gồm dev và test), Whisper-large-v3 có WER 1,98% với riêng $t$, 2,25% khi thêm $N$ và 6,01%
+khi thêm $A$. Ở cùng mức năng lượng cao, thêm artifact làm WER cao hơn thêm nhiễu dư 3,64 pp [2,79; 4,54]; ở mức thấp, hiệu
+chỉ là +0,13 pp [−0,04; +0,34], chưa phát hiện khác biệt. Kết quả cùng chiều với wav2vec2 (+6,68 pp ở mức cao) và với nhiễu
+trắng trên VIVOS, nhưng không phải mọi nơi: với nhiễu điểm RIRS trên VIVOS, hiệu ở mức cao chưa rõ (+1,19 pp [−0,59; 3,05])
+(#link(<app-b>)[Phụ lục B]). Vậy artifact không phải lúc nào cũng tệ hơn nhiễu dư; trong thiết lập này, nó gây hại rõ hơn khi năng lượng đủ lớn, và đó là lúc
+đổi artifact lấy nhiễu dư có lợi. Thêm cả hai thành phần cùng lúc làm WER tăng nhiều hơn tổng hai tác động riêng (+3,34 pp
+[2,31; 4,39] trên 428 lượt), nên tác động của chúng không cộng tuyến tính.
 
-Trong ca MS-SNSD 0 dB `8463-287645-0011`, Whisper chép nội dung có dấu hiệu là lời nói nền ở tín
-hiệu gốc (confidence 0,936; 34 lỗi trên 17 từ tham chiếu). Sau tăng cường, số lỗi còn 5 dù confidence
-giảm xuống 0,760. Conf-OA đặt $w = "0,552"$ và có 33 lỗi (@failure-cases, thí nghiệm gốc).
+== Vì sao confidence của hai đầu vào chưa đủ để chọn trọng số? <sec-conf-limits>
 
-== Giới hạn của cách chọn trọng số theo confidence <sec-limits>
+Confidence của hai đầu vào cho biết khá tốt đầu nào ít lỗi hơn: trên sáu điều kiện nhiễu của test chính thức, AUROC
+của $c(y) - c(hat(x))$ trên các lượt có số lỗi khác nhau là 0,75 với Whisper-large-v3 và 0,87 với wav2vec2. Nhưng xếp hạng đúng
+chưa đủ để chọn được trọng số tốt, vì ba lý do.
 
-Confidence đo từng bản chép đầu vào. Kết quả ở @sec-ablation2 cho thấy giá trị của việc thay đổi
-$w$ theo câu phụ thuộc đối chứng, còn @headroom cho thấy ngay cả WER thật của hai đầu mút cũng
-chưa đủ để chọn một mức trộn tốt. Conf-OA còn cần thêm hai lượt nhận dạng so với OA cố định
-(@sec-runtime).
+Thứ nhất, với Whisper, hai điểm confidence thường gần nhau, nên trọng số @eq-confoa dồn quanh 0,5 (trung vị 0,4977, khoảng tứ
+phân vị [0,4901; 0,5052] ở thí nghiệm bổ sung 0 dB). Conf-OA khi đó gần như một OA cố định $w = "0,5"$, khớp với việc nó cho cùng số
+lỗi với OA cố định ở 304/324 lượt.
 
-== Đề xuất: ước lượng lỗi của các hỗn hợp ứng viên, có dự phòng về baseline <sec-proposal>
+Thứ hai, confidence đo bản chép của từng đầu vào, không đo bản chép của tín hiệu kết hợp tạo ra sau đó.
+Ở 157/324 lượt (48,5%), hai đầu vào có cùng số lỗi nên không có bên nào "tốt hơn" để xếp hạng, nhưng tín hiệu kết hợp vẫn giảm WER từ
+3,78% xuống 3,31%. Ngay cả khi dùng WER thật của hai đầu vào (WER-OA), kết quả vẫn cách xa oracle trên lưới đã giải mã, và với wav2vec2 còn kém OA cố định (@sec-select[mục]).
 
-Trên replay SRB 0 dB với Whisper-large-v3, chọn ứng viên có ít lỗi nhất trong lưới đã giải mã đạt
-4,07% WER; chọn đầu mút đạt 5,62%, còn WER-OA đạt 5,74% (@headroom). Ba giá trị đều dùng tham chiếu.
-Lưới replay khác tập ba ứng viên dưới đây. Nhóm chưa kiểm chứng đề xuất.
+Thứ ba, confidence có
+thể sai trong một số ca: với nhiễu MS-SNSD (có dấu hiệu chứa lời nói nền), Whisper chép nhầm câu của người nói nền với confidence 0,936,
+cao hơn bản tăng cường chép gần đúng (0,760), và Conf-OA giữ gần nguyên bản chép sai. Ngoài ra, confidence còn phụ thuộc cách giải mã: chênh lệch Conf-OA trừ OA cố định trên VIVOS thay đổi khi đổi cấu hình giải
+mã (@sec-transfer[mục]). Cuối cùng, nhóm mới đo khả năng xếp hạng của
+confidence, chưa đo hiệu chuẩn xác suất.
 
-Gọi $w_0$ là trọng số cố định của tín hiệu nhiễu, chọn theo WER trên dev. Thiết kế gồm các bước sau.
+Tóm lại, lợi ích của OA chủ yếu đến từ việc chọn đúng _trọng số nền_ cho cặp bộ tăng cường–bộ nhận dạng. Phần thay đổi theo câu
+có ích với wav2vec2 so với OA dùng trọng số trung bình $overline(w)$, nhưng chưa vượt được một trọng số cố định đã hiệu chỉnh tốt, trong khi phải nhận dạng gấp ba lần. Dư địa của việc chọn trọng số theo câu vẫn lớn (oracle trên lưới đã giải mã thấp hơn OA cố định gần 3 pp),
+nhưng muốn khai thác dư địa đó, tín hiệu điều khiển cần dự đoán được lỗi của chính tín hiệu kết hợp, chứ không phải độ tin cậy của hai đầu vào.
 
-+ _Tập ứng viên cục bộ._ $G = {max(0, w_0 - "0,25"), w_0, min(1, w_0 + "0,25")}$, bỏ giá trị trùng. Bước 0,25
-  là cấu hình xuất phát, chưa được chứng minh là tối ưu. Đầu mút 0 hoặc 1 chỉ xuất hiện khi phép cắt chạm
-  tới chúng. Ví dụ với $w_0 = "0,5"$ là ${"0,25"; "0,5"; "0,75"}$, với $w_0 = "0,1"$ là ${0; "0,1"; "0,35"}$.
-+ _Giải mã ứng viên._ Với mỗi $w in G$, tạo $z_w = w y + (1 - w) hat(x)$ rồi giải mã bằng cùng bộ ASR
-  đã đóng băng, thu được bản chép $h_w$ và các thống kê có sẵn khi suy luận.
-+ _Ước lượng lỗi._ Bộ hồi quy dự đoán $hat(e)_w$ từ số token trong bản chép và các thống kê của bộ giải mã
-  (chẳng hạn trung bình và độ phân tán của confidence token nếu bộ giải mã cung cấp). Mục tiêu là WER
-  của câu tính theo %, không âm và có thể vượt 100%. Cần bản chép tham chiếu để tạo nhãn lúc huấn luyện
-  và để hiệu chỉnh ngưỡng. Khi suy luận chỉ dùng bản chép ứng viên và thống kê sẵn có.
-+ _Chọn có dự phòng._ $w^* = arg min_(w in G) hat(e)_w$; ưu tiên $w_0$ khi hòa, rồi chọn $w$ nhỏ
-  hơn nếu các ứng viên còn lại hòa. Đặt $hat(e)_0 = hat(e)_(w_0)$ và $hat(e)^* = hat(e)_(w^*)$.
-  Trả về $h_(w^*)$ khi $hat(e)_0 - hat(e)^* > tau$, với $tau >= 0$ tính bằng điểm phần trăm WER.
-  Các trường hợp còn lại giữ $h_(w_0)$. Ngưỡng có thể hạn chế đổi phương án khi lợi ích ước lượng nhỏ.
-  WER thật vẫn có thể tăng.
+== Đề xuất: ước lượng lỗi của chính các tín hiệu kết hợp rồi mới chọn trọng số <sec-proposal>
 
-Mỗi câu cần một lần tăng cường và tối đa ba lượt giải mã ứng viên, kể cả baseline. Kết quả đã giải
-mã được dùng lại khi trả bản chép. Độ trễ của đề xuất cần được đo.
+Từ phân tích trên, nhóm đề xuất đổi mục tiêu của bộ điều khiển. Thay vì suy trọng số từ hai đầu vào, bộ điều khiển tạo vài tín hiệu kết hợp ứng viên
+quanh trọng số cố định, giải mã chúng, ước lượng lỗi của từng bản chép, và chỉ đổi khỏi baseline khi lợi ích ước lượng đủ lớn. Cụ thể gồm bốn bước:
 
-== Quan hệ với các công trình trước <sec-prior>
++ *Ứng viên.* Gọi $w_0$ là trọng số cố định chọn trên dev. Tập ứng viên gồm $w_0$ và $w_0 plus.minus "0,25"$, cắt vào $[0, 1]$
+  và bỏ giá trị trùng, nên có tối đa ba ứng viên. Bước 0,25 là điểm xuất phát, chưa được tối ưu.
++ *Giải mã.* Mỗi ứng viên $z_w$ được giải mã bằng cùng bộ nhận dạng, cho bản chép và các thống kê của bộ giải mã.
++ *Ước lượng lỗi.* Một bộ hồi quy dự đoán WER của từng bản chép từ số token và thống kê giải mã (ví dụ trung bình và độ phân tán
+  của confidence token). Bộ hồi quy cần bản chép tham chiếu để huấn luyện và hiệu chỉnh; lúc suy luận chỉ dùng bản chép ứng viên.
++ *Chọn có dự phòng.* Chọn ứng viên có lỗi ước lượng thấp nhất, nhưng chỉ thay $w_0$ khi mức giảm ước lượng vượt một ngưỡng
+  $tau >= 0$ chọn trên dữ liệu hiệu chỉnh; khi hòa hoặc lợi ích nhỏ, giữ bản chép của $w_0$.
 
-Cui và cộng sự (§III-A2/III-B) dùng vector WER để huấn luyện bridging module dự đoán hệ số từ tín
-hiệu. Huang và cộng sự (§2.2) dùng fbank dự đoán trọng số của ba đường âm thanh, với CER làm nhãn.
-Cả hai dự đoán trọng số từ đặc trưng âm học. @cui2025 @huang2025
+Mỗi câu cần một lần tăng cường và tối đa ba lần nhận dạng, tức bằng số lần nhận dạng của Conf-OA; bản chép được chọn lấy lại từ các lần giải mã đã có.
+Ngưỡng $tau$ hạn chế việc đổi phương án khi bộ ước lượng không chắc, nhưng không bảo đảm WER thật không tăng.
 
-e-WER ước lượng WER khi không có tham chiếu lúc suy luận. NoRefER học xếp hạng chất lượng bản
-chép bằng học tương phản; điểm này chưa mặc nhiên là WER đã hiệu chuẩn. Trong thiết kế của nhóm,
-bộ ước lượng đánh giá chính các hỗn hợp đã giải mã và chỉ rời baseline khi chênh lệch vượt ngưỡng.
-@ewer2018 @norefer2023
+Đề xuất gần với hai nhóm công trình. Nhóm thứ nhất là Cui và cộng sự, Huang và cộng sự: họ dự đoán trọng số kết hợp từ đặc trưng âm học, với nhãn tạo từ
+WER hoặc CER @cui2025 @huang2025. Nhóm thứ hai gồm e-WER, ước lượng WER không cần tham chiếu, và NoRefER, học xếp hạng chất lượng bản chép
+@ewer2018 @norefer2023. Điểm khác của đề xuất là ước lượng lỗi trên chính các tín hiệu kết hợp đã giải mã và có cơ chế giữ baseline;
+nhóm không cho rằng từng thành phần là mới.
 
-== Đánh giá cần làm sau này <sec-validation>
-
-Nhóm chưa chạy thí nghiệm nào cho đề xuất; phần này chỉ mô tả cách đánh giá.
-
-- _Dữ liệu._ Tập huấn luyện bộ ước lượng, tập hiệu chỉnh ngưỡng và tập test tách theo người nói. Ngưỡng
-  $tau$ nên đặt trên một tập hiệu chỉnh độc lập hoặc bằng kiểm chứng chéo theo nhóm người nói. Cần thêm người
-  nói test so với 27 người ở thí nghiệm hiện tại, cùng dữ liệu tiếng Việt (tỷ lệ lỗi token và CER) và bản
-  thu thực có bản chép đáng tin, nhiều phiên hơn CHiME-6.
-- _So sánh trên cùng mẫu._ Tín hiệu nhiễu, chỉ tăng cường, OA cố định, Conf-OA, bộ chọn ứng viên không có
-  ngưỡng và bộ chọn có ngưỡng.
-- _Chỉ số._ Oracle trên cùng tập $G$; regret (chênh WER so với oracle trên $G$); tỷ lệ lần đổi
-  trọng số làm tăng lỗi thật; WER toàn tập; hiệu ghép cặp bằng bootstrap theo người nói; RTF. Phân biệt sai
-  số ước lượng (calibration) với giá trị khi dùng để chọn.
-Cần theo dõi độ bền của bộ ước lượng khi thay cặp SE–ASR hoặc đổi miền dữ liệu.
+*Kiểm chứng cần làm.* Nhóm chưa cài đặt hay đánh giá đề xuất. Một đánh giá hợp lệ cần ba việc: tách người nói giữa tập huấn luyện bộ ước
+lượng, tập hiệu chỉnh ngưỡng và tập test; so sánh trên cùng mẫu với tín hiệu nhiễu, chỉ tăng cường, OA cố định, Conf-OA, bộ chọn
+không ngưỡng và có ngưỡng; báo cáo oracle trên đúng tập ứng viên, WER gộp với KTC theo người nói, tỷ lệ lần đổi làm tăng lỗi thật,
+và chi phí. Cần thêm người nói test, dữ liệu tiếng Việt và bản thu thực nhiều phiên hơn.

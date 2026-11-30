@@ -353,8 +353,8 @@ def pixit(data, sid, dest):
         copy_verified_wav(folder, dest, clip)
     variants = []
     for key, label in (
-        ("V0_auto", "V0 · PixIT mặc định"),
-        ("V9_filt_sep", "V9 · PixIT của nhóm"),
+        ("V0_auto", "PixIT gốc (mặc định)"),
+        ("V9_filt_sep", "PixIT điều chỉnh (của nhóm)"),
     ):
         variant, score = item["variants"][key], item["scores"][key]
         streams = [

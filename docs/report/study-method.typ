@@ -1,107 +1,54 @@
-= Hướng phân tích chuyên sâu: Observation Addition và Conf-OA
+= Phương pháp: kết hợp tín hiệu gốc và tín hiệu đã tăng cường <sec-method>
 
-== Vì sao tăng cường có thể làm tăng WER? <sec-problem>
+== OA kết hợp tín hiệu gốc và tín hiệu đã tăng cường ra sao?
 
-Bộ tăng cường tiếng nói (speech enhancement, SE) cố khôi phục tín hiệu gần với tiếng nói sạch.
-Bộ nhận dạng cần giữ được các dấu hiệu phân biệt từ. Một bộ tăng cường có thể giảm nhiễu nhưng
-làm mất các dấu hiệu đó hoặc để lại artifact (sai lệch do xử lý). Nhóm dùng OPD và DSA để khảo sát
-các thành phần sai số, rồi so sánh OA cố định với Conf-OA để đo giá trị của việc chọn mức trộn
-theo từng câu. @artifacts @ochiai2024 @cleanmel @conf
+Gọi $y$ là tín hiệu thu có nhiễu và $hat(x) = "SE"(y)$ là đầu ra của bộ tăng cường. Bộ nhận dạng được giữ nguyên.
+Bộ tăng cường loại phần lớn nhiễu nhưng có thể để lại artifact; tín hiệu gốc thì ngược lại, không có artifact nhưng còn nguyên nhiễu.
+Vì vậy Observation Addition (OA) lấy tổng có trọng số của hai tín hiệu này @ochiai2024 @conf:
 
-== Giải thích: nhiễu còn sót lại và sai lệch do quá trình xử lý
+$ z = w y + (1 - w) hat(x), quad w in [0, 1]. $ <eq-oa>
 
-Gọi $y$ là tín hiệu gốc có nhiễu và $hat(x) = "SE"(y)$ là tín hiệu sau tăng cường.
-Nhóm dùng phép phân rã dựa trên chiếu trực giao (OPD) với một nguồn tiếng nói đích.
-Mô hình nhiều người nói của Ochiai và cộng sự có thêm thành phần lời nói cạnh tranh (§III-B). @ochiai2024
+$w$ là trọng số biên độ của waveform gốc: $w = 1$ giữ nguyên $y$, $w = 0$ chỉ dùng $hat(x)$. Khi tăng $w$, một phần nhiễu
+gốc quay lại, còn biên độ artifact giảm theo hệ số $(1 - w)$ (@sec-mechanism[mục]). Báo cáo gọi $z$ là _tín hiệu kết hợp_.
 
-$ hat(x) = t + N + A = s_"target" + e_"noise" + e_"artif" $ <eq-opd>
+== OA cố định: một trọng số chọn trên dev cho mọi câu
 
-#figure(
-  image("figures/opd-decomposition.svg", width: 100%),
-  caption: [Ba thành phần trực giao của tín hiệu sau tăng cường (theo phép phân rã của @ochiai2024)
-    và cách hiểu bằng hình học. Thành phần đích và nhiễu dư nằm trong không gian sinh bởi các bản dịch
-    trễ của tiếng nói và nhiễu; artifact là phần vuông góc với không gian đó.],
-) <opd-decomposition>
+Cách đơn giản nhất là chọn một $w$ trên tập dev theo WER rồi dùng cho mọi câu. Ochiai và cộng sự chọn trên lưới 0,0–1,0,
+bước 0,1 @ochiai2024. Mỗi câu chỉ cần một lần tăng cường và một lần nhận dạng (@oa-pipeline, phần A).
 
-- $t$ là hình chiếu của $hat(x)$ lên không gian sinh bởi các bản dịch trễ của tiếng nói sạch.
-- $N$ là nhiễu dư, phần chiếu bổ sung khi mở rộng không gian để chứa cả các bản dịch trễ của nhiễu.
-- $A$ là artifact, phần của $hat(x)$ nằm vuông góc với không gian mở rộng.
+== Conf-OA: mỗi câu một trọng số, suy ra từ confidence của bộ nhận dạng
 
-Phép chiếu dùng tín hiệu hữu hạn và giả định nhiễu cộng với tham chiếu sạch–nhiễu đồng bộ.
-$t$ được tính từ đầu ra tăng cường, còn bản sạch dùng để xác định không gian chiếu. Chi tiết và
-kiểm tra số học nằm ở Phụ lục B.
+Li và cộng sự chọn $w$ riêng cho từng câu từ confidence mà bộ nhận dạng trả về cho hai đầu vào @conf:
 
-Trong phân tích thay đổi trực tiếp biên độ (direct scaling analysis, DSA), nhóm giữ $t$, thêm lại
-riêng $N$ hoặc $A$ rồi giải mã. Để so sánh ở cùng năng lượng, nhóm điều chỉnh biên độ phần thêm vào đến
-mức của $A$ hoặc mức của $N$. DSA cần tham chiếu sạch–nhiễu và dùng để chẩn đoán (@sec-dsa-results). @ochiai2024
+$ w = (c(y)) / (c(y) + c(hat(x)) + epsilon), quad epsilon = 10^(-8). $ <eq-confoa>
 
-== Giải pháp: trộn tín hiệu gốc với tín hiệu đã tăng cường
-
-Observation Addition nội suy tín hiệu nhiễu $y$ với tín hiệu đã tăng cường $hat(x)$ theo một hệ số
-$w in [0, 1]$ @ochiai2024 @conf:
-
-$ z = w y + (1 - w) hat(x) $ <eq-oa>
-
-$w$ là hệ số của tín hiệu gốc: $w = 1$ giữ nguyên $y$, còn $w = 0$ dùng $hat(x)$. Không gian chiếu chứa $y$
-nên artifact của $y$ bằng 0 theo định nghĩa này. Biên độ artifact trong $z$ bằng $(1 - w)$ lần biên độ
-artifact trong $hat(x)$; đây là hệ số biên độ. Khi tăng $w$, OA cũng đưa nhiễu gốc trở lại.
-Với điều kiện $chevron.l hat(x), y chevron.r > 0$ của Mệnh đề 1, tỷ số tín hiệu trên artifact (SAR)
-tăng đơn điệu theo $w$ trong khoảng từ 0 đến 1.
-WER của từng mức trộn được đo riêng. @ochiai2024
-
-== OA với trọng số cố định
-
-Cách đơn giản nhất là chọn trước một $w$ cố định trên tập phát triển (dev), rồi áp dụng cho mọi câu.
-Ochiai và cộng sự chọn $w$ theo WER trên tập phát triển, trên lưới từ 0,0 đến 1,0 với bước 0,1
-(§VII-A, §VIII-A và §VIII-B của bài báo). @ochiai2024 Khi suy luận, pipeline gồm một lần
-tăng cường, một phép trộn và một lần nhận dạng (@oa-pipeline, phần A).
-
-== OA điều khiển bằng confidence của bộ nhận dạng
-
-Conf-OA điều chỉnh $w$ theo từng câu từ độ tin cậy mà chính bộ nhận dạng trả về cho hai tín hiệu đầu
-vào @conf:
-
-$ S' = (c(y)) / (c(y) + c(hat(x)) + epsilon) $ <eq-confoa>
-
-Conf-OA đặt $w = S'$. $c(y)$ và $c(hat(x))$ là điểm confidence của bộ nhận dạng ở hai đầu vào,
-với $epsilon = 10^(-8)$ để ổn định phép chia. Điểm cao hơn cho hệ số waveform lớn hơn.
-
-Với Whisper, phương trình 4 của @conf lấy trung bình $exp(overline(ell)_k)$ có trọng số $T_k$.
-$K$ là số đoạn, $k = 1, ..., K$ là chỉ số đoạn, $T_k$ là số token và $overline(ell)_k$ là
-log-xác suất trung bình của đoạn $k$. Lần chạy chính của nhóm dùng HF Transformers greedy,
-không timestamp, lấy hàm mũ của log-xác suất trung bình đến EOT. Cách tính này xấp xỉ cách lấy điểm
-theo đoạn trên Whisper gốc (@sec-runtime).
-
-Với CTC, nhóm tính điểm từng khung từ entropy Tsallis ($q = "0,33"$) và chuẩn hóa theo hàm mũ.
-Điểm token là giá trị nhỏ nhất trên dải khung greedy liên tiếp của cùng nhãn khác blank.
-Confidence cấp câu là trung bình nhân của các điểm token (phương trình 5). Biến thể theo khung
-dùng điểm từng khung, kể cả blank (Phụ lục C). @conf
-
-Conf-OA cần ba lần nhận dạng cho mỗi câu: hai lần cho hai đầu vào để lấy confidence và một lần cho tín
-hiệu trộn (@oa-pipeline, phần B). OA cố định chỉ cần một lần.
+Đầu vào nào được bộ nhận dạng "tự tin" hơn thì nhận trọng số lớn hơn. Với Whisper, nhóm dùng hàm mũ của log-xác suất trung
+bình các token sinh ra (giải mã greedy, không timestamp); bài gốc lấy trung bình theo đoạn có trọng số, nên đây là một xấp xỉ.
+Với wav2vec2 (CTC), confidence của token là giá trị nhỏ nhất của confidence khung (dựa trên entropy Tsallis) trên đoạn khung của
+token, và confidence của câu là trung bình nhân các token, theo phương trình 5 của bài. Conf-OA cần ba lần nhận dạng mỗi câu:
+hai lần để lấy confidence của hai đầu vào và một lần cho tín hiệu kết hợp (@oa-pipeline, phần B).
 
 #figure(
-  image("figures/oa-pipeline-report.svg", width: 73%),
-  caption: [Hai pipeline trộn tín hiệu. Phần A: OA với trọng số cố định. Phần B: Conf-OA, trong đó trọng số
-    $S'$ suy ra từ confidence của hai bản chép đầu vào. Sơ đồ do nhóm vẽ theo @ochiai2024 @conf.],
+  image("figures/oa-pipeline-report.svg", width: 66%),
+  caption: [Hai cách tạo tín hiệu kết hợp. (A) OA với trọng số cố định chọn trên dev. (B) Conf-OA: trọng số suy ra từ
+    confidence của hai bản chép đầu vào. Sơ đồ do nhóm vẽ theo @ochiai2024 @conf.],
 ) <oa-pipeline>
 
-_Chuyển cứng_ (Conf-Switch) chọn đầu vào có confidence cao hơn, ưu tiên tín hiệu gốc khi hòa.
-_WER-OA_ (phương trình 2 của @conf) tính $w$ từ hai nghịch đảo WER đã ổn định bằng $epsilon$ rồi
-giải mã tín hiệu trộn. Đối chứng này cần bản chép tham chiếu, cũng như hai oracle chọn đầu mút ít
-lỗi hơn và chọn ứng viên ít lỗi nhất trên lưới đã giải mã. Ba đối chứng trả lời ba câu hỏi khác nhau
-(@headroom).
+== Lợi ích của Conf-OA đến từ đâu, và nhóm kiểm tra bằng những phép đối chứng nào? <sec-questions>
 
-== Câu hỏi nghiên cứu của nhóm <sec-question>
+Bài Conf-OA so sánh với tín hiệu gốc, tín hiệu đã tăng cường, cách chọn hẳn một đầu vào và WER-OA, nhưng Bảng 1–2 của bài (bản arXiv v2)
+không có hàng OA với trọng số cố định chọn theo WER trên dev @conf. Thế nhưng đây lại chính là cách Ochiai và cộng sự đã dùng
+@ochiai2024. Vậy lợi ích của Conf-OA đến từ việc kết hợp hai tín hiệu, hay từ việc đổi trọng số theo từng câu?
+Nhóm tách câu hỏi này thành ba phép đối chứng, giữ nguyên bộ tăng cường, bộ nhận dạng và cách giải mã:
 
-Hai công trình gần nhất dùng hai loại đối chứng khác nhau. Ochiai và cộng sự dùng OA cố định với trọng số
-chọn theo WER trên tập phát triển, lưới 0,0 đến 1,0 bước 0,1 (§VII-A, §VIII-A và §VIII-B) @ochiai2024.
-Bảng 1–2 của Li và cộng sự so sánh Conf-OA với các cách đặt trọng số kể trên cùng chuyển cứng và WER-OA;
-hai bảng đó không có hàng OA cố định chọn theo WER trên dev @conf. Phép so sánh của nhóm vì vậy đo giá trị
-tăng thêm của thích nghi theo confidence so với một đối chứng cố định đã hiệu chỉnh,
-trong thiết lập riêng của nhóm. Dữ liệu, bộ tăng cường và bộ giải mã đều khác hai bài báo, nên đây không
-phải một bản tái hiện ở cùng điều kiện.
++ *Kết hợp có tốt hơn dùng riêng từng tín hiệu không?* So sánh tín hiệu gốc, tín hiệu đã tăng cường, OA cố định và Conf-OA
+  (@sec-oa-effect[mục]).
++ *Đổi trọng số theo câu có thêm lợi ích không?* So sánh Conf-OA với OA cố định chọn trên dev, và với OA dùng trọng số cố định
+  $overline(w)$ bằng trung bình các trọng số Conf-OA trên dev. Đối chứng này giữ đúng mức trung bình của Conf-OA nhưng bỏ phần thay đổi theo câu
+  (@sec-conf-role[mục]).
++ *Kết hợp tuyến tính khác chọn hẳn một tín hiệu thế nào?* So sánh với Conf-Switch (chọn đầu vào có confidence cao hơn). Để đo dư địa, nhóm dùng thêm
+  ba phương án có bản chép tham chiếu (oracle): chọn tín hiệu ít lỗi hơn; WER-OA (thay confidence bằng WER thật
+  của hai đầu vào trong @eq-confoa); và chọn trọng số tốt nhất trong các trọng số đã giải mã (@sec-select[mục]).
 
-Câu hỏi cho các phép đối chứng là liệu confidence theo từng câu có cải thiện WER của tín hiệu
-trộn so với OA cố định đã hiệu chỉnh trên dev. Phân tích ở @sec-confidence tách khả năng xếp
-hạng hai đầu vào, hiệu chuẩn điểm, ánh xạ sang $w$ và WER sau trộn.
+Ngoài ba câu hỏi trên, @sec-mechanism[mục] dùng phép phân rã tín hiệu để giải thích _vì sao_ kết hợp có lợi. Phép phân rã cần
+tham chiếu sạch nên chỉ là công cụ phân tích, không phải một bước của OA hay Conf-OA lúc suy luận.

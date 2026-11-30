@@ -36,7 +36,7 @@ TABS = {
     ),
     "B": (
         "CleanMel",
-        "Nếu ASR cần đặc trưng âm học, tại sao phải tái tạo waveform sau khi khử nhiễu?",
+        "ASR vốn dùng đặc trưng âm học, vậy có cần tái tạo waveform sau khi khử nhiễu không?",
     ),
     "C": (
         "PixIT",
@@ -115,11 +115,11 @@ def observe_a(sample, by):
     else:
         se = f"SE làm tăng số lỗi từ {r} lên {e}"
     if c < min(r, e):
-        mix = f"trộn tín hiệu gốc và tín hiệu tăng cường (Conf-OA) giảm xuống {c} lỗi"
+        mix = f"Conf-OA, kết hợp tín hiệu gốc và tín hiệu tăng cường, giảm xuống {c} lỗi"
     elif c > max(r, e):
-        mix = f"trộn lại tín hiệu gốc (Conf-OA) làm số lỗi tăng lên {c}"
+        mix = f"Conf-OA, kết hợp lại tín hiệu gốc, làm số lỗi tăng lên {c}"
     else:
-        mix = f"Conf-OA đạt {c} lỗi, nằm trong khoảng từ tín hiệu gốc ({r}) đến tín hiệu sau tăng cường ({e})"
+        mix = f"Conf-OA đạt {c} lỗi, nằm giữa tín hiệu gốc ({r}) và tín hiệu sau tăng cường ({e})"
     tie = ""
     if f is not None:
         tie = (
@@ -142,16 +142,16 @@ def observe_a(sample, by):
         )
     else:
         lines.append(
-            "Ca FLEURS minh họa đầu ra của checkpoint PhoASR-whisper-small công khai; VIVOS dùng Whisper-large-v3. "
-            "Ca được chọn sau khi xem kết quả."
+            "Ca FLEURS dùng đầu ra của checkpoint PhoASR-whisper-small công khai, còn VIVOS dùng Whisper-large-v3. "
+            "Ca này được chọn sau khi xem kết quả, nên chỉ để minh họa."
         )
     return "".join(f"<p>{escape(x)}</p>" for x in lines)
 
 
 AGG_A = (
     '<div class="strip"><b>Kết quả chính thức · SRB tiếng Anh</b> (Whisper-large-v3, test gộp 7 điều kiện gồm sạch). '
-    "WER Fixed 0,5 = 4,28% · Conf-OA = 4,24% · chênh −0,04 điểm % · KTC 95% [−0,16; +0,07] chứa 0 "
-    "→ phép so sánh chưa phát hiện khác biệt.</div>"
+    "WER của Fixed 0,5 là 4,28%, của Conf-OA là 4,24%; chênh −0,04 điểm %, KTC 95% [−0,16; +0,07] chứa 0 "
+    "nên phép so sánh chưa phát hiện khác biệt.</div>"
 )
 
 
@@ -168,8 +168,8 @@ def enhancement(sample, folder, cond=None):
     w = conf["weight"]
     is_vivos = sample["dataset"] == "VIVOS test"
     gr.HTML(
-        '<p class="lead">Conf-OA dùng điểm confidence từ hai lượt ASR để tính w, '
-        "rồi dùng lượt thứ ba để giải mã tín hiệu trộn z.</p>"
+        '<p class="lead">Conf-OA chạy ASR trên tín hiệu gốc và tín hiệu tăng cường, lấy điểm confidence của hai lượt đó để tính w, '
+        "rồi chạy lượt ASR thứ ba trên tín hiệu kết hợp z để lấy bản chép cuối.</p>"
         + oa_diagram(raw["confidence"], enh["confidence"], w)
         + weight_bar(w)
     )
@@ -225,9 +225,9 @@ def enhancement(sample, folder, cond=None):
         gr.HTML(
             '<p class="legend">Mỗi mức Fixed OA có âm thanh và bản chép đã giải mã riêng. '
             + (
-                "VIVOS dùng w = 0,50 từ dev tiếng Anh."
+                "VIVOS dùng w = 0,50, mức lấy từ dev tiếng Anh."
                 if is_vivos
-                else "FLEURS minh họa hai mức cố định 0,25 và 0,50 của checkpoint PhoASR."
+                else "Với FLEURS, demo cho xem hai mức cố định 0,25 và 0,50 của checkpoint PhoASR."
             )
             + "</p>"
         )
@@ -263,8 +263,8 @@ def enhancement(sample, folder, cond=None):
             for f in fixed
         )
         gr.HTML(
-            f'<p class="legend">{len(fixed) + 3} phổ từ âm thanh đã lưu, cùng thang dBFS và cùng trục. Tín hiệu gốc · SE · '
-            f"Fixed OA ({levels}) · Conf-OA. Mọi mức Fixed OA đã giải mã đều được vẽ; hình không đổi theo bộ chọn mức ở mục đối chứng.</p>"
+            f'<p class="legend">Hình gồm {len(fixed) + 3} phổ dựng từ âm thanh đã lưu, cùng thang dBFS và cùng trục: tín hiệu gốc, SE, '
+            f"Fixed OA ({levels}) và Conf-OA. Hình luôn vẽ mọi mức Fixed OA đã giải mã nên không đổi theo mức chọn ở mục đối chứng.</p>"
         )
         path = asset(folder, condition["figure"])
         if path:
@@ -283,7 +283,7 @@ def enhancement(sample, folder, cond=None):
             f"<li><b>Tham chiếu sạch → ASR</b> · lỗi / token và tỷ lệ lỗi token: {escape(score_text(clean))} · confidence {clean['confidence']:.3f}</li>"
             if clean
             else "",
-            f"<li><b>Confidence output trộn</b> (không dùng để tính w): Conf-OA {conf['confidence']:.3f}"
+            f"<li><b>Confidence trên tín hiệu kết hợp</b> (không dùng để tính w): Conf-OA {conf['confidence']:.3f}"
             + (
                 f" · Fixed OA 50/50 {main_fixed['confidence']:.3f}"
                 if main_fixed
@@ -298,16 +298,16 @@ def enhancement(sample, folder, cond=None):
             + "</ul></li>",
             "<li>SE: MossFormerGAN_SE_16K (ClearerVoice) · ASR: "
             + escape(sample["backend"])
-            + " · Confidence là điểm của bộ giải mã. Xác suất bản chép đúng chưa được hiệu chuẩn.</li>",
+            + " · Confidence là điểm của bộ giải mã, chưa được hiệu chuẩn thành xác suất bản chép đúng.</li>",
         ]
         gr.HTML("<ul class='detail'>" + "".join(lines) + "</ul>")
 
 
 AGG_B = (
-    "<ul class='detail'><li><b>MS-SNSD 0 dB</b> (khác sample/protocol): direct Mel giảm WER 37,0 điểm % so với raw, Vocos giảm 36,0; "
+    "<ul class='detail'><li><b>MS-SNSD 0 dB</b> (mẫu và quy trình đo khác ca đang chọn): direct Mel giảm WER 37,0 điểm % so với raw, Vocos giảm 36,0; "
     "Vocos − direct = +1,1 pp [−0,4; +2,5].</li>"
     "<li><b>Mandarin, 80 clip nhiễu thật</b>: CER raw/direct/Vocos = 12,6/7,3/8,9%; Vocos − direct +1,6 pp [0,8; 2,5].</li>"
-    "<li>Đây là tổng hợp trên protocol riêng, không phải kết quả của sample đang chọn và không là claim tổng quát.</li></ul>"
+    "<li>Đây là kết quả tổng hợp theo quy trình đo riêng, không phải kết quả của ca đang chọn và không phải kết luận chung.</li></ul>"
 )
 
 
@@ -337,8 +337,8 @@ def observe_b(sample, outputs):
         detail.append(f"số lỗi direct Mel bằng raw ({r})")
     lines.append(". ".join(detail) + ". L1 Mel và WER đo hai đại lượng khác nhau.")
     lines.append(
-        "Một câu LibriSpeech, chọn sau khi xem kết quả. Cả ba đường dùng cùng bộ nhận dạng. Mel của tín hiệu gốc và Vocos được tính lại theo quy ước CleanMel, "
-        "có thể khác đặc trưng mà frontend ESPnet dùng để giải mã."
+        "Đây là một câu LibriSpeech, chọn sau khi xem kết quả. Cả ba đường dùng cùng bộ nhận dạng. Mel của tín hiệu gốc và của Vocos được tính lại theo quy ước CleanMel, nên "
+        "có thể khác đặc trưng mà frontend ESPnet dùng khi giải mã."
     )
     return "".join(f"<p>{escape(x)}</p>" for x in lines)
 
@@ -398,7 +398,7 @@ def cleanmel(sample, folder):
         cols.append(
             f'<div class="vbox{" hero" if key == "mel" else ""}"><div class="vhead"><h3>{title}</h3>'
             f'<span class="big">{o["edits"] / o["words"]:.1%}</span></div>'
-            f'<div class="sub">{sub} · {o["edits"]}/{o["words"]} lỗi · WER thấp hơn là tốt hơn</div>'
+            f'<div class="sub">{sub} · {o["edits"]}/{o["words"]} lỗi · WER càng thấp càng tốt</div>'
             f"{img(key, 'Log-Mel ' + title)}"
             f'<div class="sub">Khoảng cách Mel tới sạch: <b>{d[key]:.2f}</b></div>'
             f"<div>{audio_html}</div>"
@@ -408,7 +408,7 @@ def cleanmel(sample, folder):
     gr.HTML(
         f'<div class="trio">{"".join(cols)}</div>'
         + legend_errors(
-            "so theo từ, chữ hoa như ESPnet xuất, dấu nháy tách từ như bộ chấm điểm đã lưu"
+            "so theo từ; giữ chữ hoa như ESPnet xuất và tách dấu nháy như bộ chấm điểm đã lưu"
             + (
                 f" · chưa tô được cột {', '.join(unmarked)} (số lỗi tính lại khác số đã lưu)"
                 if unmarked
@@ -417,7 +417,7 @@ def cleanmel(sample, folder):
         )
     )
     gr.HTML(f'<div class="obs">{observe_b(sample, by)}</div>')
-    with gr.Accordion("Kết quả tổng hợp Track D", open=False):
+    with gr.Accordion("Kết quả tổng hợp trên toàn tập", open=False):
         gr.HTML(AGG_B)
 
 
@@ -498,7 +498,7 @@ def variant_box(sample, folder, index, axis_end):
     return (
         f'<div class="vbox{" hero" if index else ""}">'
         f'<div class="vhead"><h3>{escape(v["label"])}</h3><span class="big" title="cpWER">{v["cpwer"]:.1%}</span></div>'
-        f'<div class="sub"><b>cpWER</b> {v["errors"]}/{v["words"]} lỗi · thấp hơn là tốt hơn · DER {v["der"]:.2%}</div>'
+        f'<div class="sub"><b>cpWER</b> {v["errors"]}/{v["words"]} lỗi · càng thấp càng tốt · DER {v["der"]:.2%}</div>'
         f"{flow}"
         f"{timeline_svg(tracks, axis_end, sample['duration'], width=620, label_w=110)}"
         f"<div>{''.join(rows)}</div>{extra}</div>"
@@ -510,28 +510,28 @@ def observe_c(sample):
     refs, mech = len(sample["references"]), sample["mechanism"]
     lines = [
         (
-            f"V0: {v0['n_clusters']} cụm cho {refs} nguồn tham chiếu → cpWER {v0['cpwer']:.1%} ({v0['errors']}/{v0['words']}). "
-            f"V9: {v9['n_clusters']} cụm → cpWER {v9['cpwer']:.1%} ({v9['errors']}/{v9['words']})."
+            f"PixIT gốc: {v0['n_clusters']} cụm cho {refs} nguồn tham chiếu → cpWER {v0['cpwer']:.1%} ({v0['errors']}/{v0['words']}). "
+            f"PixIT điều chỉnh: {v9['n_clusters']} cụm → cpWER {v9['cpwer']:.1%} ({v9['errors']}/{v9['words']})."
         )
     ]
     detail = []
     if v0["n_clusters"] < refs:
         detail.append(
-            f"V0 gom {refs} nguồn vào {v0['n_clusters']} cụm (bộ lọc giữ {mech['n_emb_pass_filter']}/{mech['n_active_local']} embedding)"
+            f"PixIT gốc gom {refs} nguồn vào {v0['n_clusters']} cụm (bộ lọc giữ {mech['n_emb_pass_filter']}/{mech['n_active_local']} embedding)"
         )
     if v9["n_clusters"] > refs:
         detail.append(
-            f"V9 tách thành {v9['n_clusters']} cụm trong khi tham chiếu có {refs} nguồn (over-clustering)"
+            f"PixIT điều chỉnh tách thành {v9['n_clusters']} cụm trong khi tham chiếu có {refs} nguồn (over-clustering)"
         )
     if v9["cpwer"] > v0["cpwer"]:
-        detail.append("V9 không tốt hơn V0 ở ca này")
+        detail.append("PixIT điều chỉnh không tốt hơn PixIT gốc ở ca này")
     elif v9["cpwer"] < v0["cpwer"]:
-        detail.append("V9 giảm cpWER ở ca này")
+        detail.append("PixIT điều chỉnh giảm cpWER ở ca này")
     if detail:
         lines.append("; ".join(detail) + ".")
     lines.append(
-        "DER đo hoạt động/nhãn theo thời gian, cpWER đo nội dung từng luồng sau khi ghép hoán vị tốt nhất (tính cả luồng thừa/thiếu): "
-        "DER thấp không đảm bảo nội dung được gán đúng. Hai ca được chọn sau khi xem kết quả; V9 không luôn tốt hơn."
+        "DER đo hoạt động và nhãn theo thời gian, còn cpWER đo nội dung từng luồng sau khi ghép luồng với nguồn theo hoán vị tốt nhất (tính cả luồng thừa hoặc thiếu), nên "
+        "DER thấp không đảm bảo nội dung được gán đúng. Hai ca này được chọn sau khi xem kết quả, và PixIT điều chỉnh không phải lúc nào cũng tốt hơn."
     )
     return "".join(f"<p>{escape(x)}</p>" for x in lines)
 
@@ -554,10 +554,10 @@ def pixit_why(sample):
     table_rows = "".join(
         f"<tr><td>{name}</td><td>{tick(f)}</td><td>{tick(e)}</td><td>{abl[key]}</td></tr>"
         for name, key, f, e in (
-            ("V0 (mặc định)", "V0_auto", 0, 0),
-            ("V8", "V8_filt_mix", 1, 0),
-            ("V3", "V3_sepemb", 0, 1),
-            ("V9 (nhóm)", "V9_filt_sep", 1, 1),
+            ("PixIT gốc", "V0_auto", 0, 0),
+            ("Chỉ đổi bộ lọc", "V8_filt_mix", 1, 0),
+            ("Chỉ đổi nguồn embedding", "V3_sepemb", 0, 1),
+            ("PixIT điều chỉnh", "V9_filt_sep", 1, 1),
         )
     )
     slots = "".join(
@@ -572,16 +572,15 @@ def pixit_why(sample):
         for s in c["slots"]
     )
     return f"""
-<p><b>① Lọc embedding.</b> V0 {"chỉ " if m["n_emb_pass_filter"] < m["n_active_local"] else ""}giữ <b>{m["n_emb_pass_filter"]}/{m["n_active_local"]}</b> embedding cục bộ đang hoạt động qua bộ lọc
-(tỉ lệ frame có ≥2 người nói đồng thời: {m["overlap_frame_frac"]:.0%}). V9 tính cả frame có chồng lấn khi lọc để giữ đủ embedding cho clustering.
-Số embedding qua bộ lọc của V9 không được lưu trong cache nên không hiển thị.</p>
-<p><b>② Nguồn embedding.</b> V9 lấy embedding từ tín hiệu đã tách thay vì mixture crop. Cosine giữa hai nguồn trong cùng chunk
-(thấp hơn = ít giống nhau hơn, hỗ trợ phân biệt; không phải định luật rằng clustering luôn tốt hơn):</p>{cos}
-<p><b>Tách riêng từng thay đổi</b> (cache diagnostics, cùng mixture; chỉ có số cụm, không có cpWER cho V8/V3):</p>
+<p><b>① Lọc embedding.</b> PixIT gốc {"chỉ " if m["n_emb_pass_filter"] < m["n_active_local"] else ""}giữ <b>{m["n_emb_pass_filter"]}/{m["n_active_local"]}</b> embedding cục bộ đang hoạt động qua bộ lọc
+(tỉ lệ frame có ≥2 người nói đồng thời: {m["overlap_frame_frac"]:.0%}). PixIT điều chỉnh tính cả frame có chồng lấn khi lọc để giữ đủ embedding cho clustering.</p>
+<p><b>② Nguồn embedding.</b> PixIT điều chỉnh lấy embedding từ tín hiệu đã tách thay vì mixture crop. Cosine giữa hai nguồn trong cùng chunk
+(càng thấp thì hai nguồn càng ít giống nhau, dễ phân biệt hơn; đây không phải quy luật khiến clustering luôn tốt hơn):</p>{cos}
+<p><b>Mỗi lần chỉ đổi một yếu tố</b> (cùng mixture; bảng chỉ báo số cụm):</p>
 <table class="mini"><tr><th>Biến thể</th><th>① lọc có chồng lấn</th><th>② embedding từ tín hiệu tách</th><th>Số cụm</th></tr>{table_rows}</table>
-<details><summary>Slot cục bộ → cụm toàn cục của V0 (lượt chạy thật) và SI-SDR so với nguồn oracle</summary>
-<table class="mini"><tr><th>chunk</th><th>slot</th><th>trạng thái</th><th>SI-SDR vs nguồn 1 / 2 (dB)</th><th>khớp oracle</th><th>cụm V0</th></tr>{slots}</table>
-<p class="legend">SI-SDR là chẩn đoán với oracle, không là input của V0/V9. Assignment từng slot của V9 không được lưu trong cache nên không vẽ.</p></details>"""
+<details><summary>Slot cục bộ → cụm toàn cục của PixIT gốc (lượt chạy thật) và SI-SDR so với nguồn oracle</summary>
+<table class="mini"><tr><th>chunk</th><th>slot</th><th>trạng thái</th><th>SI-SDR vs nguồn 1 / 2 (dB)</th><th>khớp oracle</th><th>cụm PixIT gốc</th></tr>{slots}</table>
+<p class="legend">SI-SDR chỉ dùng để chẩn đoán so với oracle, không phải đầu vào của hai cấu hình PixIT.</p></details>"""
 
 
 def pixit(sample, folder):
@@ -593,11 +592,11 @@ def pixit(sample, folder):
         '<div class="duo">'
         + "".join(variant_box(sample, folder, i, axis_end) for i in range(2))
         + "</div>"
-        '<p class="legend">Timeline: hoạt động theo nhãn của model (đúng timestamp đã lưu, cùng trục thời gian); màu chỉ phân biệt nhãn trong từng hệ thống '
-        "và không ngụ ý luồng/nhãn của V0 và V9 cùng một người hay một nguồn LibriSpeech.</p>"
+        '<p class="legend">Timeline vẽ hoạt động theo nhãn của model, đúng timestamp đã lưu và cùng trục thời gian. Màu chỉ phân biệt nhãn trong từng hệ thống '
+        "và không có nghĩa là nhãn hay luồng của PixIT gốc và PixIT điều chỉnh là cùng một người hoặc cùng một nguồn LibriSpeech.</p>"
     )
     gr.HTML(f'<div class="obs">{observe_c(sample)}</div>')
-    with gr.Accordion("Vì sao V9 thay đổi kết quả?", open=False):
+    with gr.Accordion("Vì sao PixIT điều chỉnh thay đổi kết quả?", open=False):
         gr.HTML(pixit_why(sample))
 
 
@@ -633,8 +632,8 @@ def ssa(sample, folder):
     ends = [e for _, e, _ in sample["turns"]] + [seg["end_time"] for seg in segments]
     gr.HTML(
         timeline_svg(tracks, max([duration, *ends]), duration, width=1000, label_w=210)
-        + '<p class="legend">Hàng mờ = hoạt động Sortformer (RTTM); hàng đậm đánh số = segment ASR của Parakeet (SegLST). '
-        "Đúng start/end model xuất, không clip hay sửa. Nhãn speaker do model ước lượng, độc lập với ID LibriSpeech và với luồng PixIT.</p>"
+        + '<p class="legend">Hàng mờ là hoạt động Sortformer ước lượng (RTTM); hàng đậm có đánh số là các segment ASR của Parakeet (SegLST). '
+        "Start/end giữ nguyên như model xuất, không cắt hay sửa. Nhãn speaker do model ước lượng, không gắn với ID LibriSpeech hay luồng của PixIT.</p>"
     )
     rows = "".join(
         f'<div class="seg" style="border-left-color:{color[seg["speaker"]]}"><b>{number[id(seg)]}</b>'
@@ -669,9 +668,9 @@ def ssa(sample, folder):
     with gr.Accordion("Định dạng đầu ra và lưu ý", open=False):
         gr.HTML(
             "<ul class='detail'><li><b>RTTM</b> = hoạt động speaker do Sortformer ước lượng — không phải audio.</li>"
-            "<li><b>SegLST</b> = output nhận dạng của Parakeet có speaker, start/end và words — không có audio riêng cho từng speaker; một player mixture là đủ.</li>"
-            "<li>SSA điều kiện hóa nhận dạng theo hoạt động người nói và giữ nguyên tham số khi suy luận. Cùng mixture và cùng thời lượng với PixIT (đã kiểm tra khi build bundle).</li>"
-            "<li>Bộ kết quả hiển thị gồm nhãn hoạt động, thời điểm và bản chép đã lưu.</li></ul>"
+            "<li><b>SegLST</b> = output nhận dạng của Parakeet có speaker, start/end và words — không có audio riêng cho từng speaker nên chỉ cần một player phát mixture.</li>"
+            "<li>SSA điều kiện hóa nhận dạng theo hoạt động người nói và giữ nguyên tham số khi suy luận. Dùng cùng mixture và cùng thời lượng với PixIT.</li>"
+            "<li>Giao diện hiển thị nhãn hoạt động, thời điểm và bản chép đã lưu.</li></ul>"
         )
 
 
@@ -753,7 +752,7 @@ def observe_f(sample):
         for x in (
             first,
             second,
-            "Hai ca được chọn sau khi xem kết quả (một tốt, một xấu); không khái quát hiệu quả cho toàn bộ dataset.",
+            "Hai ca này được chọn sau khi xem kết quả (một tốt, một xấu), nên không suy rộng hiệu quả ra toàn bộ dataset.",
         )
     )
 
@@ -763,8 +762,8 @@ def robustger(sample, _folder):
     top, fixed = sample["outputs"]
     gr.HTML(
         f'<div class="setup"><div><b>Ground truth</b><div>{escape(sample["reference"])}</div></div>'
-        '<div class="src"><small class="sub">Minh họa xử lý bản chép từ dữ liệu Robust-HyPoradise đã phát hành. '
-        "Bundle thiếu âm thanh đúng ID cho ca này.</small></div></div>"
+        '<div class="src"><small class="sub">Ca này minh họa cách xử lý bản chép, lấy từ dữ liệu Robust-HyPoradise đã phát hành. '
+        "Bundle không có âm thanh đúng ID của ca này.</small></div></div>"
     )
     gr.HTML(
         '<div class="nb"><div><div class="nbh">Whisper N-best (thứ tự gốc của một lần giải mã)</div>'
@@ -778,7 +777,7 @@ def robustger(sample, _folder):
     scale = max(o["edits"] / o["words"] for o in (top, fixed)) or 1
     boxes = "".join(
         f'<div class="vbox{" hero" if i else ""}"><div class="vhead"><h3>{title}</h3><span class="big">{o["edits"]} lỗi</span></div>'
-        f'<div class="sub">{o["edits"]}/{o["words"]} từ · WER {o["edits"] / o["words"]:.1%} · thấp hơn là tốt hơn</div>'
+        f'<div class="sub">{o["edits"]}/{o["words"]} từ · WER {o["edits"] / o["words"]:.1%} · càng thấp càng tốt</div>'
         f'<div class="t"><p>{transcript(o, reference)}</p></div>{wer_bar(o, scale, "proc" if i else "raw")}</div>'
         for i, (title, o) in enumerate((("Whisper top-1", top), ("RobustGER", fixed)))
     )

@@ -84,10 +84,10 @@ def legend_errors(
 def weight_bar(w: float) -> str:
     a, b = round(w * 100, 1), round((1 - w) * 100, 1)
     return (
-        '<div class="wbar" role="img" aria-label="Hệ số trộn waveform">'
+        '<div class="wbar" role="img" aria-label="Trọng số kết hợp hai waveform">'
         f'<span class="raw" style="flex:{a}"><b>Tín hiệu gốc y</b> · {a:.1f}%</span>'
         f'<span class="enh" style="flex:{b}"><b>Tín hiệu tăng cường x̂</b> · {b:.1f}%</span></div>'
-        '<p class="legend">Thanh hiển thị hệ số nhân với mỗi waveform. Tỷ lệ năng lượng là đại lượng khác.</p>'
+        '<p class="legend">Thanh cho thấy trọng số nhân với từng waveform; đây không phải tỷ lệ năng lượng.</p>'
     )
 
 
@@ -136,7 +136,7 @@ def oa_diagram(c_raw: float, c_enh: float, w: float) -> str:
 <text x="450" y="238" class="tag">× {w:.3f}</text>
 <text x="780" y="20" class="tag">× {1 - w:.3f}</text>
 </g></svg>
-<p class="legend"><span class="ln"></span> waveform · <span class="ln dash"></span> confidence / hệ số · ε = 10⁻⁸ · Điểm và hệ số lấy từ ca đang chọn. OA cố định dùng hệ số chọn trước và một lượt ASR.</p></div>"""
+<p class="legend"><span class="ln"></span> waveform · <span class="ln dash"></span> confidence / trọng số · ε = 10⁻⁸ · Điểm và trọng số lấy từ ca đang chọn. OA cố định dùng trọng số chọn trước và chỉ một lượt ASR.</p></div>"""
 
 
 def nice_step(span: float) -> float:
@@ -228,7 +228,7 @@ def pixit_diagram() -> str:
 <g class="node wave">{"".join(out)}</g>
 <g text-anchor="middle">
 <text x="295" y="104" class="sm">diarization: ai nói khi nào</text><text x="295" y="122" class="sm">separation: waveform từng nguồn</text>
-<text x="500" y="104" class="tag">V9 đổi (1) và (2)</text><text x="500" y="122" class="sm">(1) lọc có tính frame chồng lấn</text><text x="500" y="140" class="sm">(2) lấy từ tín hiệu đã tách</text>
+<text x="500" y="104" class="tag">Bản điều chỉnh đổi (1) và (2)</text><text x="500" y="122" class="sm">(1) lọc có tính frame chồng lấn</text><text x="500" y="140" class="sm">(2) lấy từ tín hiệu đã tách</text>
 <text x="705" y="104" class="sm">nối slot cục bộ thành người nói</text><text x="705" y="122" class="sm">của cả recording</text>
 </g></svg>
 <p class="legend">Sơ đồ minh họa pipeline (schematic, không phải trace). Nhãn cụm là nhãn model, không tương ứng ID nguồn LibriSpeech.</p></div>"""
@@ -262,7 +262,7 @@ def ssa_diagram() -> str:
 <g class="sm"><text x="510" y="190" text-anchor="start">mixture gốc đi thẳng,</text><text x="510" y="203" text-anchor="start">không tách waveform</text>
 <text x="840" y="156" text-anchor="start" class="tag">activity</text></g>
 </svg>
-<p class="legend">Sơ đồ minh họa so sánh vị trí can thiệp (schematic). PixIT: tách waveform trước ASR. SSA: giữ nguyên mixture, chỉ đưa activity làm điều kiện. So sánh ở cấp hệ thống (khác diarizer và recognizer), không phải ablation chỉ thay separator.</p></div>"""
+<p class="legend">Sơ đồ minh họa (schematic) cho thấy hai hệ thống can thiệp ở đâu. PixIT tách waveform trước khi nhận dạng; SSA giữ nguyên mixture và chỉ đưa activity vào làm điều kiện. Đây là so sánh ở cấp hệ thống (khác cả diarizer lẫn recognizer), không phải ablation chỉ thay separator.</p></div>"""
 
 
 def cleanmel_diagram() -> str:
@@ -302,4 +302,4 @@ def cleanmel_diagram() -> str:
 <text x="560" y="124" class="tag">2 · Direct Mel</text><text x="560" y="152" class="sm">thay đầu ra frontend, không tạo waveform</text>
 <text x="450" y="197" class="tag">3 · Qua Vocos</text>
 </g></svg>
-<p class="legend">Sơ đồ minh họa (schematic). Đường 2 bỏ qua frontend ASR nhưng vẫn qua encoder ASR; đường 3 tái tạo waveform rồi trích feature lại. Giả thuyết cần kiểm chứng: bỏ bước tổng hợp waveform có thể giảm sai khác feature — không đảm bảo direct Mel luôn tốt hơn, và không suy rộng sang Whisper vì feature contract khác.</p></div>"""
+<p class="legend">Sơ đồ minh họa (schematic). Đường 2 bỏ qua frontend ASR nhưng vẫn đi qua encoder ASR; đường 3 tái tạo waveform rồi trích lại feature. Giả thuyết cần kiểm chứng là bỏ bước tổng hợp waveform có thể làm feature ít sai khác hơn. Điều này không đảm bảo direct Mel luôn tốt hơn, và không suy rộng sang Whisper vì Whisper nhận feature đầu vào ở định dạng khác.</p></div>"""

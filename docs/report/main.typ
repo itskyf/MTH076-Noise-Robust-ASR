@@ -7,11 +7,12 @@
 #set par(justify: true, leading: 0.64em, spacing: 0.65em)
 #set table(align: left + top, stroke: (x: none, y: 0.45pt + rgb("#d0d7de")), inset: 5pt, fill: (x, y) => if y == 0 { rgb("#e9eff4") } else { none })
 #show table.cell: set par(justify: false)
-#set heading(numbering: "1.1")
+#set heading(numbering: "1.1", supplement: [Mục])
 #set math.equation(numbering: "(1)")
 #show heading: set text(font: "Noto Sans")
 #show figure.caption: set text(size: 9pt)
 #show link: set text(fill: rgb("#25496c"))
+#show ref: set text(fill: rgb("#25496c"))
 
 #include "00_cover.typ"
 
@@ -27,7 +28,6 @@
 
 #pagebreak(weak: true)
 #include "study-method.typ"
-#include "study-design.typ"
 #include "study-results.typ"
 #include "study-analysis.typ"
 #include "study-practice.typ"

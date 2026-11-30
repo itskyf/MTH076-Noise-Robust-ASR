@@ -64,7 +64,7 @@ avb:
   url: "https://www.isca-archive.org/interspeech_2026/lin26m_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2026"
   date: 2026
 
 avhubert:
@@ -145,7 +145,7 @@ clearer:
   url: "https://www.isca-archive.org/interspeech_2025/zhao25f_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2025"
   date: 2025
 
 conf:
@@ -166,7 +166,7 @@ conf:
   url: "https://www.isca-archive.org/interspeech_2026/li26s_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2026"
   date: 2026
 
 dash:
@@ -180,12 +180,13 @@ dash:
       "Jeong, Woocheol",
       "Park, Hyung-Min",
     ]
+  page-range: 3116–3121
   serial-number:
     doi: "10.21437/Interspeech.2026-3232"
   url: "https://www.isca-archive.org/interspeech_2026/baik26_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2026"
   date: 2026
 
 dmsuta:
@@ -202,6 +203,7 @@ dmsuta:
       "Hong, Jie",
       "Li, Xuesong",
     ]
+  page-range: 21831–21841
   serial-number:
     doi: "10.18653/v1/2025.emnlp-main.1107"
   url: "https://aclanthology.org/2025.emnlp-main.1107/"
@@ -214,6 +216,7 @@ dsuta:
   type: article
   title: "Continual Test-time Adaptation for End-to-end Speech Recognition on Noisy Speech"
   author: ["Lin, Guan-Ting", "Huang, Wei Ping", "Lee, Hung-yi"]
+  page-range: 20003–20015
   serial-number:
     doi: "10.18653/v1/2024.emnlp-main.1116"
   url: "https://aclanthology.org/2024.emnlp-main.1116/"
@@ -430,13 +433,14 @@ phoasr:
   type: article
   title: "Vietnamese Automatic Speech Recognition: A Revisit"
   author: ["Vu, Thi", "Nguyen, Linh The", "Nguyen, Dat Quoc"]
+  page-range: 6557–6568
   serial-number:
     doi: "10.18653/v1/2026.findings-eacl.345"
   url: "https://aclanthology.org/2026.findings-eacl.345/"
   parent:
     type: proceedings
-    title: "Findings of the Association for Computational Linguistics: EACL"
-  date: 2026
+    title: "Findings of the Association for Computational Linguistics: EACL 2026"
+  date: 2026-03
 
 phowhisper:
   type: article
@@ -581,7 +585,7 @@ sot:
   url: "https://www.isca-archive.org/interspeech_2020/kanda20b_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2020"
   date: 2020
 
 specaugment:
@@ -603,7 +607,7 @@ specaugment:
   url: "https://www.isca-archive.org/interspeech_2019/park19e_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2019"
   date: 2019
 
 speechbench:
@@ -644,7 +648,7 @@ ssa:
   url: "https://www.isca-archive.org/interspeech_2025/wang25y_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2025"
   date: 2025
 
 superm2m:
@@ -700,7 +704,7 @@ unise:
   url: "https://www.isca-archive.org/interspeech_2026/yan26_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2026"
   date: 2026
 
 viasr:
@@ -736,7 +740,7 @@ vic:
   url: "https://www.isca-archive.org/interspeech_2025/ahn25_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2025"
   date: 2025
 
 vietasr:
@@ -758,7 +762,7 @@ vietasr:
   url: "https://www.isca-archive.org/interspeech_2025/zhuo25_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2025"
   date: 2025
 
 vietnoise:
@@ -768,9 +772,9 @@ vietnoise:
   page-range: 83–91
   serial-number:
     doi: "10.56824/vujs.2025a0118a"
-  url: "https://vujs.vn/all-issues/copy/A.0118-2025"
+  url: "https://doi.org/10.56824/vujs.2025a0118a"
   parent:
-    title: "Vinh University Journal of Science: Natural Science, Engineering and Technology"
+    title: "Vinh University Journal of Science, Series A: Natural Sciences, Engineering and Technology"
     volume: 54
     issue: "4A"
   date: 2025
@@ -900,7 +904,7 @@ who:
   url: "https://www.isca-archive.org/interspeech_2026/tawara26_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2026"
   date: 2026
 
 megaasr:
@@ -972,7 +976,7 @@ voices2018:
   url: "https://www.isca-archive.org/interspeech_2018/richey18_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2018"
   date: 2018
 
 librispeech:
@@ -991,7 +995,7 @@ librispeech:
   url: "https://www.openslr.org/12/"
   parent:
     type: proceedings
-    title: "IEEE ICASSP"
+    title: "2015 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
   date: 2015
 
 fleurs:
@@ -1056,7 +1060,7 @@ wham:
   url: "https://wham.whisper.ai/"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2019"
   date: 2019
 
 vbd:
@@ -1215,7 +1219,7 @@ ochiai2024:
   page-range: 3589–3602
   serial-number:
     doi: "10.1109/taslp.2024.3426924"
-  url: "https://arxiv.org/abs/2404.14860"
+  url: "https://doi.org/10.1109/taslp.2024.3426924"
   parent:
     title: "IEEE/ACM Transactions on Audio, Speech, and Language Processing"
     volume: 32
@@ -1260,7 +1264,8 @@ cui2025:
   page-range: 1–5
   serial-number:
     doi: "10.1109/icassp49660.2025.10889737"
-  url: "https://arxiv.org/abs/2501.02452"
+  url: "https://doi.org/10.1109/icassp49660.2025.10889737"
+  note: "arXiv:2501.02452"
   parent:
     type: proceedings
     title: "ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
@@ -1283,10 +1288,11 @@ huang2025:
   page-range: 1908–1912
   serial-number:
     doi: "10.21437/interspeech.2025-2648"
-  url: "https://arxiv.org/abs/2505.22013"
+  url: "https://www.isca-archive.org/interspeech_2025/huang25k_interspeech.html"
+  note: "arXiv:2505.22013"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2025"
   date: 2025
 
 hu2022:
@@ -1332,7 +1338,7 @@ norefer2023:
   url: "https://www.isca-archive.org/interspeech_2023/yuksel23_interspeech.html"
   parent:
     type: proceedings
-    title: "Interspeech"
+    title: "Interspeech 2023"
   date: 2023
 
 wav2vec2:
@@ -1340,7 +1346,7 @@ wav2vec2:
   title: "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
   author: ["Baevski, Alexei", "Zhou, Henry", "Mohamed, Abdelrahman", "Auli, Michael"]
   page-range: 12449–12460
-  url: "https://arxiv.org/abs/2006.11477"
+  url: "https://proceedings.neurips.cc/paper/2020/hash/92d1e1eb1cd6f9fba3227870bb6d7f07-Abstract.html"
   parent:
     type: proceedings
     title: "Advances in Neural Information Processing Systems"
@@ -1354,7 +1360,8 @@ frcrn:
   page-range: 9281–9285
   serial-number:
     doi: "10.1109/icassp43922.2022.9747578"
-  url: "https://arxiv.org/abs/2206.07293"
+  url: "https://doi.org/10.1109/icassp43922.2022.9747578"
+  note: "arXiv:2206.07293"
   parent:
     type: proceedings
     title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
@@ -1398,7 +1405,8 @@ chime6:
   page-range: 1–7
   serial-number:
     doi: "10.21437/chime.2020-1"
-  url: "https://arxiv.org/abs/2004.09249"
+  url: "https://www.isca-archive.org/chime_2020/watanabe20b_chime.html"
+  note: "arXiv:2004.09249"
   parent:
     type: proceedings
     title: "6th International Workshop on Speech Processing in Everyday Environments (CHiME 2020)"

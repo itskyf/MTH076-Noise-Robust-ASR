@@ -73,3 +73,52 @@
     }
   })
 }
+
+
+// Cột đơn có nhãn: (giá trị, chuỗi, màu, nhãn dưới). Dùng cho slide kết quả ablation.
+#let simple-bars(bars, ymax: 7.0, h: 170pt, bw: 62pt, g: 22pt) = {
+  let W = bars.len() * bw + (bars.len() - 1) * g
+  box(width: W, height: h + 62pt, {
+    for (i, b) in bars.enumerate() {
+      let bx = i * (bw + g)
+      let bh = b.at(0) / ymax * h
+      place(top + left, dx: bx, dy: 20pt + h - bh, rect(width: bw, height: bh, fill: b.at(2)))
+      place(top + left, dx: bx, dy: 20pt + h - bh - 19pt, box(width: bw, align(center, text(size: 15pt, weight: "bold", fill: ink)[#b.at(1)])))
+      place(top + left, dx: bx - 8pt, dy: 20pt + h + 5pt, box(width: bw + 16pt, align(center, text(size: 13pt, fill: ink)[#b.at(3)])))
+    }
+    place(top + left, dx: 0pt, dy: 20pt + h, line(length: W, stroke: 0.8pt + ink2))
+  })
+}
+
+// Sơ đồ khối nằm ngang nối bằng mũi tên.
+#let flow(steps, fill: rgb("#f6ecd9"), size: 14pt) = {
+  let items = ()
+  for (i, s) in steps.enumerate() {
+    items.push(block(fill: fill, inset: 8pt, radius: 4pt, width: 100%, align(center + horizon, text(size: size)[#s])))
+    if i < steps.len() - 1 { items.push(align(center + horizon, text(size: 20pt, fill: ink2)[→])) }
+  }
+  grid(columns: steps.map(_ => 1fr).intersperse(16pt), align: horizon, ..items)
+}
+
+
+// Cột ghép cặp theo nhóm: groups = ((nhãn nhóm, ((giá trị, chuỗi, màu), ...)), ...)
+#let paired-bars(groups, ymax: 18.0, h: 165pt, bw: 44pt, g: 6pt, gg: 34pt) = {
+  let k = groups.at(0).at(1).len()
+  let gw = k * bw + (k - 1) * g
+  let W = groups.len() * gw + (groups.len() - 1) * gg
+  box(width: W, height: h + 50pt, {
+    for (j, grp) in groups.enumerate() {
+      let x0 = j * (gw + gg)
+      for (i, b) in grp.at(1).enumerate() {
+        let bx = x0 + i * (bw + g)
+        let bh = b.at(0) / ymax * h
+        place(top + left, dx: bx, dy: 20pt + h - bh, rect(width: bw, height: bh, fill: b.at(2)))
+        place(top + left, dx: bx - 6pt, dy: 20pt + h - bh - 18pt, box(width: bw + 12pt, align(center, text(size: 14pt, weight: "bold", fill: ink)[#b.at(1)])))
+      }
+      place(top + left, dx: x0 - 10pt, dy: 20pt + h + 6pt, box(width: gw + 20pt, align(center, text(size: 14pt, fill: ink)[#grp.at(0)])))
+    }
+    place(top + left, dx: 0pt, dy: 20pt + h, line(length: W, stroke: 0.8pt + ink2))
+  })
+}
+
+#let legend(items) = items.map(it => box[#box(width: 11pt, height: 11pt, fill: it.at(1), baseline: 1pt) #h(3pt) #text(size: 13pt)[#it.at(0)]]).join(h(14pt))

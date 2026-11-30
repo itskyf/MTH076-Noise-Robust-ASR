@@ -2,12 +2,12 @@
 
 Gradio phát âm thanh và hiển thị bản chép, phổ và timeline từ dữ liệu đã lưu.
 Các tab mặc định là A, B, C, D và F với 11 tình huống. Tab E có thêm ba tình huống khi chạy với `--with-mega`.
-Đổi tình huống chỉ đọc gói cục bộ. Các bước dựng hình và kiểm tra cache khi chuẩn bị bundle chạy trên CPU.
+Vì vậy đổi tình huống chỉ đọc gói cục bộ, không chạy lại mô hình. Khi chuẩn bị bundle, các bước dựng hình và kiểm tra cache chạy trên CPU.
 
 | Tab | Câu hỏi dẫn dắt |
 | --- | --- |
 | A · Speech Enhancement & Conf-OA | Khử nhiễu rồi đưa lại một phần tín hiệu gốc có giúp ASR nhận dạng tốt hơn không? |
-| B · CleanMel | Nếu ASR cần đặc trưng âm học, tại sao phải tái tạo waveform sau khi khử nhiễu? |
+| B · CleanMel | ASR vốn dùng đặc trưng âm học, vậy có cần tái tạo waveform sau khi khử nhiễu không? |
 | C · PixIT | Làm thế nào tách và giữ đúng lời nói của từng người khi họ nói đồng thời? |
 | D · SSA · NeMo Multitalker | Có thể nhận dạng riêng từng người mà không cần tách waveform không? |
 | F · RobustGER | Có thể tận dụng những giả thuyết ASR chưa được chọn để sửa bản chép không? |
@@ -30,20 +30,20 @@ và WAV PCM 16-bit mono 16 kHz. Lệnh chuẩn bị báo tình huống bị thi�
 
 Trên máy trình bày, cài môi trường trước khi ngắt mạng. Với môi trường Pixi đã cài, dùng
 `pixi run --offline --as-is demo` để chạy bằng cache cục bộ. Có thể dùng Python 3.13 với `demo/requirements.txt` (Gradio 6.32.0). Với môi trường Python đã cài, chạy
-`python demo/app.py --bundle /duong/dan/den/data/demo`. Xây lại bundle mới cần `demo/requirements-prepare.txt`.
+`python demo/app.py --bundle /duong/dan/den/data/demo`. Muốn xây lại bundle thì cần `demo/requirements-prepare.txt`.
 
 Kiểm tra nhanh với `cd demo && pixi run python -m unittest test_words test_parts`.
 Nếu Gradio hoặc loa lỗi, dùng slide A11 và hình phổ trong báo cáo.
 
 ## Trình bày tab A
 
-Chọn “Cùng một câu tiếng Việt (VIVOS)”. Ở nhiễu trắng 0 dB, phát tín hiệu gốc
-và tín hiệu sau tăng cường, mỗi bản có 5/14 lỗi. Cho nghe Conf-OA với `w = 0,449` và
-chỉ hai bản trộn cùng có 3/14 lỗi. Hệ số `w` nhân với waveform gốc trong
-`z = w·y + (1−w)·x̂`. Thanh hệ số biểu diễn biên độ trộn.
+Chọn “Cùng một câu tiếng Việt (VIVOS)”. Ở nhiễu trắng 0 dB, phát lần lượt tín hiệu gốc
+và tín hiệu sau tăng cường; mỗi bản có 5/14 lỗi. Sau đó cho nghe Conf-OA với `w = 0,449`: chỉ hai bản kết hợp (Conf-OA và OA cố định)
+cùng xuống còn 3/14 lỗi. Trọng số `w` nhân với waveform gốc trong
+`z = w·y + (1−w)·x̂`. Thanh trọng số biểu diễn hệ số nhân biên độ của hai waveform.
 
-Chuyển sang nhiễu điểm RIRS 0 dB. Số lỗi lần lượt là 5/3/7/7 cho gốc, tăng cường,
-OA cố định và Conf-OA. Conf-OA dùng `w = 0,465`, OA cố định giữ 0,50 từ dev tiếng Anh.
+Chuyển sang nhiễu điểm RIRS 0 dB, nơi hai bản kết hợp đều làm số lỗi tăng so với tín hiệu gốc. Số lỗi lần lượt là 5/3/7/7 cho gốc, tăng cường,
+OA cố định và Conf-OA. Conf-OA dùng `w = 0,465`, còn OA cố định giữ 0,50, mức lấy từ dev tiếng Anh.
 Hai tình huống được chọn để minh họa. Dải “Kết quả chính thức” là kết quả SRB tiếng Anh
 của Whisper-large-v3 trên test gộp bảy điều kiện gồm sạch.
 
@@ -51,11 +51,11 @@ của Whisper-large-v3 trên test gộp bảy điều kiện gồm sạch.
 
 | Tab | Điều cần quan sát | Vùng mở rộng |
 | --- | --- | --- |
-| A | Sơ đồ phân nhánh (nét liền = waveform, nét đứt = confidence) với `c(y)`, `c(x̂)`, `w` của ca đã lưu; thanh hệ số trộn; bảng tham chiếu / raw / SE / Fixed 50/50 / Conf-OA (audio + bản chép tô lỗi + số lỗi, tỷ lệ lỗi token tách khoảng trắng, thanh cùng thang). VIVOS có hai loại nhiễu trên cùng câu; hai ca FLEURS dùng checkpoint PhoASR công khai; mỗi ca minh họa các mức đã giải mã. | Đối chứng Fixed OA (FLEURS có 25/75 và 50/50, mỗi mức giải mã riêng), Quan sát phổ (gồm mọi mức Fixed OA đã lưu của điều kiện đang chọn), Chi tiết bản chép, cấu hình |
-| B | Đầu vào chung + log-Mel sạch (oracle); sơ đồ ba đường; ba cột raw / direct Mel / Vocos, mỗi cột có log-Mel thật (cùng thang màu), khoảng cách Mel, audio (direct Mel không có), bản chép tô lỗi, WER. Ca reverb: khoảng cách L1 Mel giảm 4% và direct Mel làm số lỗi tăng 3→7. | Kết quả tổng hợp Track D |
-| C | Hỗn hợp + tham chiếu theo nguồn (oracle); sơ đồ pipeline; hai cột V0 / V9: cpWER nổi bật, DER nhỏ, chuỗi slot → cụm → luồng, timeline cùng trục thời gian, audio và bản chép từng luồng (luồng im lặng/dummy ghi rõ). `mix_0000481`: V0 gom 2 nguồn vào 1 cụm; `mix_0000199`: V9 over-clustering 5 cụm. | “Vì sao V9 thay đổi kết quả?”: lọc embedding, cosine mixture vs tín hiệu tách, bảng V0/V8/V3/V9, slot → cụm V0 + SI-SDR |
+| A | Sơ đồ phân nhánh (nét liền = waveform, nét đứt = confidence) với `c(y)`, `c(x̂)`, `w` của ca đã lưu; thanh trọng số; bảng tham chiếu / raw / SE / Fixed 50/50 / Conf-OA (audio + bản chép tô lỗi + số lỗi, tỷ lệ lỗi token tách khoảng trắng, thanh cùng thang). VIVOS có hai loại nhiễu trên cùng câu; hai ca FLEURS dùng checkpoint PhoASR công khai; mỗi ca có các mức Fixed OA đã giải mã riêng. | Đối chứng Fixed OA (FLEURS có 25/75 và 50/50, mỗi mức giải mã riêng), Quan sát phổ (gồm mọi mức Fixed OA đã lưu của điều kiện đang chọn), Chi tiết bản chép, cấu hình |
+| B | Đầu vào chung + log-Mel sạch (oracle); sơ đồ ba đường; ba cột raw / direct Mel / Vocos, mỗi cột có log-Mel thật (cùng thang màu), khoảng cách Mel, audio (direct Mel không có), bản chép tô lỗi, WER. Ca reverb: khoảng cách L1 Mel giảm 4% nhưng direct Mel làm số lỗi tăng từ 3 lên 7. | Kết quả tổng hợp Track D |
+| C | Hỗn hợp + tham chiếu theo nguồn (oracle); sơ đồ pipeline; hai cột PixIT gốc / PixIT điều chỉnh: cpWER nổi bật, DER nhỏ, chuỗi slot → cụm → luồng, timeline cùng trục thời gian, audio và bản chép từng luồng (luồng im lặng/dummy ghi rõ). `mix_0000481`: PixIT gốc gom 2 nguồn vào 1 cụm; `mix_0000199`: PixIT điều chỉnh over-clustering 5 cụm. | “Vì sao PixIT điều chỉnh thay đổi kết quả?”: lọc embedding, cosine mixture vs tín hiệu tách, bảng bốn biến thể, slot → cụm PixIT gốc + SI-SDR |
 | D | Cùng hai mixture như PixIT; sơ đồ PixIT vs SSA (mixture đi thẳng vào Parakeet); timeline chung activity (RTTM) + segment ASR (SegLST) theo speaker, danh sách segment đánh số. `speaker_2` ở `mix_0000481` chỉ có hoạt động; segment vượt mốc cuối audio được giữ nguyên và ghi chú. | Định dạng đầu ra và lưu ý |
-| F | Ground truth một lần; N-best 5 vị trí thật (thứ tự gốc, ghi “trùng rank N”, tô từ khác top-1) → RobustGER → so sánh top-1 / bản chép mới theo số lỗi. Ca tốt 1→0 lỗi (bản chép mới ngoài N-best); ca xấu 2→3 lỗi. Text-stage demo, không có audio đúng ID. | Chi tiết embedding và score (`am_score` raw, `emb_diff` 20×384, cặp ‖Δ‖) |
+| F | Ground truth một lần; N-best 5 vị trí thật (thứ tự gốc, ghi “trùng rank N”, tô từ khác top-1) → RobustGER → so sánh top-1 / bản chép mới theo số lỗi. Ca tốt giảm từ 1 xuống 0 lỗi (bản chép mới nằm ngoài N-best); ca xấu tăng từ 2 lên 3 lỗi. Chỉ minh họa ở mức văn bản, không có audio đúng ID. | Chi tiết embedding và score (`am_score` raw, `emb_diff` 20×384, cặp ‖Δ‖) |
 | E (ẩn) | `--with-mega`: `p(degraded)` là điểm phân loại tình trạng âm học. Routed áp dụng lại quy tắc trên bản chép đã lưu. | |
 
 ## Phân loại nguồn của những gì hiển thị
@@ -76,19 +76,25 @@ CleanMel: shape và khoảng cách Mel khớp `mel_metrics_main.jsonl`, RobustGE
 SSA và PixIT cùng waveform/manifest/thời lượng. Tab B chỉ tô lỗi khi số lỗi tính lại bằng số lỗi đã lưu.
 `test_parts.py` kiểm nhận xét động (SE giúp/không, OA hại, over-clustering, RobustGER làm xấu), escaping HTML, thanh hệ số và timeline vượt mốc audio.
 
-Giới hạn đã biết: FLEURS chỉ có hash bản phát PCM (pilot cũ không lưu hash waveform lúc giải mã); PixIT không lưu assignment từng slot của V9 và
-số embedding qua bộ lọc của V9 nên chỉ có số cụm; V8/V3 chưa có cpWER; SSA không có cpWER (không đưa vào UI); `am_score` không có định nghĩa
-trong dataset card; ý nghĩa hai khối `emb_diff` chưa xác minh; VIVOS chỉ có Fixed OA 50/50; tab F không có audio đúng ID và N-best không được tạo lại bằng Whisper.
+Giới hạn đã biết:
+
+- FLEURS chỉ có hash bản phát PCM (pilot cũ không lưu hash waveform lúc giải mã).
+- PixIT không lưu assignment từng slot và số embedding qua bộ lọc của PixIT điều chỉnh, nên chỉ có số cụm.
+- Hai biến thể chỉ đổi một yếu tố chưa có cpWER; SSA không có cpWER (không đưa vào UI).
+- `am_score` không có định nghĩa trong dataset card, và ý nghĩa hai khối `emb_diff` chưa xác minh.
+- VIVOS chỉ có Fixed OA 50/50.
+- Tab F không có audio đúng ID, và N-best không được tạo lại bằng Whisper.
+
 Các ca được chọn sau khi xem kết quả. Bundle cục bộ nằm ngoài Git.
 
 ## Nguồn dữ liệu, model và giấy phép
 
-Bundle dành cho trình diễn đồ án. Những ca được chọn sau khi xem kết quả.
-Waveform VIVOS và FLEURS đã được pha nhiễu, tăng cường hoặc trộn. Các
+Bundle dành cho trình diễn đồ án.
+Waveform VIVOS và FLEURS đã được pha nhiễu, tăng cường hoặc kết hợp. Các
 đoạn SparseLibriMix đã căn thời gian, chỉnh mức, trộn và tách; các đoạn
 tham chiếu dùng đối chiếu. Phiên bản phát là PCM 16-bit. Điểm và transcript
 lấy từ đầu vào giải mã gốc. Đã đối chiếu hash waveform VIVOS và hash bản phát FLEURS, PixIT.
-Các ghi chú thí nghiệm dưới đây mô tả provenance và cấu hình chi tiết.
+Các ghi chú thí nghiệm dưới đây mô tả nguồn gốc dữ liệu và cấu hình chi tiết.
 
 - **A.** VIVOS của AILAB VNUHCM, CC BY-NC-SA 4.0. FLEURS, CC BY
   4.0. Nhiễu điểm OpenSLR 28, Apache-2.0. MossFormerGAN_SE_16K,
