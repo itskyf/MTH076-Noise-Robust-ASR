@@ -23,7 +23,6 @@
       align: left,
       ..members,
     ),
-    institution: [Lớp KHMT_K35],
     date: submission-date,
   ),
 )
