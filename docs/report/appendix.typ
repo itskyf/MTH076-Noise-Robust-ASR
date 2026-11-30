@@ -7,7 +7,6 @@ Xếp hạng lấy từ ICORE 2026 (CORE Conference Rankings, ấn bản 2026). 
 #link("https://portal.core.edu.au/conf-ranks/?by=all&page=1&search=INTERSPEECH&sort=atitle&source=all")[Interspeech A],
 #link("https://portal.core.edu.au/conf-ranks/?by=all&page=1&search=iclr&sort=atitle&source=all")[ICLR A\*] và
 #link("https://portal.core.edu.au/conf-ranks/?by=acronym&search=EMNLP")[EMNLP A\*].
-Truy cập trực tiếp trang cổng trả về lỗi 403, nên đây là bản ghi trong chỉ mục, chưa phải kiểm tra toàn trang.
 ICASSP không được gán A hay A\*: ICORE 2026 xếp nó vào
 #link("https://portal.core.edu.au/conf-ranks/?by=all&page=1&search=icassp&sort=asource&source=all")[Multiconference].
 
@@ -36,10 +35,9 @@ ICASSP không được gán A hay A\*: ICORE 2026 xếp nó vào
     [Mục tiêu từ tín hiệu sạch cho âm thanh/hình ảnh bị hỏng; cần video khi suy luận.],
     [Li và cộng sự, Conf-OA @conf], [Interspeech 2026], [A],
     [#link("https://www.isca-archive.org/interspeech_2026")[Chỉ mục ISCA], #link("https://arxiv.org/html/2602.20967v2")[arXiv v2]],
-    [Bộ điều khiển OA không cần huấn luyện; giới hạn là độ tin cậy ở đầu mút và giải mã thêm. DOI 10.21437/Interspeech.2026-1096 lấy từ chỉ mục; trang ISCA riêng của bài không truy cập được.],
+    [Bộ điều khiển OA không cần huấn luyện; giới hạn là độ tin cậy ở đầu mút và giải mã thêm. DOI 10.21437/Interspeech.2026-1096 theo chỉ mục ISCA.],
   ),
-  caption: [Bảy bản ghi dùng để bảo đảm tiêu chí xếp hạng nơi công bố. Sáu bài khác Conf-OA đều có bản ghi kỷ
-    yếu truy cập được; năm bài giai đoạn 2024–2025 (RobustGER, DSUTA, SSA, HuBERT-VIC, CAV2vec) đủ cho tiêu chí và
+  caption: [Năm bài giai đoạn 2024–2025 (RobustGER, DSUTA, SSA, HuBERT-VIC, CAV2vec) có bản ghi kỷ yếu và
     được phân tích ở mục 3.],
 ) <venues>
 
@@ -49,8 +47,12 @@ ngữ cảnh; những mục này không được tính vào tiêu chí tối thi
 
 #heading(level: 2, numbering: none)[B. Chi tiết phép phân rã và kiểm tra số học];
 
-Gọi $s^tau$ và $n^tau$ là tiếng nói sạch và nhiễu gốc dịch đi $tau$ mẫu, $tau = 0, ..., L - 1$, với
-$L = 512$ (32 ms ở 16 kHz). Với một mục tiêu tiếng nói, phép phân rã dùng hai phép chiếu trực giao: $P_s$
+Waveform hữu hạn có $T$ mẫu. Gọi $s^(tau)$ và $n^(tau)$ là tham chiếu sạch và nhiễu dịch đi
+$tau$ mẫu, đệm 0 và giữ đúng $T$ mẫu. Ở đây $tau = 0, ..., L - 1$, với $L = 512$ độ trễ
+(32 ms ở 16 kHz), và $I$ là phép đồng nhất trên không gian vector $RR^T$. Với nhiễu cộng,
+$y = s + n$ nên $y$ thuộc không gian chiếu. Với lượt bão hòa, phép chiếu dùng phần dư lưu trữ.
+Công thức dưới đây dùng một nguồn đích; mô hình nhiều người nói của @ochiai2024 có thêm thành
+phần lời nói cạnh tranh. Với một mục tiêu tiếng nói, phép phân rã dùng hai phép chiếu trực giao: $P_s$
 chiếu lên không gian sinh bởi $s^0, ..., s^(L-1)$ và $P_(s,n)$ chiếu lên không gian sinh bởi cả $s^tau$
 và $n^tau$. Ba thành phần là
 
@@ -58,7 +60,8 @@ $ s_"target" = P_s hat(x), quad
   e_"noise" = (P_(s,n) - P_s) hat(x), quad
   e_"artif" = (I - P_(s,n)) hat(x). $
 
-Ba thành phần vuông góc từng đôi và có tổng bằng $hat(x)$.
+Ba thành phần vuông góc từng đôi và có tổng bằng $hat(x)$. Trong DSA, $t = s_"target"$,
+$N = e_"noise"$ và $A = e_"artif"$.
 
 _Phép chiếu hữu hạn._ Cách tính trước đó của nhóm dựng ma trận Gram từ tương quan trên miền có đệm rồi
 chỉ giữ $T$ mẫu đầu. Với thiết kế dài đúng $T$, cần trừ đi phần "đuôi" của ma trận Gram. Trên bốn phép
@@ -164,8 +167,52 @@ dB và −24,07 dB.
     [WER (%)], [53,77], [16,48], [14,17], [15,27], [16,95], [17,74], [20,63],
   ),
   caption: [Các phương án ở @frame-level. "Hằng số trung bình từng câu" thay trọng số theo khung bằng trung
-    bình của chính câu đó.],
+    bình của chính câu đó. Hằng số dev của lần chạy này là 0,34652.],
 ) <tab-frame>
+
+#figure(
+  table(
+    columns: (1.9fr, 0.8fr, 0.9fr, 0.75fr, 0.75fr, 0.75fr, 1fr, 1fr),
+    align: (left, right, right, right, right, right, right, right),
+    table.header([Dữ liệu], [Gốc], [Tăng cường], [Đích $t$], [$t + N$], [$t + A$], [$t + N$ ở mức $A$], [$t + A$ ở mức $N$]),
+    [SRB, Whisper-large-v3 (428)], [9,18], [9,61], [1,98], [2,25], [6,01], [2,37], [2,38],
+    [SRB, wav2vec2 (428)], [54,99], [16,55], [2,79], [5,13], [12,76], [6,07], [5,25],
+    [VIVOS, Whisper-large-v3, nhiễu trắng], [21,31], [26,34], [8,70], [9,72], [19,78], [11,00], [9,46],
+    [VIVOS, Whisper-large-v3, nhiễu điểm RIRS], [14,41], [12,87], [8,61], [9,38], [11,51], [10,32], [8,44],
+  ),
+  caption: [DSA với phép chiếu hữu hạn đã hiệu chỉnh: WER % ở SRB (0 dB, không bão hòa, gồm dev và test) và
+    tỷ lệ lỗi token % ở VIVOS (104 câu). $t$ là thành phần đích, $N$ là nhiễu dư, $A$ là artifact. Hai cột cuối
+    cân bằng năng lượng của thành phần được thêm vào. Chẩn đoán phụ thuộc tham chiếu.],
+) <dsa-table>
+
+Bảng gồm hai corpus, SRB và VIVOS. Thành phần đích riêng có lỗi thấp nhất ở ba hàng.
+Ở VIVOS–RIRS, đích đạt 8,61% và đích cộng artifact đã hạ xuống mức năng lượng nhiễu dư đạt 8,44%.
+Với wav2vec2 trên SRB, chênh lệch ở mức năng lượng cao là +6,68 pp [5,21; 8,24].
+Ở mức cao trên VIVOS, chênh lệch là +8,78 pp [5,70; 12,12] với nhiễu trắng và +1,19 pp [−0,59; 3,05] với RIRS.
+Ở mức thấp trên VIVOS–RIRS, chênh lệch là −0,60 pp [−1,19; −0,04].
+Chiều và độ lớn của hiệu vì vậy
+phụ thuộc loại nhiễu và mức năng lượng; các so sánh giữa bộ nhận dạng không tách được vai trò của mô hình.
+
+#figure(
+  image("figures/dsa-exact.png", width: 100%),
+  caption: [DSA đã hiệu chỉnh: chênh lệch WER (SRB) hoặc tỷ lệ lỗi token (VIVOS) so với giải mã riêng thành phần đích $t$, tính theo pp, với
+    KTC 95% ghép cặp theo người nói. A là artifact, N là nhiễu dư; "cùng mức A" và "cùng mức N" là các
+    đối chứng cân bằng năng lượng. SRB gồm 428 trường hợp 0 dB không bão hòa của 40 người nói; VIVOS gồm
+    208 trường hợp nhiễu cộng của 19 người nói (gồm cả dev và test). Hình của nhóm.],
+) <dsa-exact>
+
+#figure(
+  table(
+    columns: (2.1fr, 0.7fr, 1fr, 0.9fr, 1fr, 1fr, 0.9fr, 1fr),
+    align: (left, right, right, right, right, right, right, right),
+    table.header([Nhóm], [Lượt], [Từ tham chiếu], [Gốc], [Tăng cường], [OA cố định], [Conf-OA], [Chuyển cứng]),
+    [Confidence chọn ít lỗi hơn], [113], [2.617], [11,62], [14,64], [6,69], [6,30], [6,50],
+    [Confidence chọn nhiều lỗi hơn], [54], [1.214], [19,03], [13,67], [16,64], [16,72], [24,14],
+    [Hai đầu bằng nhau], [157], [3.177], [3,78], [3,78], [3,31], [3,31], [3,78],
+  ),
+  caption: [WER % theo nhóm xếp hạng của confidence, SRB 0 dB, 108 câu test, Whisper-large-v3 (chạy lại, phân
+    nhóm hậu nghiệm).],
+) <rank-strata>
 
 #heading(level: 2, numbering: none)[D. Ví dụ bản chép và trường hợp lỗi];
 
@@ -178,12 +225,12 @@ lượng tần suất. Số lỗi tính trên từ đã chuẩn hóa sau khi x�
     table.header([Trường hợp], [Bản chép (trích)], [Confidence và $S'$]),
     [Tăng cường làm mất tiếng nói\ WHAM! 10 dB, `3729-6852-0004`], [Gốc: "Her face was an enigma, for it inspired everyone with the warmest sympathy. …" (0 lỗi).
       Tăng cường: "Mm-hmm." (40 lỗi). Conf-OA: khôi phục bản chép của tín hiệu gốc.], [$c(y) = "0,969"$; $c(hat(x)) = "0,635"$; $S' = "0,604"$],
-    [Thay từ do artifact\ Nhiễu trắng 0 dB, `7729-102255-0003`], [Gốc: "…the numerical strength of the factions was about equal…" (2 lỗi).
+    [Nhiều từ thay đổi sau tăng cường\ Nhiễu trắng 0 dB, `7729-102255-0003`], [Gốc: "…the numerical strength of the factions was about equal…" (2 lỗi).
       Tăng cường: "…the numerical strength of this action was without equal…" (14 lỗi). Conf-OA (5 lỗi).], [$c(y) = "0,880"$; $c(hat(x)) = "0,820"$; $S' = "0,518"$],
     [Chép nhầm người nói nền\ MS-SNSD 0 dB, `8463-287645-0011`], [Gốc: "And I kind of just told them that we had an idea to do a 24-hour event. …" (34 lỗi).
       Tăng cường: "She was a large, tall woman. They were common white people. No reputation." (5 lỗi). Conf-OA (33 lỗi).], [$c(y) = "0,936"$; $c(hat(x)) = "0,760"$; $S' = "0,552"$],
   ),
-  caption: [Ba trường hợp lỗi của Whisper-large-v3 trên tập test. Tham chiếu của câu thứ hai là "For general service,
+  caption: [Ba trường hợp minh họa của Whisper-large-v3, chọn từ 160 câu SRB của lần chạy gốc. Tham chiếu của câu thứ hai là "For general service,
     therefore requiring no special effort the numerical strength of the factions was about equal while on
     extraordinary occasions the two thousand border ruffians were about equal in number…"],
 ) <failure-cases>
@@ -204,16 +251,52 @@ lượng tần suất. Số lỗi tính trên từ đã chuẩn hóa sau khi x�
 
 #heading(level: 2, numbering: none)[F. Tái lập];
 
-Mã nguồn và tóm tắt kết quả của thí nghiệm nằm trên nhánh `feat/round3-experiments`, không có trong nhánh
-`chore/research-report-handoff` chứa báo cáo này. Phần được quản lý phiên bản gồm mã trong
-`experiments/A_se_control/`, các tệp tóm tắt `RESULTS.md`, `followup/RESEARCH_EVIDENCE.md`,
-`final_followup/EVIDENCE.md` và `final_followup/RERUN.md` (giao thức, lệnh chạy lại và nhãn bằng chứng cho từng
-bảng), cùng các hình PDF/PNG trong thư mục `figures/` của từng bước. Thư mục `data/` bị git bỏ qua, nên
-manifest, đầu ra từng mẫu, bản chép, mô hình, tệp WAV, log và hash checkpoint chỉ nằm cục bộ trên máy chạy
-thí nghiệm và không có trong repository. Hình trong báo cáo được vẽ lại từ các tệp kết quả đã lưu cục bộ bằng
-`docs/report/figures/make.py`, không chạy suy luận mới.
+Mã và hồ sơ kết quả được quản lý phiên bản trong `experiments/A_se_control/`. Bảng chính thức
+nằm ở `RESULTS.md`; các chẩn đoán và phép chuyển điều kiện nằm trong `followup/RESEARCH_EVIDENCE.md`
+và `final_followup/EVIDENCE.md`, với cấu hình và đường dẫn ở `final_followup/RERUN.md`.
+Hình trong báo cáo dùng dữ liệu đã lưu và có phiên bản Git LFS. Mã dựng hình nằm ở
+`docs/report/figures/`.
 
-Gói demo (`data/demo/`, khoảng 15 MB gồm `manifest.json`, bản chép, hình PNG và WAV) được tạo bằng
-`demo/prepare.py` trên nhánh `feat/asr-demo`; gói này cũng không nằm trong repository. Phần bổ trợ của ba hướng
-còn lại nằm trong `experiments/B_mega_asr/`, `experiments/C_pixit/` và `experiments/D_cleanmel/` trên nhánh thí
-nghiệm.
+Manifest, bộ nhớ đệm, đầu ra theo mẫu và WAV nằm trong `data/` cục bộ. Gradio đọc gói
+`data/demo/` (manifest, bản chép, PNG và WAV) qua `demo/app.py`. Có thể đóng gói lại từ cache
+sẵn có bằng `demo/prepare.py`; hướng dẫn ở `demo/README.md`. Mã và kết quả B, C, D nằm ở các
+thư mục `experiments/B_mega_asr/`, `experiments/C_pixit/` và `experiments/D_cleanmel/`.
+
+#heading(level: 2, numbering: none)[G. Thước đo hội thoại và độ tách tín hiệu];
+
+Theo Tawara và cộng sự (§3.1), chỉ số trên hoặc dưới $"ov"$ chỉ vùng nói chồng, còn $"norm"$
+chỉ cách chuẩn hóa theo số từ của vùng. Gọi $E^"ov"$ là số lỗi từ quy vào vùng nói chồng và
+$N_"ref"^"ov"$ là số từ tham chiếu trong vùng đó. Với $N_"ref"$ đã định nghĩa ở @wer-definition,
+hai tỷ lệ có ý nghĩa khác nhau:
+
+$ "tcpWER"_"ov" = E^"ov" / N_"ref", quad
+  "tcpWER"_"ov"^"norm" = E^"ov" / N_"ref"^"ov". $
+
+Vế đầu đo đóng góp vào lỗi toàn cục, vế sau đo độ khó riêng vùng nói chồng
+(khi vùng này có từ tham chiếu). Việc quy lỗi vào vùng dựa trên căn chỉnh từ của tcpWER. @who
+
+tcpSemER (time-constrained minimum permutation semantic error rate) tính sai số cho từng cặp đoạn
+đã căn chỉnh: một trừ độ tương tự cosine của embedding câu, nhân số từ tham chiếu.
+Đoạn chèn hoặc xóa toàn bộ nhận sai số bằng số từ ở phía hiện diện. Tổng sai số chia cho
+$N_"ref"$ (phương trình 2 của @who). Chỉ số phụ thuộc sentence encoder; khi áp dụng tiếng Việt,
+cần đánh giá độ nhạy với phủ định, số và tên riêng.
+
+Theo Le Roux và cộng sự (§2.3, phương trình 4–5), xét hai vector mẫu cùng độ dài:
+$bold(s)$ là nguồn đích tham chiếu khác vector không (các mẫu của tín hiệu đích),
+$hat(bold(s))$ là vector ước lượng. Gọi $alpha$ là hệ số chiếu tối ưu,
+$bold(e)_"target"$ là thành phần chiếu và $bold(e)_"res"$ là phần dư.
+$norm(bold(s))$ là chuẩn Euclid của $bold(s)$; chỉ số trên $"T"$ biểu thị phép chuyển vị.
+Các chỉ số dưới $"target"$ và $"res"$ lần lượt chỉ thành phần đích và phần dư.
+
+$ alpha = (hat(bold(s))^"T" bold(s)) / norm(bold(s))^2, quad
+  bold(e)_"target" = alpha bold(s). $
+
+$ bold(e)_"res" = hat(bold(s)) - bold(e)_"target". $
+
+$ "SI-SDR" = 10 log_10 (norm(bold(e)_"target")^2 / norm(bold(e)_"res")^2) . $ <sisdr-definition>
+
+SI-SDR ở @sisdr-definition tính theo dB. Quy ước trừ trung bình, căn chỉnh và xử lý nguồn im lặng
+ảnh hưởng phép đo và phải được xác định trong giao thức thực nghiệm.
+SI-SDRi là chênh lệch SI-SDR sau và trước xử lý trên cùng tham chiếu.
+STOI (short-time objective intelligibility) ước lượng độ dễ hiểu; PESQ và DNSMOS phản ánh chất lượng cảm nhận (DNSMOS không cần nguồn sạch).
+Các chỉ số này giúp chẩn đoán nhưng không thay thế WER/CER. @sisdr @clearer @multidecouple

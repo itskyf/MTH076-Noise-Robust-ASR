@@ -16,16 +16,16 @@
 #let dsa-chart() = {
   let h = 175pt
   let ymax = 6.5
-  let bw = 42pt
+  let bw = 39pt
   let g = 8pt
-  let gg = 30pt
+  let gg = 23pt
   let yt = 36pt
   let groups = (
     (title: [Mức gốc], note: none, bars: (
       (1.98, "1,98", c-t, [$t$]), (2.25, "2,25", c-n, [$t+N$]), (6.01, "6,01", c-a, [$t+A$]))),
-    (title: [Cùng năng lượng với $A$], note: [$A - N$ = +3,64 \ [2,79; 4,54]], bars: (
+    (title: [Cùng năng lượng với $A$], note: [+3,64 pp \ [2,79; 4,54]], bars: (
       (2.37, "2,37", c-n, [$t+N$]), (6.01, "6,01", c-a, [$t+A$]))),
-    (title: [Cùng năng lượng với $N$], note: [$A - N$ = +0,13 \ [−0,04; +0,34]], bars: (
+    (title: [Cùng năng lượng với $N$], note: [+0,13 pp \ [−0,04; +0,34]], bars: (
       (2.25, "2,25", c-n, [$t+N$]), (2.38, "2,38", c-a, [$t+A$]))),
   )
   let n = groups.map(x => x.bars.len()).sum()

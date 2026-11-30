@@ -84,8 +84,8 @@ def scored(
 
 def check_conf_oa(raw_conf, enh_conf, weight):
     """Conf-OA: w = c_raw / (c_raw + c_enh + eps), w áp lên waveform có nhiễu."""
-    if abs(weight - raw_conf / (raw_conf + enh_conf)) > 1e-5:
-        raise ValueError(f"Conf-OA weight {weight} != c_raw/(c_raw+c_enh)")
+    if abs(weight - raw_conf / (raw_conf + enh_conf + 1e-8)) > 1e-5:
+        raise ValueError(f"Conf-OA weight {weight} != c_raw/(c_raw+c_enh+epsilon)")
 
 
 def vivos_condition(folder, key, dest):

@@ -12,7 +12,7 @@
 
 .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: .4rem .2rem 0; }
 .topbar b { font-size: 1.15rem; letter-spacing: -.01em; }
-.topbar span { font-size: .8rem; color: var(--body-text-color-subdued); }
+.topbar span { font-size: .8rem; color: var(--body-text-color); }
 .tab-head { margin: .1rem 0 .2rem; }
 .tab-head h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.25; }
 .tab-head p { margin: .15rem 0 0; font-size: 1.02rem; color: var(--body-text-color); }

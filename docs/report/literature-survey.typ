@@ -12,11 +12,9 @@ Tổng quan tập trung vào cơ chế xử lý, không giới hạn ở một n
 (character error rate, CER); các định nghĩa được trình bày ở @wer-definition.
 Các số liệu trong phần tổng quan lấy từ từng nghiên cứu và giữ nguyên giao thức đánh giá của tác giả.
 
-Báo cáo gồm hai phần. Phần một (mục 2–6) trình bày cơ sở kiến thức, tổng quan trong nước và quốc tế, so
-sánh ưu nhược điểm các hướng và nguyên tắc đánh giá. Phần hai (mục 7–12) đi sâu một hướng đã chọn, với
-câu hỏi trọng tâm: _tại sao tăng cường tiếng nói không phải lúc nào cũng cải thiện ASR, và làm thế nào
-hạn chế tác động tiêu cực của nó?_ Nhóm cài đặt lại phương pháp hiện có, thực hiện ablation trên dữ liệu
-tiếng Anh và tiếng Việt, phân tích ưu nhược điểm và đề xuất một hướng cải tiến.
+Phần phân tích thực nghiệm tập trung vào một câu hỏi: vì sao tăng cường tiếng nói có thể
+làm ASR sai nhiều hơn, và có thể kiểm soát tác động đó bằng cách nào? Nhóm đánh giá OA và
+Conf-OA trên tiếng Anh, rồi kiểm tra chuyển điều kiện trên tiếng Việt và bản thu thực.
 
 = Cơ sở lý thuyết và kỹ thuật
 
@@ -32,7 +30,7 @@ $ x_m(t) = sum_(k=1)^K (h_(m,k) ast s_k)(t) + n_m(t). $ <acoustic-model>
 Mô hình @acoustic-model biểu diễn nhiễu cộng, vang phòng và tiếng nói cạnh tranh trong cùng
 một tín hiệu; chưa xét clipping, nén hoặc các biến dạng phi tuyến của thiết bị. @li2014
 
-Ba dạng suy giảm có cơ chế và hệ quả khác nhau (@degradation-types).
+Một bản thu có thể gặp nhiều dạng suy giảm cùng lúc (@degradation-types).
 
 #figure(
   table(
@@ -41,6 +39,7 @@ Ba dạng suy giảm có cơ chế và hệ quả khác nhau (@degradation-types
     [Tạp âm], [Năng lượng nhiễu che khuất lời nói], [Mất âm vị, thay thế hoặc chèn từ],
     [Vang phòng], [Phản xạ kéo dài và làm chồng năng lượng của các âm kế tiếp], [Mờ ranh giới âm, sai nhận dạng],
     [Tiếng nói cạnh tranh], [Nhiều nguồn mang thông tin ngữ âm cùng tồn tại], [Bỏ sót lời, lẫn từ hoặc gán sai người],
+    [Lệch kênh hoặc miền thu], [Micro, codec hoặc môi trường thu khác dữ liệu huấn luyện], [Đặc trưng đầu vào thay đổi, hiệu năng nhận dạng có thể giảm],
   ),
   caption: [Các dạng suy giảm có thể đồng thời xuất hiện trong cùng bản thu. Tổng hợp từ @li2014 @who.],
 ) <degradation-types>
@@ -109,53 +108,25 @@ Yêu cầu đầu ra quyết định phép đo phù hợp (@output-types).
 ) <output-types>
 
 Chất lượng âm thanh và độ chính xác bản chép là hai mục tiêu khác nhau. Một bộ lọc có thể giảm
-nhiễu nhưng tạo biến dạng (artifact) gây lỗi nhận dạng. Một bộ tách có thể cho tín hiệu nghe rõ
+nhiễu nhưng để lại artifact (sai lệch do xử lý) làm tăng lỗi nhận dạng. Một bộ tách có thể cho tín hiệu nghe rõ
 nhưng vẫn bỏ sót lời của một người. Iwamoto và cộng sự phân tích tác hại của artifact trong các
 hệ được khảo sát; kết quả Conf-OA ở @conf-oa-wer cho thấy WER có thể tăng sau phục hồi. @artifacts @conf
 
 = Tổng quan nghiên cứu quốc tế
 
-== Phạm vi và lựa chọn công trình
-
-Tổng quan tập trung vào các nghiên cứu về nhiễu môi trường, vang phòng và tiếng nói cạnh tranh
-trong ASR. Nhóm khảo sát các công bố giai đoạn 2024–tháng 11/2026 qua cơ sở dữ liệu học thuật, kỷ yếu hội nghị,
-trang nhà xuất bản và danh mục tài liệu liên quan; các công trình nền tảng được dùng để giải thích
-cơ chế và thước đo. Đây là tổng quan theo chủ đề, không phải tìm kiếm hệ thống toàn bộ công bố.
-
-Nhóm lựa chọn 11 công trình để phân tích sâu hơn dựa trên mức độ liên quan đến bài toán,
-sự khác biệt về cơ chế và giá trị của bằng chứng hoặc tài nguyên đánh giá. Công bố gần đây,
-uy tín của nơi xuất bản và khả năng tiếp cận bài báo, mã nguồn, checkpoint là các yếu tố
-được xem xét. Không yêu cầu mọi công trình phải có mã nguồn công khai.
-@focus-works phân biệt phương pháp ASR, tài nguyên phục hồi và công trình đánh giá.
-
-#figure(
-  table(
-    columns: (1.45fr, 2.55fr, 1.25fr),
-    table.header([Chủ đề], [Công trình trọng tâm], [Vai trò]),
-    [Phục hồi một luồng], [Decoupled Monaural Robust ASR @monodecouple; CleanMel @cleanmel;
-      Conf-OA @conf], [Phương pháp],
-    [Phục hồi và sinh âm thanh], [ClearerVoice-Studio @clearer; UniSE @unise; QuarkAudio @quark],
-      [UniSE: phương pháp phục hồi; ClearerVoice-Studio và QuarkAudio: tài nguyên],
-    [Nhiều người nói], [PixIT @pixit; Elevating Robust Multi-Talker ASR @multidecouple; SSA @ssa],
-      [Phương pháp],
-    [Hiệu chỉnh ngôn ngữ], [RobustGER @robustger], [Phương pháp],
-    [Đánh giá hội thoại], [Who Spoke What When? @who], [Thước đo],
-  ),
-  caption: [Mười một công trình được lựa chọn để phân tích trọng tâm; thứ tự theo chủ đề, không phải xếp hạng.],
-) <focus-works>
-
-Sáu nhóm trong @pipeline tổ chức tổng quan theo vị trí và mục tiêu can thiệp. Các nhóm chồng lấn nhau:
-nhiều người nói là sự phân biệt theo tác vụ và đầu ra, còn các nhóm khác nhấn vào cơ chế hoặc vị trí can
-thiệp, nên một công trình có thể thuộc hơn một nhóm (SSA vừa là nhiều người nói vừa điều kiện hóa encoder).
-Các công trình bổ trợ, trong đó có Mega-ASR về huấn luyện và định tuyến, giúp làm rõ những cơ chế ngoài
-phạm vi phân tích trọng tâm.
+Tổng quan chủ đề dựa trên cơ sở dữ liệu học thuật, kỷ yếu và tài liệu liên quan, tập trung vào
+công bố từ 2024 đến tháng 11/2026 và dùng thêm các công trình nền tảng. Hồ sơ đối chiếu lập
+danh mục 83 công trình và 9 tài liệu khảo sát hoặc đánh giá, không nhằm thu thập toàn bộ văn liệu.
+Sáu nhóm ở @pipeline tổ chức theo cơ chế hoặc vị trí can thiệp. Nhóm nhiều người nói được xác định
+thêm theo yêu cầu đầu ra, nên có thể giao với các nhóm còn lại. Chẳng hạn, beamforming dùng mảng
+micro để lọc tín hiệu cho một luồng hoặc hỗ trợ tạo nhiều luồng.
 
 == Phục hồi âm học cho một luồng lời nói
 
 === Tách rời frontend và ASR
 
-Yang, Pandey và Wang huấn luyện độc lập bộ phục hồi waveform (ARN, TF-CrossNet hoặc MP-SENet)
-và WRConformer. Backend học từ tín hiệu đích phù hợp giao thức: sạch hoặc có vang nhưng không
+Trong _Decoupled Monaural Robust ASR_, Yang, Pandey và Wang huấn luyện riêng bộ phục hồi
+waveform (ARN, TF-CrossNet hoặc MP-SENet) và WRConformer. Backend học từ tín hiệu đích phù hợp giao thức: sạch hoặc có vang nhưng không
 thêm nhiễu. Thiết kế cho phép tận dụng dữ liệu đích và thay frontend mà không huấn luyện lại cả chuỗi.
 Trên CHiME-2 track 2, WER trung bình qua sáu mức SNR từ −6 đến 9 dB là 5,6% với TF-CrossNet
 và WRConformer học không thêm nhiễu, so với 9,2% của WRConformer học trên 320 nghìn mẫu nhiễu
@@ -198,7 +169,7 @@ ClearerVoice-Studio phát hành checkpoint cho tăng cường, tách nguồn, t�
 UniSE sinh token codec từ đặc trưng WavLM và token tác vụ, rồi giải mã về waveform.
 Tinh chỉnh ưu tiên chất lượng nâng DNSMOS OVRL trên DNS-2020 có vang từ 3,41 lên 3,64;
 tác giả ghi nhận nguy cơ giảm độ tương tự người nói khi tối ưu chất lượng quá mức (Bảng 2).
-QuarkAudio dùng decoder-only LM và H-Codec cho nhiều tác vụ; WER 3,02% trên VCTK ở Bảng 6
+Báo cáo kỹ thuật QuarkAudio dùng decoder-only LM và H-Codec cho nhiều tác vụ; WER 3,02% trên VCTK ở Bảng 6
 thuộc chuyển đổi giọng nói, không phải ASR sau khử nhiễu. Hai công trình liên quan cùng hướng sinh
 token, cần đối chứng bảo toàn nội dung và chi phí sinh khi dùng cho ASR.
 #link("https://github.com/alibaba/unified-audio")[Unified Audio]. @unise @quark
@@ -223,20 +194,21 @@ pyannote 3.1) xuống 35,7% (diarization PixIT) và 31,7% (ASR trên luồng Pix
 Nhãn hoạt động, chất lượng ghép định danh và rò tiếng giữa các luồng là các giới hạn.
 #link("https://github.com/joonaskalda/PixIT")[Mã PixIT]. @pixit
 
-Yang và cộng sự khảo sát thiết kế tách rời cho nhiều người. Trên Libri2Mix, cùng tuyến tách,
+Elevating Robust Multi-Talker ASR khảo sát thiết kế tách rời cho nhiều người. Trên Libri2Mix, cùng tuyến tách,
 backend học nguồn sạch đạt 5,1% WER, backend phụ thuộc nhiễu đạt 4,9% (Bảng 1).
 Trên SMS-WSJ một kênh, TF-CrossNet đạt SI-SDR (tỷ số tín hiệu trên méo bất biến theo hệ số khuếch đại) 19,2 dB và WER 8,13%, còn TF-GridNet hai tầng
 đạt 18,4 dB và 7,91% (Bảng 2): thứ tự theo chất lượng tín hiệu không trùng thứ tự theo WER.
 Kết quả này cho thấy chất lượng tách và độ chính xác nhận dạng cần được đánh giá riêng. @multidecouple
 
 Self-speaker adaptation (SSA) đưa mặt nạ hoạt động người
-đích vào encoder, tạo các lượt nhận dạng dùng chung trọng số thay vì khôi phục từng waveform.
+đích vào encoder và dùng kernel điều kiện hóa theo hoạt động của từng người. Khi suy luận,
+các lượt nhận dạng dùng chung tham số đã học, không cập nhật bằng gradient.
 Trên CH109 thực, SSA đạt cpWER 26,21% so với 27,38% của diarization–ASR dùng cùng diarizer,
 ở cấu hình độ trễ 1.120 ms (Bảng 5). Ưu điểm là hỗ trợ streaming; giới hạn là phụ thuộc dự đoán
 hoạt động, số người và chi phí theo số luồng.
 #link("https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1")[Checkpoint NeMo]. @ssa
 
-Tawara và cộng sự bổ sung đánh giá ngữ nghĩa và phân rã lỗi theo vùng nói chồng.
+Trong _Who Spoke What When?_, Tawara và cộng sự bổ sung đánh giá ngữ nghĩa và phân rã lỗi theo vùng nói chồng.
 Trên Mixer-6 một kênh, DiCoW và VibeVoice lần lượt đạt tcpWER 14,7% và 16,3%, nhưng tcpSemER
 7,8% và 7,5%; DER (tỷ lệ lỗi phân đoạn và gán người nói) là 21,1% và 9,9% (Bảng 2). Trên DiPCo, tcpWER tương ứng 36,8% và 70,7%.
 Kết quả cho thấy cần đánh giá đồng thời từ, người nói và thời điểm; đây là nghiên cứu đánh giá
@@ -246,18 +218,18 @@ chứ không phải phương pháp phục hồi âm học.
 == Huấn luyện bộ nhận dạng bền vững
 
 Huấn luyện bền vững thay đổi phân phối dữ liệu hoặc mục tiêu học để giảm độ nhạy của
-recognizer với nhiễu. HuBERT-VIC kéo biểu diễn của cặp sạch–nhiễu lại gần nhau bằng điều chuẩn
+bộ nhận dạng với nhiễu. HuBERT-VIC kéo biểu diễn của cặp sạch–nhiễu lại gần nhau bằng điều chuẩn
 variance–invariance–covariance (VIC), đồng thời hạn chế co cụm và dư thừa biểu diễn. Ưu điểm là can thiệp nằm ở
 giai đoạn huấn luyện nên không thêm bước nào khi suy luận; giới hạn là phải huấn luyện hoặc tinh chỉnh lại
 mô hình và hiệu quả phụ thuộc nhiễu đã gặp khi học. DASH so khớp phân phối prototype giữa các tầng encoder; hai
 hướng cùng minh họa học biểu diễn nhất quán. @vic @dash
 
 Mega-ASR mở rộng mô phỏng suy giảm âm học kết hợp, huấn luyện theo giai đoạn và tối ưu theo
-WER. Khi suy luận, bộ phân loại môi trường chọn Qwen3-ASR gốc hoặc adapter LoRA
+WER. Khi suy luận, bộ định tuyến chọn giữa Qwen3-ASR gốc và nhánh dùng adapter LoRA đã huấn luyện
 (low-rank adaptation). Trên LibriSpeech test-clean, WER của mô hình gốc, luôn bật LoRA
 và định tuyến lần lượt là 1,62%, 1,78% và 1,63%; trên NOIZEUS 0 dB là 23,97%, 19,80%
 và 19,80% (Bảng 2–3). Định tuyến có thể hạn chế suy giảm trên âm sạch, nhưng phụ thuộc
-khả năng chọn trọng số phù hợp. Bằng chứng của báo cáo kỹ thuật tập trung vào tiếng Anh
+khả năng chọn đúng nhánh. Điểm phân loại tình trạng âm học chưa đại diện cho lợi ích dự kiến của LoRA. Bằng chứng của báo cáo kỹ thuật tập trung vào tiếng Anh
 và tiếng Quan thoại. @megaasr
 
 == Thích nghi với miền triển khai
@@ -283,11 +255,10 @@ cần kiểm tra sửa sai tên riêng, số và phủ định khi chuyển mi�
 
 == Âm thanh, hình ảnh và cảm biến bổ trợ
 
-CAV2vec (ICLR 2025) học biểu diễn âm thanh–hình ảnh bằng cách dự đoán mục tiêu lấy từ tín hiệu sạch (giáo
-viên sạch) cho đầu vào âm thanh hoặc hình ảnh bị làm hỏng, để biểu diễn vẫn dùng được khi một kênh suy giảm.
-Giới hạn là phải huấn luyện và suy luận nghe nhìn cần có video đồng bộ. Mảng micro cung cấp thông tin không
-gian để lọc và chọn nguồn. Cả hai hướng cần thêm dữ liệu cảm biến, đồng bộ và đối chứng khi thiếu kênh hoặc
-hình ảnh. @cav @beamform
+CAV2vec (ICLR 2025) dùng mô hình giáo viên tạo mục tiêu từ đầu vào sạch. Mô hình học dự đoán
+mục tiêu âm thanh từ video bị suy giảm và mục tiêu hình ảnh từ âm thanh bị suy giảm. Cách học này
+nhằm giữ biểu diễn có ích khi một kênh suy giảm, nhưng cần huấn luyện và video đồng bộ khi chạy ASR nghe nhìn.
+Mảng micro cung cấp thông tin không gian để lọc hoặc tách nguồn. Mất kênh hay lệch đồng bộ đều cần được kiểm tra. @cav @beamform
 
 = Nghiên cứu và tài nguyên tại Việt Nam
 
@@ -339,9 +310,9 @@ Các công trình liên quan còn tiếp cận bài toán ở cấp dữ liệu,
 PhoASR tổng hợp và lọc dữ liệu tiếng Việt, phục hồi định dạng văn bản và căn chỉnh timestamp.
 Bảng 6 của bài báo cho thấy trên tập kiểm thử tinh lọc, PhoASR-whisper-small-3100h đạt
 11,70% WER giữ định dạng và 8,20% WER sau chuẩn hóa; PhoWhisper-small lần lượt đạt
-33,90% và 8,97%. Các số liệu phản ánh hiệu năng ASR tổng quát và quy ước chấm,
-không phải bằng chứng về độ bền theo SNR hoặc vang. Checkpoint PhoASR công khai dùng
-3.000 giờ thay vì 3.100 giờ do điều kiện cấp phép. @phoasr
+33,90% và 8,97%. Các số liệu đo hiệu năng ASR chung; bài báo chưa đối chứng độ bền theo SNR hay vang. Checkpoint PhoASR công khai dùng
+3.000 giờ do điều kiện cấp phép. Hai ca FLEURS ở tab A minh họa đầu ra đã lưu của checkpoint
+3.000 giờ. @phoasr
 
 VIVOS gồm tiếng đọc thu trong môi trường yên tĩnh, có thể làm nguồn cho đối chứng sạch–nhiễu.
 Khi dùng checkpoint tiếng Việt, cần kiểm tra sự trùng lặp dữ liệu kiểm thử với dữ liệu huấn luyện.
@@ -359,46 +330,21 @@ lợi ích và điều kiện thất bại thay vì xếp hạng WER giữa các
 
 #figure(
   table(
-    columns: (1.25fr, 1.3fr, 1.65fr, 1.7fr),
+    columns: (1.65fr, 1.25fr, 1.45fr, 1.55fr),
     table.header([Hướng], [Ví dụ], [Ưu điểm], [Giới hạn]),
-    [Phục hồi âm học], [Decoupled, CleanMel, Conf-OA; ClearerVoice, UniSE, QuarkAudio], [Khôi phục tín hiệu hoặc đặc trưng; tái sử dụng ASR], [Artifact; khớp đặc trưng; chất lượng âm không bảo đảm WER],
-    [Nhiều người nói], [PixIT, Decoupled Multi, SSA], [Tách nguồn hoặc chọn người ngay trong ASR], [Ghép luồng, đếm người, độ trễ],
-    [Huấn luyện bền vững], [HuBERT-VIC, DASH, Mega-ASR], [Biểu diễn hoặc checkpoint thích hợp nhiễu], [Chi phí học; chuyển miền; suy giảm trên âm sạch],
-    [Thích nghi], [DSUTA, DMSUTA, E-BATS], [Dùng dữ liệu miền đích không nhãn], [Tích lũy lỗi, thứ tự dữ liệu, độ trễ],
-    [Ngôn ngữ], [RobustGER], [Khai thác nhiều giả thuyết], [Sửa sai chi tiết; thiếu thông tin âm học],
-    [Cảm biến bổ trợ], [Beamforming, CAV2vec], [Bằng chứng không gian hoặc hình ảnh], [Phần cứng, đồng bộ, mất kênh],
+    [Phục hồi âm học cho một luồng lời nói], [Decoupled, CleanMel, Conf-OA; ClearerVoice, UniSE, QuarkAudio], [Khôi phục tín hiệu hoặc đặc trưng; tái sử dụng ASR], [Artifact; khớp đặc trưng; chất lượng âm không bảo đảm WER],
+    [Tách nguồn, theo dõi người nói và nhận dạng nhiều luồng], [PixIT, Decoupled Multi, SSA], [Tách nguồn hoặc chọn người ngay trong ASR], [Ghép luồng, đếm người, độ trễ],
+    [Huấn luyện bộ nhận dạng bền vững], [HuBERT-VIC, DASH, Mega-ASR], [Biểu diễn hoặc checkpoint thích hợp nhiễu], [Chi phí học; chuyển miền; suy giảm trên âm sạch],
+    [Thích nghi với miền triển khai], [DSUTA, DMSUTA, E-BATS], [Dùng dữ liệu miền đích không nhãn], [Tích lũy lỗi, thứ tự dữ liệu, độ trễ],
+    [Xử lý bất định ở tầng ngôn ngữ], [RobustGER], [Khai thác nhiều giả thuyết], [Sửa sai chi tiết; thiếu thông tin âm học],
+    [Âm thanh, hình ảnh và cảm biến bổ trợ], [Beamforming, CAV2vec], [Bằng chứng không gian hoặc hình ảnh], [Phần cứng, đồng bộ, mất kênh],
   ),
   caption: [Tổng hợp sáu nhóm từ các công trình đã trình bày; ưu điểm và giới hạn phụ thuộc giao thức.],
 ) <families>
 
-Ba vấn đề lặp lại ở nhiều nhóm, và chúng là cơ sở để chọn hướng phân tích sâu:
-
-- _Bảo toàn bằng chứng ngữ âm._ Phục hồi tín hiệu và nhận dạng tối ưu các mục tiêu khác nhau. CleanMel thay
-  đổi giao diện đặc trưng và tránh bước tái tạo waveform; Conf-OA giữ lại quan sát gốc; ClearerVoice-Studio
-  và các mô hình sinh âm thanh chủ yếu cung cấp bằng chứng chất lượng tín hiệu; trong hội thoại, PixIT ghép
-  luồng sau tách còn SSA dùng thông tin hoạt động ngay trong encoder. @cleanmel @conf @clearer @unise @quark @pixit @ssa
-- _Tương thích giữa frontend và backend._ Hiệu quả của một frontend phụ thuộc bộ nhận dạng phía sau và giao
-  diện giữa hai khối: kiến trúc tách rời của Yang và cộng sự cho phép thay frontend mà không huấn luyện lại
-  backend, còn Conf-OA và Who Spoke What When? cho thấy thứ tự hệ thống đổi theo cặp frontend–backend và theo
-  thước đo. @monodecouple @conf @who
-- _Khi nào và can thiệp bao nhiêu._ HuBERT-VIC và CAV2vec can thiệp lúc huấn luyện; DSUTA cập nhật trong
-  lúc suy luận; Mega-ASR chọn nhánh theo môi trường; RobustGER sửa ở tầng văn bản; Conf-OA điều chỉnh mức
-  trộn theo từng câu. Mỗi cách dựa vào một loại bằng chứng có sẵn tại thời điểm can thiệp. @vic @cav @dsuta @megaasr @robustger @conf
-
-Những khác biệt này giải thích vì sao cần đọc kết quả trong từng giao thức, thay vì xếp hạng các phương pháp
-chỉ bằng WER hoặc một chỉ số tín hiệu.
-
-== Hướng được lựa chọn để phân tích chuyên sâu
-
-Từ ba nhận xét trên, nhóm chọn hướng _phục hồi âm học cho một luồng_, cụ thể là kiểm soát tác hại của
-frontend bằng Observation Addition (OA) và Conf-OA. Bốn lý do: hướng này tiếp cận trực tiếp với nhiễu
-cộng; không cần huấn luyện lại bộ nhận dạng; bài báo gốc đã nêu có cấu hình làm tăng WER; và có thể thực
-hiện ablation có đối chứng trong phạm vi đồ án. Phạm vi đề tài không phụ thuộc ngôn ngữ; tiếng Việt là cơ
-hội thực nghiệm và ứng dụng.
-
-Ba hướng khác được nhóm khảo sát song song trong thời gian thực hiện (định tuyến mô hình theo môi trường
-trên cơ sở Mega-ASR, tách nguồn và chép nhiều người với PixIT, phục hồi đặc trưng Mel với CleanMel) chỉ
-đóng vai trò bổ trợ và được tóm tắt ở Phụ lục E.
+Nhóm chọn OA và Conf-OA vì có thể dùng cùng bộ tăng cường và bộ nhận dạng để tách lợi ích
+của phép trộn khỏi lợi ích của việc thay hệ số theo câu. Mega-ASR, PixIT và CleanMel cung cấp
+các đối chiếu bổ trợ về định tuyến, nhiều người nói và phục hồi đặc trưng (Phụ lục E).
 
 = Nguyên tắc đánh giá
 
@@ -451,44 +397,9 @@ Bốn chỉ số trong @conversation-metrics phân biệt lỗi từ, thời đi
   caption: [Các chỉ số bổ sung cho nhau; DER không đo đúng sai của từ. @meeteval @who @pixit],
 ) <conversation-metrics>
 
-Theo Tawara và cộng sự (§3.1), chỉ số trên hoặc dưới $"ov"$ chỉ vùng nói chồng, còn $"norm"$
-chỉ cách chuẩn hóa theo số từ của vùng. Gọi $E^"ov"$ là số lỗi từ quy vào vùng nói chồng và
-$N_"ref"^"ov"$ là số từ tham chiếu trong vùng đó. Với $N_"ref"$ đã định nghĩa ở @wer-definition,
-hai tỷ lệ có ý nghĩa khác nhau:
-
-$ "tcpWER"_"ov" = E^"ov" / N_"ref", quad
-  "tcpWER"_"ov"^"norm" = E^"ov" / N_"ref"^"ov". $
-
-Vế đầu đo đóng góp vào lỗi toàn cục, vế sau đo độ khó riêng vùng nói chồng
-(khi vùng này có từ tham chiếu). Việc quy lỗi vào vùng dựa trên căn chỉnh từ của tcpWER. @who
-
-tcpSemER (time-constrained minimum permutation semantic error rate) tính sai số cho từng cặp đoạn
-đã căn chỉnh: một trừ độ tương tự cosine của embedding câu, nhân số từ tham chiếu.
-Đoạn chèn hoặc xóa toàn bộ nhận sai số bằng số từ ở phía hiện diện. Tổng sai số chia cho
-$N_"ref"$ (phương trình 2 của @who). Chỉ số phụ thuộc sentence encoder; khi áp dụng tiếng Việt,
-cần đánh giá độ nhạy với phủ định, số và tên riêng.
-
-=== Chất lượng và độ tách tín hiệu
-
-Theo Le Roux và cộng sự (§2.3, phương trình 4–5), xét hai vector mẫu cùng độ dài:
-$bold(s)$ là nguồn đích tham chiếu khác vector không (các mẫu của tín hiệu đích),
-$hat(bold(s))$ là vector ước lượng. Gọi $alpha$ là hệ số chiếu tối ưu,
-$bold(e)_"target"$ là thành phần chiếu và $bold(e)_"res"$ là phần dư.
-$norm(bold(s))$ là chuẩn Euclid của $bold(s)$; chỉ số trên $"T"$ biểu thị phép chuyển vị.
-Các chỉ số dưới $"target"$ và $"res"$ lần lượt chỉ thành phần đích và phần dư.
-
-$ alpha = (hat(bold(s))^"T" bold(s)) / norm(bold(s))^2, quad
-  bold(e)_"target" = alpha bold(s). $
-
-$ bold(e)_"res" = hat(bold(s)) - bold(e)_"target". $
-
-$ "SI-SDR" = 10 log_10 (norm(bold(e)_"target")^2 / norm(bold(e)_"res")^2) . $ <sisdr-definition>
-
-SI-SDR ở @sisdr-definition tính theo dB. Quy ước trừ trung bình, căn chỉnh và xử lý nguồn im lặng
-ảnh hưởng phép đo và phải được xác định trong giao thức thực nghiệm.
-SI-SDRi là chênh lệch SI-SDR sau và trước xử lý trên cùng tham chiếu.
-STOI (short-time objective intelligibility) ước lượng độ dễ hiểu; PESQ và DNSMOS phản ánh chất lượng cảm nhận (DNSMOS không cần nguồn sạch).
-Các chỉ số này giúp chẩn đoán nhưng không thay thế WER/CER. @sisdr @clearer @multidecouple
+SI-SDR đo độ tách tín hiệu theo tham chiếu, bất biến theo hệ số khuếch đại. STOI ước lượng độ
+dễ hiểu; PESQ và DNSMOS phản ánh chất lượng cảm nhận. Khi đầu ra cần là văn bản, vẫn phải
+đo WER hoặc CER. Công thức chi tiết nằm ở Phụ lục G. @sisdr @clearer @multidecouple
 
 == Độ tin cậy và chi phí
 

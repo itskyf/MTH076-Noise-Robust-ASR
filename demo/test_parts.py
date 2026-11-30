@@ -21,7 +21,7 @@ class ObservationTests(unittest.TestCase):
 
     def test_se_no_gain_then_mix_helps(self):
         text = observe_a(self.sample, picks(5, 5, 3, 3))
-        self.assertIn("SE không giảm số lỗi (5 → 5)", text)
+        self.assertIn("SE giữ nguyên số lỗi (5 → 5)", text)
         self.assertIn("giảm xuống 3 lỗi", text)
         self.assertIn("cùng 3 lỗi", text)
 
@@ -45,8 +45,11 @@ class PartsTests(unittest.TestCase):
                 }
             ],
             reference_norm=None,
+            metric="Tỷ lệ lỗi token (%)",
         )
         self.assertNotIn("<script>", html)
+        self.assertIn("Tỷ lệ lỗi token (%)", html)
+        self.assertNotIn("WER", html)
 
     def test_weight_bar_parts_sum_to_100(self):
         html = weight_bar(0.449)

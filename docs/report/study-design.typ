@@ -1,9 +1,5 @@
 = Thiết kế thực nghiệm
 
-Mục tiêu của thiết kế là tách ba câu hỏi: tăng cường có giúp nhận dạng không; trộn tín hiệu có giúp
-không; và việc dùng confidence để chọn trọng số trộn có thêm giá trị so với một trọng số cố định được
-hiệu chỉnh hay không. Mỗi câu hỏi có một phép đối chứng riêng.
-
 == Dữ liệu và điều kiện âm học
 
 #figure(
@@ -23,17 +19,16 @@ hiệu chỉnh hay không. Mỗi câu hỏi có một phép đối chứng riên
   caption: [Các thành phần của thí nghiệm. Mô hình dùng nguyên bản, không huấn luyện thêm.],
 ) <design-data>
 
-Tiếng Anh là giao thức chính. Bản sạch của Speech Robust Bench trùng khít từng mẫu với LibriSpeech
+SRB tiếng Anh dùng cho giao thức chính. Bản sạch của Speech Robust Bench trùng khít từng mẫu với LibriSpeech
 test-clean, và nhiễu là nhiễu cộng. Phần dư lưu trữ $y - s$ vì vậy là nhiễu gốc với mẫu không bị cắt
 biên độ. Ở 0 dB, ngưỡng $|y| >= "0,9999"$ bị chạm ở 4/160 mẫu nhiễu trắng, 7/160 mẫu WHAM! và 41/160 mẫu
 MS-SNSD; với mẫu bị cắt, $y - s$ còn chứa sai số bão hòa nên chỉ là phần dư lưu trữ, không phải nhiễu vật lý
-thuần. Các phép phân rã báo cáo riêng 428/480 mẫu không bão hòa (Phụ lục B). Hai loại nhiễu khác
+thuần. Kết quả DSA chính dùng 428/480 lượt không bão hòa (Phụ lục B). Hai loại nhiễu khác
 (musan, esc50) được loại sau khi sàng lọc trên dev vì không làm giảm kết quả của Whisper.
 
-Tiếng Việt là phép kiểm tra chuyển điều kiện: trọng số cố định 0,5 và cách tính lấy nguyên từ thí nghiệm
-tiếng Anh, không tinh chỉnh trên dữ liệu tiếng Việt. Riêng phép đối chứng hằng số dev (@sec-ablation2) dùng
-dev tiếng Việt. CHiME-6 là phép kiểm tra ngoài miền: nhiễu thực,
-không có bản sạch đồng bộ, nên không áp dụng OPD/DSA ở đây.
+VIVOS và CHiME-6 kiểm tra khả năng chuyển điều kiện với trọng số 0,50 từ dev tiếng Anh.
+Đối chứng hằng số ở @sec-ablation2 dùng dev VIVOS và được thêm hậu nghiệm.
+CHiME-6 là bản thu nhiễu thực, thiếu cặp sạch–nhiễu đồng bộ để áp dụng OPD/DSA.
 
 == Chia tập, đối chứng và thống kê
 
@@ -43,11 +38,12 @@ không có bản sạch đồng bộ, nên không áp dụng OPD/DSA ở đây.
   theo cụm người nói, không coi là mẫu độc lập. VIVOS chia theo người
   nói trong phạm vi thí nghiệm. Dữ liệu tách khỏi các thí nghiệm khai thác trước đó theo câu; không
   tách được theo người nói vì các thí nghiệm đó đã chạm tới cả 40 người nói của test-clean.
-- _Hiệu chỉnh._ Mọi tham số (trọng số $w$ cố định, ngưỡng) được chọn trên dev rồi áp dụng một lần lên
-  test; $w$ là trọng số của tín hiệu nhiễu trong @eq-oa. Với wav2vec2, lưới thô $w in {0; "0,25"; "0,5"; "0,75"; 1}$
+- _Hiệu chỉnh._ Trong giao thức chính đặt trước, nhóm chọn tham số trên dev rồi áp dụng lên
+  test. $w$ là hệ số của tín hiệu gốc trong @eq-oa. Với wav2vec2, lưới thô $w in {0; "0,25"; "0,5"; "0,75"; 1}$
   được đặt trước, và lưới mịn (thêm 0,05 đến 0,4) được bổ sung sau khi xem kết quả của lưới thô. Chọn $w$
   trên dev tránh tối ưu trực tiếp trên test, nhưng việc mở rộng lưới vẫn là quyết định hậu nghiệm. Với
-  FRCRN, lưới mịn được xác định trước. Các giá trị chọn bằng bản chép tham chiếu của test được gán nhãn
+  FRCRN, lưới mịn được xác định trước. Sweep theo điều kiện, hằng số dev và các replay chẩn đoán
+  được báo cáo riêng với giao thức tương ứng; VIVOS và CHiME-6 dùng để kiểm tra chuyển điều kiện. Các giá trị chọn bằng bản chép tham chiếu của test được gán nhãn
   oracle và không phải phương án triển khai.
 - _Điều kiện giữ cố định._ Mỗi phép so sánh dùng cùng bộ giải mã, cùng đầu vào và cùng mức biên độ
   tương đối. Độ trễ tương quan chéo giữa tín hiệu gốc và tín hiệu tăng cường bằng 0 ở mọi mẫu đã
@@ -75,8 +71,7 @@ không có bản sạch đồng bộ, nên không áp dụng OPD/DSA ở đây.
     [Bài báo công bố], [Số liệu trong công trình được trích], [Giao thức của tác giả bài báo],
     [Giả thuyết, đề xuất], [Chưa kiểm chứng], [Không dùng làm kết quả],
   ),
-  caption: [Các loại bằng chứng dùng trong báo cáo. Mục 9–11 ghi nhãn khi dùng loại khác với kết quả chính thức.
-    Giá trị chạy lại không thay cho giá trị chính thức.],
+  caption: [Các loại bằng chứng dùng trong báo cáo. Các bảng và hình ghi phạm vi của từng phép so sánh.],
 ) <evidence-types>
 
 == Các phép đối chứng
@@ -89,11 +84,7 @@ không có bản sạch đồng bộ, nên không áp dụng OPD/DSA ở đây.
     [Trộn tín hiệu có giúp không?], [Tín hiệu nhiễu, tăng cường, OA cố định, Conf-OA], [Ablation: giá trị của tăng cường và của trộn],
     [Confidence theo câu có thêm giá trị không?], [OA cố định, Conf-OA, hằng số bằng trung bình trọng số Conf-OA trên dev], [Ablation: giá trị của thích nghi theo câu],
     [Trộn mềm khác chọn một đầu ra không?], [Chuyển cứng theo confidence so với trộn; các oracle dùng tham chiếu], [Ablation: giá trị của trộn],
-    [Đổi trọng số theo khung có giúp không?], [OA theo câu, OA theo khung, hằng số cùng trọng số trung bình], [Ablation phụ (Phụ lục C)],
+    [Đổi trọng số theo khung có giúp không?], [OA theo câu, OA theo khung, hằng số cùng trung bình theo từng câu], [Ablation phụ (Phụ lục C)],
   ),
   caption: [Năm phép đối chứng và câu hỏi tương ứng. Ba phép đầu là trọng tâm; các phép còn lại tóm tắt.],
 ) <ablation-map>
-
-Ba phép đầu trả lời trực tiếp câu hỏi nghiên cứu và trình bày ở mục 9. Phép thứ tư làm rõ vì sao
-trộn khác với lựa chọn. Phép thứ năm chỉ giúp thấy hạn chế về độ phân giải thời gian và được tóm
-tắt; chi tiết ở Phụ lục C.

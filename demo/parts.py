@@ -48,11 +48,13 @@ def wer_bar(output: dict, scale: float, kind: str = "proc") -> str:
 def table(
     rows: list[dict],
     reference_norm: str | None,
-    head=("Phương pháp", "Nghe", "Bản chép", "Lỗi / token · WER ↓"),
+    *,
+    metric: str = "WER (%)",
 ) -> str:
     """Mỗi dòng: title, sub, kind (raw|proc|ref), audio (html), output (dict) hoặc text (html)."""
     scored = [r["output"] for r in rows if r.get("output") and r["output"]["words"]]
     scale = max((o["edits"] / o["words"] for o in scored), default=0) or 1
+    head = ("Phương pháp", "Nghe", "Bản chép", f"Lỗi / token · {metric}")
     cells = "".join(f'<div class="h">{escape(h)}</div>' for h in head)
     for r in rows:
         output = r.get("output")
@@ -71,11 +73,11 @@ def table(
 
 
 def legend_errors(
-    basis: str = "token chính tả đã chuẩn hóa, tách theo khoảng trắng",
+    basis: str = "đơn vị chấm là token đã chuẩn hóa, tách theo khoảng trắng",
 ) -> str:
     return (
         '<p class="legend"><mark class="word-error">từ</mark> thay/chèn so với tham chiếu · '
-        f'<del class="word-error">từ</del> từ bị bỏ · {basis}</p>'
+        f'<del class="word-error">từ</del> bị bỏ · {basis}</p>'
     )
 
 
@@ -85,7 +87,7 @@ def weight_bar(w: float) -> str:
         '<div class="wbar" role="img" aria-label="Hệ số trộn waveform">'
         f'<span class="raw" style="flex:{a}"><b>Tín hiệu gốc y</b> · {a:.1f}%</span>'
         f'<span class="enh" style="flex:{b}"><b>Tín hiệu tăng cường x̂</b> · {b:.1f}%</span></div>'
-        '<p class="legend">Hệ số trộn waveform trong z — không phải tỷ lệ năng lượng, tỷ lệ nhiễu giữ lại hay confidence.</p>'
+        '<p class="legend">Thanh hiển thị hệ số nhân với mỗi waveform. Tỷ lệ năng lượng là đại lượng khác.</p>'
     )
 
 
@@ -123,8 +125,8 @@ def oa_diagram(c_raw: float, c_enh: float, w: float) -> str:
 <text x="55" y="106">Tiếng nói</text><text x="55" y="124">có nhiễu y</text>
 <text x="225" y="31">Speech</text><text x="225" y="49">Enhancement</text>
 <text x="395" y="41">ASR</text><text x="395" y="191">ASR</text>
-<text x="520" y="40" class="num">c_enh {c_enh:.3f}</text><text x="520" y="190" class="num">c_raw {c_raw:.3f}</text>
-<text x="695" y="99">tính w</text><text x="695" y="118" class="num">w = {w:.3f}</text><text x="695" y="135" class="sm">c_raw/(c_raw+c_enh+ε)</text>
+<text x="520" y="40" class="num">c(x̂) {c_enh:.3f}</text><text x="520" y="190" class="num">c(y) {c_raw:.3f}</text>
+<text x="695" y="99">tính w</text><text x="695" y="118" class="num">w = {w:.3f}</text><text x="695" y="135" class="sm">c(y)/(c(y)+c(x̂)+ε)</text>
 <text x="900" y="101">OA</text><text x="900" y="122" class="num">z = w·y + (1−w)·x̂</text>
 <text x="900" y="195">ASR trên z</text>
 </g>
@@ -134,7 +136,7 @@ def oa_diagram(c_raw: float, c_enh: float, w: float) -> str:
 <text x="450" y="238" class="tag">× {w:.3f}</text>
 <text x="780" y="20" class="tag">× {1 - w:.3f}</text>
 </g></svg>
-<p class="legend"><span class="ln"></span> waveform · <span class="ln dash"></span> confidence / hệ số · sơ đồ minh họa cơ chế, số lấy từ sample đang chọn. Fixed OA bỏ hai lượt ASR đầu mút và chọn w trước.</p></div>"""
+<p class="legend"><span class="ln"></span> waveform · <span class="ln dash"></span> confidence / hệ số · ε = 10⁻⁸ · Điểm và hệ số lấy từ ca đang chọn. OA cố định dùng hệ số chọn trước và một lượt ASR.</p></div>"""
 
 
 def nice_step(span: float) -> float:

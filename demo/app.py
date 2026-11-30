@@ -48,7 +48,7 @@ TABS = {
     ),
     "E": (
         "Mega-ASR",
-        "Phụ lục (bật bằng --with-mega). Điểm là đầu ra classifier p(degraded) dùng để chọn base/LoRA ở ngưỡng 0,5; không phải SNR, WER, mức suy giảm vật lý đã hiệu chuẩn hay xác suất LoRA sẽ giúp. Routed là replay policy trên transcript của hai lượt decode độc lập, không phải live routing.",
+        "p(degraded) là điểm phân loại tình trạng âm học. Ngưỡng 0,5 chọn mô hình gốc hoặc nhánh LoRA. Routed áp dụng lại quy tắc này trên hai bản chép đã lưu.",
     ),
     "F": (
         "RobustGER",
@@ -111,7 +111,7 @@ def observe_a(sample, by):
     if e < r:
         se = f"SE giảm số lỗi từ {r} xuống {e}"
     elif e == r:
-        se = f"SE không giảm số lỗi ({r} → {e})"
+        se = f"SE giữ nguyên số lỗi ({r} → {e})"
     else:
         se = f"SE làm tăng số lỗi từ {r} lên {e}"
     if c < min(r, e):
@@ -119,7 +119,7 @@ def observe_a(sample, by):
     elif c > max(r, e):
         mix = f"trộn lại tín hiệu gốc (Conf-OA) làm số lỗi tăng lên {c}"
     else:
-        mix = f"Conf-OA đạt {c} lỗi, nằm trong khoảng giữa raw ({r}) và SE ({e})"
+        mix = f"Conf-OA đạt {c} lỗi, nằm trong khoảng từ tín hiệu gốc ({r}) đến tín hiệu sau tăng cường ({e})"
     tie = ""
     if f is not None:
         tie = (
@@ -137,21 +137,21 @@ def observe_a(sample, by):
             for cond in sample["conditions"]
         )
         lines.append(
-            f"Cùng câu, cùng SNR, loại nhiễu khác nhau làm OA giúp hoặc hại (Conf-OA − raw, số lỗi: {delta}). "
-            "Hai điều kiện được chọn sau khi xem kết quả; chúng không chứng minh Conf-OA tốt hơn Fixed OA."
+            f"Cùng câu và SNR, số lỗi đổi theo loại nhiễu (Conf-OA − tín hiệu gốc: {delta}). "
+            "Hai điều kiện được chọn để minh họa sau khi xem kết quả."
         )
     else:
         lines.append(
-            "Ca chọn sau khi xem kết quả. ASR là PhoASR-whisper-small, khác backend với VIVOS (Whisper-large-v3); "
-            "không so số lỗi trực tiếp giữa hai backend, và không chứng minh Conf-OA tốt hơn Fixed OA."
+            "Ca FLEURS minh họa đầu ra của checkpoint PhoASR-whisper-small công khai; VIVOS dùng Whisper-large-v3. "
+            "Ca được chọn sau khi xem kết quả."
         )
     return "".join(f"<p>{escape(x)}</p>" for x in lines)
 
 
 AGG_A = (
-    '<div class="strip"><b>Tổng hợp Track A</b> (SRB tiếng Anh, Whisper-large-v3 — bộ khác VIVOS, không trộn vào bảng trên): '
+    '<div class="strip"><b>Kết quả chính thức · SRB tiếng Anh</b> (Whisper-large-v3, test gộp 7 điều kiện gồm sạch). '
     "WER Fixed 0,5 = 4,28% · Conf-OA = 4,24% · chênh −0,04 điểm % · KTC 95% [−0,16; +0,07] chứa 0 "
-    "→ lợi ích biên của Conf-OA chưa rõ.</div>"
+    "→ phép so sánh chưa phát hiện khác biệt.</div>"
 )
 
 
@@ -166,16 +166,17 @@ def enhancement(sample, folder, cond=None):
     main_fixed = next((f for f in fixed if abs(f["weight"] - 0.5) < 1e-9), None)
     reference = sample["reference_norm"]
     w = conf["weight"]
+    is_vivos = sample["dataset"] == "VIVOS test"
     gr.HTML(
-        '<p class="lead">OA <b>hợp nhất hai nhánh</b>: Conf-OA cần hai lượt ASR đầu mút để tính w, '
-        "rồi lượt ASR thứ ba giải mã waveform đã trộn z.</p>"
+        '<p class="lead">Conf-OA dùng điểm confidence từ hai lượt ASR để tính w, '
+        "rồi dùng lượt thứ ba để giải mã tín hiệu trộn z.</p>"
         + oa_diagram(raw["confidence"], enh["confidence"], w)
         + weight_bar(w)
     )
     rows = [
         {
             "title": "Tham chiếu",
-            "sub": "âm thanh sạch, không phải đầu vào OA",
+            "sub": "oracle · âm thanh sạch",
             "kind": "ref",
             "audio": audio_el(
                 folder, sample["clean_audio"], "Âm thanh sạch tham chiếu"
@@ -183,14 +184,14 @@ def enhancement(sample, folder, cond=None):
             "text": escape(reference),
         },
         {
-            "title": "Không xử lý (raw)",
+            "title": "Tín hiệu gốc có nhiễu",
             "sub": "y → ASR",
             "kind": "raw",
             "audio": audio_el(folder, raw["audio"], "Có nhiễu"),
             "output": raw,
         },
         {
-            "title": "Speech Enhancement",
+            "title": "Tín hiệu sau tăng cường",
             "sub": "x̂ → ASR",
             "kind": "proc",
             "audio": audio_el(folder, enh["audio"], "Speech Enhancement"),
@@ -216,15 +217,19 @@ def enhancement(sample, folder, cond=None):
             "output": conf,
         }
     )
-    gr.HTML(table(rows, reference) + legend_errors())
+    gr.HTML(table(rows, reference, metric="Tỷ lệ lỗi token (%)") + legend_errors())
     picks = {"raw": raw, "enh": enh, "conf": conf, "fixed50": main_fixed}
     gr.HTML(f'<div class="obs">{observe_a(sample, picks)}</div>')
     gr.HTML(AGG_A)
     with gr.Accordion("Đối chứng Fixed OA", open=False):
         gr.HTML(
-            '<p class="legend">Fixed OA chọn trước w mà không dùng confidence. Nếu Fixed OA tương đương Conf-OA, '
-            "phần thích nghi theo confidence chưa đóng góp thêm. Mỗi mức dưới đây có audio và transcript giải mã riêng, không nội suy; "
-            "0,5 là đối chứng chọn trước, không gọi là dev-selected cho sample/backend này.</p>"
+            '<p class="legend">Mỗi mức Fixed OA có âm thanh và bản chép đã giải mã riêng. '
+            + (
+                "VIVOS dùng w = 0,50 từ dev tiếng Anh."
+                if is_vivos
+                else "FLEURS minh họa hai mức cố định 0,25 và 0,50 của checkpoint PhoASR."
+            )
+            + "</p>"
         )
         known = {pct(f["weight"]): f for f in fixed}
         names = list(known)
@@ -241,6 +246,7 @@ def enhancement(sample, folder, cond=None):
                     }
                 ],
                 reference,
+                metric="Tỷ lệ lỗi token (%)",
             )
 
         choice = gr.Radio(
@@ -257,7 +263,7 @@ def enhancement(sample, folder, cond=None):
             for f in fixed
         )
         gr.HTML(
-            f'<p class="legend">{len(fixed) + 3} spectrogram thật của sample này, cùng thang dBFS và cùng trục: có nhiễu · SE · '
+            f'<p class="legend">{len(fixed) + 3} phổ từ âm thanh đã lưu, cùng thang dBFS và cùng trục. Tín hiệu gốc · SE · '
             f"Fixed OA ({levels}) · Conf-OA. Mọi mức Fixed OA đã giải mã đều được vẽ; hình không đổi theo bộ chọn mức ở mục đối chứng.</p>"
         )
         path = asset(folder, condition["figure"])
@@ -265,14 +271,16 @@ def enhancement(sample, folder, cond=None):
             gr.Image(
                 path,
                 show_label=False,
-                alt_text="Spectrogram có nhiễu, SE, Fixed OA 50/50, Conf-OA",
+                alt_text="Phổ của tín hiệu gốc, SE, các mức OA cố định đã lưu và Conf-OA",
                 interactive=False,
                 buttons=["fullscreen"],
             )
+        else:
+            gr.Markdown("Thiếu hình phổ trong bundle.")
     with gr.Accordion("Chi tiết bản chép và confidence", open=False):
         clean = sample.get("clean")
         lines = [
-            f"<li><b>Tham chiếu sạch → ASR</b>: {escape(score_text(clean))} · confidence {clean['confidence']:.3f}</li>"
+            f"<li><b>Tham chiếu sạch → ASR</b> · lỗi / token và tỷ lệ lỗi token: {escape(score_text(clean))} · confidence {clean['confidence']:.3f}</li>"
             if clean
             else "",
             f"<li><b>Confidence output trộn</b> (không dùng để tính w): Conf-OA {conf['confidence']:.3f}"
@@ -290,7 +298,7 @@ def enhancement(sample, folder, cond=None):
             + "</ul></li>",
             "<li>SE: MossFormerGAN_SE_16K (ClearerVoice) · ASR: "
             + escape(sample["backend"])
-            + " · confidence là điểm decoder, không phải xác suất WER tốt hơn.</li>",
+            + " · Confidence là điểm của bộ giải mã. Xác suất bản chép đúng chưa được hiệu chuẩn.</li>",
         ]
         gr.HTML("<ul class='detail'>" + "".join(lines) + "</ul>")
 
@@ -324,13 +332,13 @@ def observe_b(sample, outputs):
     if m < r:
         detail.append(f"direct Mel giảm số lỗi từ {r} xuống {m}")
     elif m > r:
-        detail.append(f"nhưng direct Mel làm số lỗi tăng từ {r} lên {m}")
+        detail.append(f"direct Mel làm số lỗi tăng từ {r} lên {m}")
     else:
         detail.append(f"số lỗi direct Mel bằng raw ({r})")
-    lines.append("; ".join(detail) + ". Mel nhìn gần sạch hơn không đảm bảo WER giảm.")
+    lines.append(". ".join(detail) + ". L1 Mel và WER đo hai đại lượng khác nhau.")
     lines.append(
-        "Một câu LibriSpeech, ca chọn sau khi xem kết quả. Mel của raw và Vocos được tính lại theo quy ước CleanMel để vẽ và đo, "
-        "không nhất thiết bit-for-bit frontend của ESPnet."
+        "Một câu LibriSpeech, chọn sau khi xem kết quả. Cả ba đường dùng cùng bộ nhận dạng. Mel của tín hiệu gốc và Vocos được tính lại theo quy ước CleanMel, "
+        "có thể khác đặc trưng mà frontend ESPnet dùng để giải mã."
     )
     return "".join(f"<p>{escape(x)}</p>" for x in lines)
 
@@ -348,15 +356,19 @@ def cleanmel(sample, folder):
         if not ok:
             unmarked.append(o["method"])
     panels = sample["panels"]
-    img = lambda key, alt: (
-        f'<img src="{FILE_ROUTE}{escape(asset(folder, panels[key]) or "")}" alt="{escape(alt)}">'
-    )
+
+    def img(key, alt):
+        path = asset(folder, panels[key])
+        if path:
+            return f'<img src="{FILE_ROUTE}{escape(path)}" alt="{escape(alt)}">'
+        return f'<span class="miss">Thiếu hình {escape(alt)} trong bundle</span>'
+
     gr.HTML(
         '<div class="setup two"><div><b>Đầu vào chung: waveform có nhiễu</b>'
         f"{audio_el(folder, sample['audio'], 'Waveform có nhiễu')}"
         f'<div class="src"><small class="sub">Tham chiếu</small><div>{escape(reference)}</div>'
         f"<small class='sub'>{escape(sample['condition'])}</small></div></div>"
-        f'<div><small class="sub">Log-Mel sạch — chỉ để đối chiếu, không là input</small>{img("clean", "Log-Mel sạch")}</div></div>'
+        f'<div><small class="sub">Log-Mel sạch dùng làm tham chiếu</small>{img("clean", "Log-Mel sạch")}</div></div>'
     )
     gr.HTML(cleanmel_diagram())
     scale = max(o["edits"] / o["words"] for o in by.values()) or 1
@@ -479,8 +491,8 @@ def variant_box(sample, folder, index, axis_end):
             f'<div class="stream"><b>Luồng {i}</b><div>{player}</div><div>{text}</div></div>'
         )
     extra = (
-        f'<p class="legend">Có {len(streams)} luồng; từ luồng 2 trở đi là luồng thừa (nghe trong mục “nghe”).</p>'
-        if len(streams) > 2
+        f'<p class="legend">Có {len(streams)} luồng đầu ra và {refs} nguồn tham chiếu.</p>'
+        if len(streams) > refs
         else ""
     )
     return (
@@ -560,7 +572,7 @@ def pixit_why(sample):
         for s in c["slots"]
     )
     return f"""
-<p><b>① Lọc embedding.</b> V0 {'chỉ ' if m['n_emb_pass_filter'] < m['n_active_local'] else ''}giữ <b>{m["n_emb_pass_filter"]}/{m["n_active_local"]}</b> embedding cục bộ đang hoạt động qua bộ lọc
+<p><b>① Lọc embedding.</b> V0 {"chỉ " if m["n_emb_pass_filter"] < m["n_active_local"] else ""}giữ <b>{m["n_emb_pass_filter"]}/{m["n_active_local"]}</b> embedding cục bộ đang hoạt động qua bộ lọc
 (tỉ lệ frame có ≥2 người nói đồng thời: {m["overlap_frame_frac"]:.0%}). V9 tính cả frame có chồng lấn khi lọc để giữ đủ embedding cho clustering.
 Số embedding qua bộ lọc của V9 không được lưu trong cache nên không hiển thị.</p>
 <p><b>② Nguồn embedding.</b> V9 lấy embedding từ tín hiệu đã tách thay vì mixture crop. Cosine giữa hai nguồn trong cùng chunk
@@ -594,9 +606,9 @@ def ssa(sample, folder):
     gr.HTML(ssa_diagram())
     duration = sample["duration"]
     segments = sorted(sample["segments"], key=lambda seg: seg["start_time"])
-    speakers = sorted(
-        {lab for _, _, lab in sample["turns"]} | {s["speaker"] for s in segments}
-    )
+    activity_speakers = {lab for _, _, lab in sample["turns"]}
+    transcript_speakers = {seg["speaker"] for seg in segments}
+    speakers = sorted(activity_speakers | transcript_speakers)
     color = {sp: f"var(--spk{i % 3})" for i, sp in enumerate(speakers)}
     number = {id(seg): i for i, seg in enumerate(segments, 1)}
     tracks = []
@@ -634,21 +646,22 @@ def ssa(sample, folder):
     over = [seg for seg in segments if seg["end_time"] > duration]
     lines = [
         (
-            f"Sortformer ghi nhận hoạt động của {len(speakers)} nhãn speaker; Parakeet xuất {len(segments)} segment cho "
-            f"{len({s['speaker'] for s in segments})} nhãn."
+            f"Sortformer ghi nhận hoạt động của {len(activity_speakers)} nhãn; Parakeet xuất {len(segments)} đoạn có bản chép cho "
+            f"{len(transcript_speakers)} nhãn."
         )
     ]
-    if sample["activity_only"]:
-        names = ", ".join(sample["activity_only"])
+    activity_only = activity_speakers - transcript_speakers
+    if activity_only:
+        names = ", ".join(sorted(activity_only))
         lines.append(
-            f"{names} có hoạt động nhưng không có segment SegLST tương ứng; không suy ra đó là người nói thứ ba thật."
+            f"{names} chỉ xuất hiện trong kết quả phát hiện hoạt động. Nhãn do mô hình ước lượng."
         )
     if over:
         lines.append(
             f"{len(over)} segment kết thúc sau mốc cuối audio ({duration:g} s); timestamp được giữ nguyên như model xuất."
         )
     lines.append(
-        "So sánh với PixIT là so sánh cấp hệ thống, không kết luận SSA tốt hơn PixIT chỉ từ hình này."
+        "PixIT và SSA dùng cùng hỗn hợp nhưng khác bộ gán hoạt động và bộ nhận dạng."
     )
     gr.HTML(
         '<div class="obs">' + "".join(f"<p>{escape(x)}</p>" for x in lines) + "</div>"
@@ -657,8 +670,8 @@ def ssa(sample, folder):
         gr.HTML(
             "<ul class='detail'><li><b>RTTM</b> = hoạt động speaker do Sortformer ước lượng — không phải audio.</li>"
             "<li><b>SegLST</b> = output nhận dạng của Parakeet có speaker, start/end và words — không có audio riêng cho từng speaker; một player mixture là đủ.</li>"
-            "<li>SSA là speaker-conditioned ASR, không fine-tune lúc test. Cùng mixture và cùng thời lượng với PixIT (đã kiểm tra khi build bundle).</li>"
-            "<li>Không đưa cpWER của SSA vào demo; nếu so với PixIT phải ghi rõ protocol và giới hạn.</li></ul>"
+            "<li>SSA điều kiện hóa nhận dạng theo hoạt động người nói và giữ nguyên tham số khi suy luận. Cùng mixture và cùng thời lượng với PixIT (đã kiểm tra khi build bundle).</li>"
+            "<li>Bộ kết quả hiển thị gồm nhãn hoạt động, thời điểm và bản chép đã lưu.</li></ul>"
         )
 
 
@@ -671,7 +684,7 @@ def mega(sample, folder):
                 text_card(
                     "p(degraded) của classifier",
                     f"{sample['score']:.4f} · Chọn {sample['route']}",
-                    "Ngưỡng chọn LoRA 0,5 · không phải SNR hay WER",
+                    "Ngưỡng chọn LoRA 0,5 · điểm không dự báo lợi ích của LoRA",
                 )
             )
             gr.HTML(text_card("Bản chép tham chiếu", sample["reference"]))
@@ -717,7 +730,9 @@ def observe_f(sample):
     top, fixed = sample["outputs"]
     a, b = top["edits"], fixed["edits"]
     if b < a:
-        first = f"RobustGER giảm số lỗi từ {a} xuống {b} trên {top['words']} từ ở sample này."
+        first = (
+            f"RobustGER giảm số lỗi từ {a} xuống {b} trên {top['words']} từ ở ca này."
+        )
     elif b > a:
         first = (
             f"RobustGER làm phát sinh thêm lỗi (từ {a} lên {b} trên {top['words']} từ): "
@@ -748,8 +763,8 @@ def robustger(sample, _folder):
     top, fixed = sample["outputs"]
     gr.HTML(
         f'<div class="setup"><div><b>Ground truth</b><div>{escape(sample["reference"])}</div></div>'
-        '<div class="src"><small class="sub">Text-stage demo từ input đã phát hành (Robust-HyPoradise). '
-        "Cache không có audio hỗn hợp đúng ID nên không phát audio, và không thay bằng audio của sample khác.</small></div></div>"
+        '<div class="src"><small class="sub">Minh họa xử lý bản chép từ dữ liệu Robust-HyPoradise đã phát hành. '
+        "Bundle thiếu âm thanh đúng ID cho ca này.</small></div></div>"
     )
     gr.HTML(
         '<div class="nb"><div><div class="nbh">Whisper N-best (thứ tự gốc của một lần giải mã)</div>'
@@ -801,7 +816,7 @@ def tab_content(tab, samples, bundle, renderer):
         )
         if not samples:
             gr.Markdown(
-                "**Chưa có sample trong bundle.** Chạy `pixi run demo-prepare` với cache thực nghiệm để bổ sung."
+                "**Chưa có tình huống trong bundle.** Chạy `pixi run demo-prepare` với cache thực nghiệm để bổ sung."
             )
             return
         choices = {sample["id"]: sample for sample in samples}
@@ -849,7 +864,7 @@ def tab_content(tab, samples, bundle, renderer):
             sample = choices[sid]
             folder = (bundle / sample["folder"]).resolve()
             if not folder.is_relative_to(bundle):
-                gr.Markdown("Đường dẫn sample nằm ngoài bundle.")
+                gr.Markdown("Đường dẫn tình huống nằm ngoài bundle.")
                 return
             meta = f"<span>{escape(sample['dataset'])}</span>"
             if sample.get("backend"):
@@ -857,7 +872,7 @@ def tab_content(tab, samples, bundle, renderer):
             meta += f"<span>ID <code>{escape(sid)}</code></span>"
             gr.HTML(f'<div class="sample-meta">{meta}</div>')
             renderer(sample, folder, cond) if tab == "A" else renderer(sample, folder)
-            with gr.Accordion("Cấu hình thực nghiệm và nguồn artifact", open=False):
+            with gr.Accordion("Cấu hình và nguồn kết quả", open=False):
                 detail = f"**Mô hình:** {sample['model']}\n\n"
                 if sample.get("condition"):
                     detail += f"**Điều kiện:** {sample['condition']}\n\n"
@@ -873,7 +888,7 @@ def build(bundle):
     with gr.Blocks(title="Noise-Robust ASR · MTH076", analytics_enabled=False) as demo:
         gr.HTML(
             '<div class="topbar"><b>Noise-Robust ASR · MTH076 Nhóm 6</b>'
-            "<span>Kết quả inference đã lưu · chạy ngoại tuyến (đổi tình huống không chạy lại model)</span></div>"
+            "<span>Kết quả suy luận đã lưu · chạy ngoại tuyến (đổi tình huống không chạy lại mô hình)</span></div>"
         )
         if not samples:
             gr.Markdown(
