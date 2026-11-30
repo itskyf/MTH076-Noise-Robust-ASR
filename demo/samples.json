@@ -1,0 +1,70 @@
+{
+  "A": [
+    {
+      "id": "VIVOSDEV14_163",
+      "label": "Cùng một câu tiếng Việt (VIVOS)"
+    },
+    {
+      "id": "1020360004532126324",
+      "label": "FLEURS ca 1 · RIRS −5 dB"
+    },
+    {
+      "id": "10205789067921017036",
+      "label": "FLEURS ca 2 · RIRS −5 dB"
+    }
+  ],
+  "B": [
+    {
+      "id": "env_snr0__7176-92135-0005",
+      "label": "Nhiễu môi trường 0 dB"
+    },
+    {
+      "id": "reverb_rwcp__7176-92135-0005",
+      "label": "Tiếng vang phòng (reverb)"
+    }
+  ],
+  "C": [
+    {
+      "id": "mix_0000481",
+      "label": "Hai người nói chồng lấn nhiều"
+    },
+    {
+      "id": "mix_0000199",
+      "label": "Không chồng lấn"
+    }
+  ],
+  "D": [
+    {
+      "id": "mix_0000481",
+      "label": "Hai người nói chồng lấn nhiều"
+    },
+    {
+      "id": "mix_0000199",
+      "label": "Không chồng lấn"
+    }
+  ],
+  "E": [
+    {
+      "id": "ctrl/en/clean/1580-141083-0049",
+      "label": "1580-141083-0049 · Sạch, router chọn base"
+    },
+    {
+      "id": "ctrl/en/compound/4970-29095-0006",
+      "label": "4970-29095-0006 · Nhiễu kết hợp, router chọn LoRA"
+    },
+    {
+      "id": "ctrl/vi/snr-5/fleurs_vi_10970996098314274277",
+      "label": "10970996098314274277 · Nhiễu điểm RIRS, −5 dB"
+    }
+  ],
+  "F": [
+    {
+      "id": "1580-141083-0007_Babble1_0dB",
+      "label": "Ca hiệu chỉnh tốt"
+    },
+    {
+      "id": "1188-133604-0031_Babble2_0dB",
+      "label": "Ca hiệu chỉnh sai"
+    }
+  ]
+}

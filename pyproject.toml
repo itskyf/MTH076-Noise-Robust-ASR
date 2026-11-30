@@ -7,6 +7,10 @@ dependencies = [
   "torchcodec>=0.17.0,<0.18",
   "transformers[torch,audio]>=5.24.1,<6",
   "typer>=0.29.3,<0.30",
+  "gradio>=6.32.0,<7",
+  "librosa>=1.0.1,<2",
+  "matplotlib>=3.11.2,<4",
+  "scipy>=1.18.1,<2",
 ]
 dynamic = ["version"]
 
@@ -36,6 +40,8 @@ default = { solve-group = "default" }
 dev = { features = ["dev"], solve-group = "default" }
 
 [tool.pixi.tasks]
+demo = "python demo/app.py"
+demo-prepare = "python demo/prepare.py"
 
 [tool.pixi.dependencies]
 cxx-compiler = ">=2.0.0,<3"
