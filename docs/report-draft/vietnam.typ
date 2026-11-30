@@ -48,9 +48,7 @@ luyện. Đây là một can thiệp nhắm đến nhiễu, nhưng Bảng 2 so s
 dạng tổng hợp. Chẳng hạn, với PhoWhisper-small, WER là 6,33% trên VIVOS và 32,96% trên VLSP 2020
 Task 2. Bài báo không có cặp tinh chỉnh có và không có nhiễu với cùng cấu hình, hoặc phân tầng WER
 theo SNR. Do đó các kết quả này mô tả hiệu năng của checkpoint; phần lợi ích riêng của pha nhiễu cần
-một phép đối chứng bổ sung. Bài xuất hiện ở tuyến Tiny Papers của ICLR 2024. #link(
-  "https://github.com/VinAIResearch/PhoWhisper",
-)[Mã và checkpoint PhoWhisper]. @phowhisper
+một phép đối chứng bổ sung. Bài xuất hiện ở tuyến Tiny Papers của ICLR 2024. #link("https://github.com/VinAIResearch/PhoWhisper")[Mã và checkpoint PhoWhisper]. @phowhisper
 
 === Dữ liệu gần miền đích, ghi âm thực và đánh giá tác vụ
 
@@ -116,9 +114,7 @@ Kết quả cho thấy độ nhạy với quy ước chấm và mục tiêu bả
 được tinh chỉnh lần lượt 40 và 15 epoch. Chênh lệch giữa chúng chưa cô lập ảnh hưởng của quy mô hoặc
 từng bước lọc. Bài báo không dùng phép kiểm soát theo SNR, loại nhiễu hoặc mức vang. Checkpoint công
 khai ghi huấn luyện trên 3.000 giờ, loại 100 giờ có điều kiện cấp phép khác. Số liệu của biến thể
-3.100 giờ ở @phoasr-table gắn với đúng mô hình thử nghiệm trong bài báo. #link(
-  "https://huggingface.co/Qualcomm-AI-Research/PhoASR-whisper-small",
-)[Thẻ mô hình công khai]. @phoasr
+3.100 giờ ở @phoasr-table gắn với đúng mô hình thử nghiệm trong bài báo. #link("https://huggingface.co/Qualcomm-AI-Research/PhoASR-whisper-small")[Thẻ mô hình công khai]. @phoasr
 
 VIVOS của AILAB, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM, gồm khoảng 15 giờ tiếng đọc thu trong
 môi trường yên tĩnh. Có thể dùng tập này để tạo cặp nguyên gốc–nhiễu có cùng câu tham chiếu. Common

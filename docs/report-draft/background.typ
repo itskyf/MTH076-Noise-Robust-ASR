@@ -57,7 +57,9 @@ thêm đường cập nhật trạng thái. Với hệ trực tuyến, kích th�
   block(width: 100%, fill: rgb("#f1f5f8"), inset: 11pt, radius: 4pt)[
     #align(center)[
       *Sóng âm thu* → *Frontend* → *Đặc trưng* → *Encoder* → *Giải mã* → *Bản chép* #v(0.35em)
-      #text(size: 9pt)[Phục hồi tín hiệu hoặc chọn nguồn → phục hồi Mel hoặc latent → điều chỉnh
+      #text(
+        size: 9pt,
+      )[Phục hồi tín hiệu hoặc chọn nguồn → phục hồi Mel hoặc latent → điều chỉnh
         điểm và giả thuyết]
     ]
   ],

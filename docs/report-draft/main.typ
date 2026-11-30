@@ -1,5 +1,12 @@
-#set document(title: "Nhận dạng tiếng nói trong điều kiện nhiễu", author: "Nhóm 6")
-#set page(paper: "a4", margin: (x: 2.35cm, top: 2.25cm, bottom: 2.2cm), numbering: "1")
+#set document(
+  title: "Nhận dạng tiếng nói trong điều kiện nhiễu",
+  author: "Nhóm 6",
+)
+#set page(
+  paper: "a4",
+  margin: (x: 2.35cm, top: 2.25cm, bottom: 2.2cm),
+  numbering: "1",
+)
 #set text(font: ("Noto Serif", "Libertinus Serif"), size: 10.5pt, lang: "vi")
 #set par(justify: true, leading: 0.64em, spacing: 0.8em)
 #set heading(numbering: "1.1")

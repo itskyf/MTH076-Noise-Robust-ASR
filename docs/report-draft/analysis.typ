@@ -11,7 +11,9 @@ tại trong một hệ thống. @cleanmel @multidecouple @who @dsuta
 #figure(
   table(
     columns: (1.45fr, 2fr, 2.4fr),
-    table.header([Cơ chế], [Quan sát và đầu ra], [Giới hạn chi phối phép so sánh]),
+    table.header(
+      [Cơ chế], [Quan sát và đầu ra], [Giới hạn chi phối phép so sánh]
+    ),
     [Phục hồi âm học],
     [Waveform, Mel hoặc latent được phục hồi cho ASR],
     [Mục tiêu phục hồi, artifact, mức nhiễu và khả năng ghép với backbone. @cleanmel @conf @unise],
@@ -169,12 +171,16 @@ trong năm dữ liệu xếp hạng, còn hai bài của Yang và cộng sự th
     table.header([Công trình], [Công bố], [Hạng đã đối chiếu]),
     [Monaural Decoupled ASR @monodecouple],
     [Computer Speech & Language, tập 95, 2026],
-    [#link("https://www.scimagojr.com/journalsearch.php?q=27869&tip=sid")[SCImago 2025 Q2,
+    [#link(
+      "https://www.scimagojr.com/journalsearch.php?q=27869&tip=sid",
+    )[SCImago 2025 Q2,
       Theoretical Computer Science]],
 
     [Multi-talker Decoupled ASR @multidecouple],
     [Speech Communication, tập 182, 2026],
-    [#link("https://www.scimagojr.com/journalsearch.php?q=23671&tip=sid")[SCImago 2025 Q1,
+    [#link(
+      "https://www.scimagojr.com/journalsearch.php?q=23671&tip=sid",
+    )[SCImago 2025 Q1,
       Linguistics and Language]],
 
     [CleanMel @cleanmel],
@@ -184,17 +190,23 @@ trong năm dữ liệu xếp hạng, còn hai bài của Yang và cộng sự th
 
     [Conf-OA @conf, UniSE @unise, Who Spoke What When? @who],
     [Interspeech 2026],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A, 4602 Artificial
+    [#link(
+      "https://portal.core.edu.au/conf-ranks/494/",
+    )[ICORE2026 A, 4602 Artificial
       Intelligence]],
 
     [ClearerVoice-Studio @clearer, SSA @ssa],
     [Interspeech 2025],
-    [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A, 4602 Artificial
+    [#link(
+      "https://portal.core.edu.au/conf-ranks/494/",
+    )[ICORE2026 A, 4602 Artificial
       Intelligence]],
 
     [RobustGER @robustger],
     [ICLR 2024],
-    [#link("https://portal.core.edu.au/conf-ranks/2273/")[ICORE2026 A\*, 4611 Machine Learning]],
+    [#link(
+      "https://portal.core.edu.au/conf-ranks/2273/",
+    )[ICORE2026 A\*, 4611 Machine Learning]],
 
     [PixIT @pixit], [Odyssey 2024, kỷ yếu workshop], [Chưa xác minh hạng A/A\*],
     [QuarkAudio @quark, Mega-ASR @megaasr],
@@ -207,13 +219,9 @@ trong năm dữ liệu xếp hạng, còn hai bài của Yang và cộng sự th
 
 CleanMel xuất bản dưới tên IEEE hiện hành, eISSN 2998-4173. Danh mục IEEE tháng 9 năm 2026 quy mức
 JIF Q1 được liệt kê cho tên IEEE/ACM tiền nhiệm. Chưa xác minh được quartile riêng cho ISSN hiện
-hành, nên báo cáo dùng hạng hội nghị đã xác minh khi đối chiếu ngưỡng học phần. #link(
-  "https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf",
-)[Danh mục IEEE và chú thích về tên tiền nhiệm]. @cleanmel
+hành, nên báo cáo dùng hạng hội nghị đã xác minh khi đối chiếu ngưỡng học phần. #link("https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf")[Danh mục IEEE và chú thích về tên tiền nhiệm]. @cleanmel
 
 Các bài bổ trợ đã rà soát gồm Speech Robust Bench và CAV2vec ở ICLR 2025 (A\*), DSUTA ở EMNLP 2024
 (A\*, FoR 4602), E-BATS ở NeurIPS 2025 (A\*, FoR 4611), và HuBERT-VIC ở Interspeech 2025 (A). Các
-mục này và sáu bài hội nghị được xếp hạng trong @venues vượt ngưỡng năm bài của học phần. #link(
-  "https://portal.core.edu.au/conf-ranks/448/",
-)[ICORE EMNLP] · #link("https://portal.core.edu.au/conf-ranks/98/")[ICORE NeurIPS]. @speechbench
+mục này và sáu bài hội nghị được xếp hạng trong @venues vượt ngưỡng năm bài của học phần. #link("https://portal.core.edu.au/conf-ranks/448/")[ICORE EMNLP] · #link("https://portal.core.edu.au/conf-ranks/98/")[ICORE NeurIPS]. @speechbench
 @cav @dsuta @ebats @vic

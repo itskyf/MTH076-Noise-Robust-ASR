@@ -52,9 +52,7 @@ trực tiếp. Bảng IX cho thấy tinh chỉnh riêng frontend, riêng ASR ho�
 9,3% xuống 8,8% với bản S-mask. Mức tương đương trên tập này và lịch tinh chỉnh khác nhau giới hạn
 kết luận về ưu thế của huấn luyện chung. Một lựa chọn tương tự ở tầng sâu hơn dùng flow matching để
 biến đổi trạng thái ẩn nhiễu về trạng thái sạch của một encoder cố định, với chi phí thêm các bước
-tích phân và phụ thuộc vào backbone. #link(
-  "https://github.com/Audio-WestlakeU/CleanMel/tree/asr_infer",
-)[Mã CleanMel cho ASR]. @cleanmel @latent
+tích phân và phụ thuộc vào backbone. #link("https://github.com/Audio-WestlakeU/CleanMel/tree/asr_infer")[Mã CleanMel cho ASR]. @cleanmel @latent
 
 Conf-OA khai thác bằng chứng âm học mà bộ lọc có thể đã loại bỏ. Với sóng âm thô $y$ và đã phục hồi
 $hat(x)$ cùng trục thời gian, hệ thống giải mã hai đầu vào, lấy độ tin cậy từ điểm của recognizer
@@ -81,9 +79,7 @@ MossFormer dùng attention cục bộ và toàn cục, và MossFormer2 bổ sung
 thay đổi theo tác vụ và dùng cả dữ liệu công khai lẫn nội bộ. Bảng 1 của bài báo cho STOI 98,05% với
 MossFormerGAN SE 16K và 91,52% trên tín hiệu thô của DNS-2020 không vang, ở SNR mô phỏng 0–25 dB.
 Bài báo đánh giá theo chất lượng âm, khả năng nghe hiểu hoặc độ tách tùy tác vụ. Muốn dùng bộ công
-cụ làm baseline ASR cần ghép đúng chức năng, tần số lấy mẫu và đo lỗi của recognizer đích. #link(
-  "https://github.com/modelscope/ClearerVoice-Studio",
-)[Mã và checkpoint chính thức]. @clearer
+cụ làm baseline ASR cần ghép đúng chức năng, tần số lấy mẫu và đo lỗi của recognizer đích. #link("https://github.com/modelscope/ClearerVoice-Studio")[Mã và checkpoint chính thức]. @clearer
 
 UniSE chuyển từ dự đoán trực tiếp waveform hoặc mặt nạ sang sinh token codec. Mô hình nhận đặc trưng
 WavLM cố định của tín hiệu suy giảm và, trong chế độ trích xuất đích, của mẫu giọng tham chiếu.
@@ -95,9 +91,7 @@ DNSMOS, NISQA và độ tương tự người nói tùy tác vụ. Bài báo đ�
 DNSMOS OVRL của TF-GridNet là 2,63, UniSE là 3,41 và UniSE sau tinh chỉnh ưu tiên là 3,64 (Bảng 2).
 Bài báo ghi nhận điểm độ tương tự người nói có thể giảm mạnh khi tối ưu ưu tiên chất lượng quá mức.
 Đánh giá ASR cần kiểm tra thêm việc giữ nguyên nội dung. Mô hình dùng ngữ cảnh toàn đoạn và quá
-trình sinh tự hồi quy nên khả năng đáp ứng yêu cầu streaming nghiêm ngặt còn hạn chế. #link(
-  "https://github.com/alibaba/unified-audio/tree/main/QuarkAudio-UniSE",
-)[Mã UniSE]. @unise
+trình sinh tự hồi quy nên khả năng đáp ứng yêu cầu streaming nghiêm ngặt còn hạn chế. #link("https://github.com/alibaba/unified-audio/tree/main/QuarkAudio-UniSE")[Mã UniSE]. @unise
 
 QuarkAudio là báo cáo kỹ thuật về nền tảng sinh và xử lý âm thanh đa tác vụ, với decoder-only LM
 điều kiện hóa theo chế độ và H-Codec tích hợp biểu diễn tự giám sát. H-Codec có cơ chế tốc độ frame
@@ -168,9 +162,7 @@ Trên LibriSpeechMix offline, SSA đạt cpWER 2,2%, 2,8% và 5,0% tương ứng
 ms mà tác giả báo cáo, SSA đạt cpWER 26,21% so với 27,38% của tuyến diarization–ASR dùng cùng
 diarizer (Bảng 5). Cấu hình nhiều người cần thêm tính toán theo số luồng kích hoạt. Sai sót về vết
 hoạt động, số người và ranh giới có thể chuyển thành sai sót nhận dạng. Các mốc độ trễ của bài báo
-gắn với cấu hình streaming cụ thể. #link(
-  "https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1",
-)[Checkpoint đa người nói trong hệ sinh thái NeMo]. @ssa
+gắn với cấu hình streaming cụ thể. #link("https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1")[Checkpoint đa người nói trong hệ sinh thái NeMo]. @ssa
 
 === Đọc kết quả nhận dạng hội thoại
 
@@ -181,9 +173,7 @@ tcpSemER 7,8% và 7,5%, DER 21,1% và 9,9% (Bảng 2). Trên DiPCo một kênh, 
 70,7%. Các thước đo xếp thứ tự khác nhau vì chấm nội dung từ vựng, tương tự ngữ nghĩa và người nói
 theo các tiêu chí khác nhau. Việc phân tầng theo nói chồng giúp xác định phần sai số do đầu ra của
 người nói cạnh tranh. Bài báo cung cấp phương pháp đánh giá và bằng chứng về các điểm yếu của hệ
-thống, đặc biệt trong điều kiện thu xa và nhiều người. #link(
-  "https://github.com/popcornell/tcpsemer",
-)[Cài đặt tcpSemER]. @who
+thống, đặc biệt trong điều kiện thu xa và nhiều người. #link("https://github.com/popcornell/tcpsemer")[Cài đặt tcpSemER]. @who
 
 == Huấn luyện bộ nhận dạng bền vững <robust-learning>
 

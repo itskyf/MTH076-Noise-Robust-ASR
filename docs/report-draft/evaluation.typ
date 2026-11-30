@@ -41,11 +41,7 @@
   4.0. Thẻ dữ liệu không nêu nhãn SNR hoặc quy trình thẩm định bản chép. GigaSpeech 2 có dữ liệu
   huấn luyện gán nhãn tự động và các tập dev/test tiếng Việt được chép thủ công. Bản đầy đủ yêu cầu
   chấp nhận điều khoản truy cập. Kho test công khai audio và bản chép tiếng Việt. Cả hai bản phát
-  hành ghi điều khoản dùng cho nghiên cứu và giáo dục phi thương mại. #link(
-    "https://huggingface.co/datasets/speechcolab/gigaspeech2-test/tree/main/vi",
-  )[Tập test tiếng Việt] · #link(
-    "https://huggingface.co/datasets/speechcolab/gigaspeech2-test#terms-of-access",
-  )[Điều khoản tập test]. @viasr @vimd @ggroup @gigaspeech2
+  hành ghi điều khoản dùng cho nghiên cứu và giáo dục phi thương mại. #link("https://huggingface.co/datasets/speechcolab/gigaspeech2-test/tree/main/vi")[Tập test tiếng Việt] · #link("https://huggingface.co/datasets/speechcolab/gigaspeech2-test#terms-of-access")[Điều khoản tập test]. @viasr @vimd @ggroup @gigaspeech2
 
 Các tên tập cần đi kèm chế độ thu. Chẳng hạn, VOiCES trong Bảng 2 của Mega-ASR dùng tiếng đọc phát
 qua loa rồi thu lại bằng micro trong phòng, có tiếng gây nhiễu và đáp ứng đường truyền thực. Bản thu
