@@ -4,9 +4,9 @@ requires-python = ">= 3.13"
 authors = [{ name = "Kỳ", email = "40734986+itskyf@users.noreply.github.com" }]
 dependencies = [
   "torch>=2.15.0,<3",
-  "typer>=0.29.3,<0.30",
-  "transformers[torch,audio]>=5.24.1,<6",
   "torchcodec>=0.17.0,<0.18",
+  "transformers[torch,audio]>=5.24.1,<6",
+  "typer>=0.29.3,<0.30",
 ]
 dynamic = ["version"]
 
@@ -14,9 +14,9 @@ dynamic = ["version"]
 dev = [
   "google-colab-cli>=0.8.0,<0.9",
   "ipykernel>=7.4.0,<8",
+  "library-skills>=0.0.21,<0.0.22",
   "pytest>=9.2.0,<10",
   "pytest-asyncio>=1.5.0,<2",
-  "library-skills>=0.0.21,<0.0.22",
   "vastai>=1.12.0,<2",
 ]
 
