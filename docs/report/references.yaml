@@ -1199,6 +1199,211 @@ vimd:
     title: "EMNLP"
   date: 2024
 
+ochiai2024:
+  type: article
+  title: "Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance"
+  author:
+    [
+      "Ochiai, Tsubasa",
+      "Iwamoto, Kazuma",
+      "Delcroix, Marc",
+      "Ikeshita, Rintaro",
+      "Sato, Hiroshi",
+      "Araki, Shoko",
+      "Katagiri, Shigeru",
+    ]
+  page-range: 3589–3602
+  serial-number:
+    doi: "10.1109/taslp.2024.3426924"
+  url: "https://arxiv.org/abs/2404.14860"
+  parent:
+    title: "IEEE/ACM Transactions on Audio, Speech, and Language Processing"
+    volume: 32
+  date: 2024
+
+sato2022:
+  type: article
+  title: "Learning to Enhance or Not: Neural Network-Based Switching of Enhanced and Observed Signals for Overlapping Speech Recognition"
+  author:
+    [
+      "Sato, Hiroshi",
+      "Ochiai, Tsubasa",
+      "Delcroix, Marc",
+      "Kinoshita, Keisuke",
+      "Kamo, Naoyuki",
+      "Moriya, Takafumi",
+    ]
+  page-range: 6287–6291
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9746347"
+  url: "https://arxiv.org/abs/2201.03881"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+cui2025:
+  type: article
+  title: "Reducing the Gap Between Pretrained Speech Enhancement and Recognition Models Using a Real Speech-Trained Bridging Module"
+  author:
+    [
+      "Cui, Zhongjian",
+      "Cui, Chenrui",
+      "Wang, Tianrui",
+      "He, Mengnan",
+      "Shi, Hao",
+      "Ge, Meng",
+      "Gong, Caixia",
+      "Wang, Longbiao",
+      "Dang, Jianwu",
+    ]
+  page-range: 1–5
+  serial-number:
+    doi: "10.1109/icassp49660.2025.10889737"
+  url: "https://arxiv.org/abs/2501.02452"
+  parent:
+    type: proceedings
+    title: "ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2025
+
+huang2025:
+  type: article
+  title: "Overlap-Adaptive Hybrid Speaker Diarization and ASR-Aware Observation Addition for MISP 2025 Challenge"
+  author:
+    [
+      "Huang, Shangkun",
+      "Du, Yuxuan",
+      "Yang, Jingwen",
+      "Zhang, Dejun",
+      "Jia, Xupeng",
+      "Deng, Jing",
+      "Kang, Jintao",
+      "Zheng, Rong",
+    ]
+  page-range: 1908–1912
+  serial-number:
+    doi: "10.21437/interspeech.2025-2648"
+  url: "https://arxiv.org/abs/2505.22013"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2025
+
+hu2022:
+  type: article
+  title: "Interactive Feature Fusion for End-to-End Noise-Robust Speech Recognition"
+  author: ["Hu, Yuchen", "Hou, Nana", "Chen, Chen", "Chng, Eng Siong"]
+  page-range: 6292–6296
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9746314"
+  url: "https://arxiv.org/abs/2110.05267"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+ewer2018:
+  type: article
+  title: "Word Error Rate Estimation for Speech Recognition: e-WER"
+  author: ["Ali, Ahmed", "Renals, Steve"]
+  page-range: 20–24
+  serial-number:
+    doi: "10.18653/v1/P18-2004"
+  url: "https://aclanthology.org/P18-2004/"
+  parent:
+    type: proceedings
+    title: "Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)"
+  date: 2018
+
+norefer2023:
+  type: article
+  title: "NoRefER: a Referenceless Quality Metric for Automatic Speech Recognition via Semi-Supervised Language Model Fine-Tuning with Contrastive Learning"
+  author:
+    [
+      "Yuksel, Kamer Ali",
+      "Castro Ferreira, Thiago",
+      "Javadi, Golara",
+      "Al-Badrashiny, Mohamed",
+      "Gunduz, Ahmet",
+    ]
+  page-range: 466–470
+  serial-number:
+    doi: "10.21437/interspeech.2023-643"
+  url: "https://www.isca-archive.org/interspeech_2023/yuksel23_interspeech.html"
+  parent:
+    type: proceedings
+    title: "Interspeech"
+  date: 2023
+
+wav2vec2:
+  type: article
+  title: "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+  author: ["Baevski, Alexei", "Zhou, Henry", "Mohamed, Abdelrahman", "Auli, Michael"]
+  page-range: 12449–12460
+  url: "https://arxiv.org/abs/2006.11477"
+  parent:
+    type: proceedings
+    title: "Advances in Neural Information Processing Systems"
+    volume: 33
+  date: 2020
+
+frcrn:
+  type: article
+  title: "FRCRN: Boosting Feature Representation Using Frequency Recurrence for Monaural Speech Enhancement"
+  author: ["Zhao, Shengkui", "Ma, Bin", "Watcharasupat, Karn N.", "Gan, Woon-Seng"]
+  page-range: 9281–9285
+  serial-number:
+    doi: "10.1109/icassp43922.2022.9747578"
+  url: "https://arxiv.org/abs/2206.07293"
+  parent:
+    type: proceedings
+    title: "ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  date: 2022
+
+mossformergan:
+  type: misc
+  title: "MossFormerGAN_SE_16K"
+  author:
+    - name: "Alibaba Speech Lab"
+  note: "Bộ trọng số tăng cường tiếng nói 16 kHz trong ClearerVoice-Studio, Hugging Face"
+  url: "https://huggingface.co/alibabasglab/MossFormerGAN_SE_16K"
+
+chime6:
+  type: article
+  title: "CHiME-6 Challenge: Tackling Multispeaker Speech Recognition for Unsegmented Recordings"
+  author:
+    [
+      "Watanabe, Shinji",
+      "Mandel, Michael",
+      "Barker, Jon",
+      "Vincent, Emmanuel",
+      "Arora, Ashish",
+      "Chang, Xuankai",
+      "Khudanpur, Sanjeev",
+      "Manohar, Vimal",
+      "Povey, Daniel",
+      "Raj, Desh",
+      "Snyder, David",
+      "Subramanian, Aswin Shanmugam",
+      "Trmal, Jan",
+      "Ben Yair, Bar",
+      "Boeddeker, Christoph",
+      "Ni, Zhaoheng",
+      "Fujita, Yusuke",
+      "Horiguchi, Shota",
+      "Kanda, Naoyuki",
+      "Yoshioka, Takuya",
+      "Ryant, Neville",
+    ]
+  page-range: 1–7
+  serial-number:
+    doi: "10.21437/chime.2020-1"
+  url: "https://arxiv.org/abs/2004.09249"
+  parent:
+    type: proceedings
+    title: "6th International Workshop on Speech Processing in Everyday Environments (CHiME 2020)"
+  date: 2020
+
 calibration:
   type: article
   title: "On Calibration of Modern Neural Networks"

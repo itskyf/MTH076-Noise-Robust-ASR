@@ -12,6 +12,12 @@ Tổng quan tập trung vào cơ chế xử lý, không giới hạn ở một n
 (character error rate, CER); các định nghĩa được trình bày ở @wer-definition.
 Các số liệu trong phần tổng quan lấy từ từng nghiên cứu và giữ nguyên giao thức đánh giá của tác giả.
 
+Báo cáo gồm hai phần. Phần một (mục 2–6) trình bày cơ sở kiến thức, tổng quan trong nước và quốc tế, so
+sánh ưu nhược điểm các hướng và nguyên tắc đánh giá. Phần hai (mục 7–12) đi sâu một hướng đã chọn, với
+câu hỏi trọng tâm: _tại sao tăng cường tiếng nói không phải lúc nào cũng cải thiện ASR, và làm thế nào
+hạn chế tác động tiêu cực của nó?_ Nhóm cài đặt lại phương pháp hiện có, thực hiện ablation trên dữ liệu
+tiếng Anh và tiếng Việt, phân tích ưu nhược điểm và đề xuất một hướng cải tiến.
+
 = Cơ sở lý thuyết và kỹ thuật
 
 == Tín hiệu thu và các dạng suy giảm
@@ -372,6 +378,18 @@ Ba nhận xét xuyên suốt các công trình:
 
 Những khác biệt này giải thích vì sao cần đọc kết quả trong từng giao thức, thay vì xếp
 hạng các phương pháp chỉ bằng WER hoặc một chỉ số tín hiệu.
+
+== Hướng được lựa chọn để phân tích chuyên sâu
+
+Từ ba nhận xét trên, nhóm chọn hướng _phục hồi âm học cho một luồng_, cụ thể là kiểm soát tác hại của
+frontend bằng Observation Addition (OA) và Conf-OA. Bốn lý do: hướng này tiếp cận trực tiếp với nhiễu
+cộng; không cần huấn luyện lại bộ nhận dạng; bài báo gốc đã nêu có cấu hình làm tăng WER; và có thể thực
+hiện ablation có đối chứng trong phạm vi đồ án. Phạm vi đề tài không phụ thuộc ngôn ngữ; tiếng Việt là cơ
+hội thực nghiệm và ứng dụng.
+
+Ba hướng khác được nhóm khảo sát song song trong thời gian thực hiện (định tuyến mô hình theo môi trường
+trên cơ sở Mega-ASR, tách nguồn và chép nhiều người với PixIT, phục hồi đặc trưng Mel với CleanMel) chỉ
+đóng vai trò bổ trợ và được tóm tắt ở Phụ lục E.
 
 = Nguyên tắc đánh giá
 
