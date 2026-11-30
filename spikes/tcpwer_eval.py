@@ -1,7 +1,7 @@
 """cpWER and tcpWER (MeetEval 0.4.3) from hypotheses with *actual* timestamps (NeMo SegLST; Whisper segment timestamps from ms_asr_ts.py), same normaliser on ref/hyp.
 Reference timing: sparselibrimix = official metadata sub-utterance segments; synthetic mixtures/compound = [start_s, start_s+dur_s] of each source utterance (known by construction);
 AMI = manifest SegLST (forced-aligned word timings merged into runs). tcpWER collars are reported as given (default 5 s and 1 s). Hyp timing is never derived from the reference.
-Run with data/envs/me/bin/python:  python spikes/tcpwer_eval.py REF_MANIFEST HYP_SEGLST [HYP_SEGLST ...] [--collars 5,1]"""
+Usage: data/envs/me/bin/python spikes/tcpwer_eval.py REF_MANIFEST HYP_SEGLST [HYP_SEGLST ...] [--collars=5,1]"""
 import json, sys
 from collections import defaultdict
 

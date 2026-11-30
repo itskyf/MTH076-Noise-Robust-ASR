@@ -1,0 +1,18 @@
+--- a/pyannote/audio/pipelines/speaker_verification.py
++++ b/pyannote/audio/pipelines/speaker_verification.py
+@@ -256,6 +256,3 @@
+             savedir=f"{self.cache_dir}/speechbrain",
+-            run_opts={"device": self.device},
+-            token=self.token,
+-            huggingface_cache_dir=self.cache_dir,
+-            revision=self.revision,
++            run_opts={"device": str(self.device)},
+         )
+@@ -271,6 +268,3 @@
+             savedir=f"{self.cache_dir}/speechbrain",
+-            run_opts={"device": device},
+-            token=self.token,
+-            huggingface_cache_dir=self.cache_dir,
+-            revision=self.revision,
++            run_opts={"device": str(device)},
+         )

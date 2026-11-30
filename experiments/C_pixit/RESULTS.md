@@ -29,7 +29,7 @@ Labels: **observed** (measured here, no reference used), **oracle** (uses refere
 - **Frozen confirmation set** (`prep_c.py --confirm`): seed 1, 12 further mixtures per overlap (48), excluding all utterances of the main set, the old manifests and mix_0000001/2 (0 overlap verified). Speakers repeat (all 40 test-clean speakers are eligible; the main set already used all of them): only new utterances/mixtures are guaranteed. Settings were fixed before it was run; it was scored once per setting.
 - Metrics: cpWER (`spikes/ms_metrics.cpwer`, identical error counts to MeetEval 0.4.3 on all 64 sessions x 25 systems, `data/gold/C/meeteval_check.json`); DER (pyannote.metrics, collar 0.25 s, overlap included, whole-file UEM, official-metadata segments); SI-SDR/SI-SDRi (whole file, best permutation, reference = isolated official sources). tcpWER not computed.
 - Whisper: exactly-zero streams get an empty hypothesis (Whisper hallucinates on digital silence).
-- Environments: `data/envs/pya` (pyannote.audio 4.x, previous local patches; models from the HF cache), `data/envs/me` (MeetEval), `data/envs/nemo`, `data/envs/prep` (pyloudnorm). One local RTX 5060 8 GB, one model at a time.
+- Local runs used `data/envs/pya` (patched pyannote.audio and HF-cached models), `data/envs/me` (MeetEval), `data/envs/nemo` and `data/envs/prep` (pyloudnorm). One local RTX 5060 8 GB, one model at a time. [Environment setup](../environments/README.md)
 
 ### Re-run commands (repo root)
 ```

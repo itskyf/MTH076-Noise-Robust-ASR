@@ -39,12 +39,16 @@ Training languages: English and Mandarin only (HF tags en, zh). Vietnamese is ou
 Every sampled parameter is in data/silver/B/items_ctrl.jsonl (`params`).
 
 ## 3. Re-run commands
+
+Set up the local `B` environment using the [shared instructions](../environments/README.md).
+
 ```
-python -m venv --system-site-packages data/envs/B && data/envs/B/bin/pip install scipy pandas matplotlib scikit-learn pedalboard pyloudnorm editdistance whisper_normalizer
-python experiments/B_mega_asr/b_prep_data.py all          # data/silver/B/items.jsonl: ctrl 720 + VitW 96 + 96 (seeded); shuffle with random.Random(0) -> items_run.jsonl
+data/envs/B/bin/python experiments/B_mega_asr/b_prep_data.py all   # ctrl 720 + VitW 96 + 96 (seeded); shuffle with random.Random(0) -> items_run.jsonl
 bash experiments/B_mega_asr/vm_setup_B.sh                 # VM (Vast RTX A4000, no credentials): py3.13, torch 2.10.0, qwen-asr 0.0.6, peft, ungated zhifeixie/Mega-ASR
 # on the VM (cwd /workspace/Mega-ASR): three separate processes: b_pass.py router|base|lora ITEMS OUT.jsonl --remap OLD=NEW ; drift + replays: experiments/B_mega_asr/vm_queue_B.sh
-python experiments/B_mega_asr/b_analyze.py && python experiments/B_mega_asr/b_replay_analyze.py && python experiments/B_mega_asr/b_router_probe.py   # CPU: tables + figures F1-F4
+data/envs/B/bin/python experiments/B_mega_asr/b_analyze.py
+data/envs/B/bin/python experiments/B_mega_asr/b_replay_analyze.py
+data/envs/B/bin/python experiments/B_mega_asr/b_router_probe.py   # CPU: tables + figures F1-F4
 ```
 Decoding for every row: greedy, max_new_tokens 256, bf16, language forced from the item label, one utterance per call (no batching); data seed 0.
 

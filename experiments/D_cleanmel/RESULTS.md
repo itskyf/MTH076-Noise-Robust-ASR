@@ -29,6 +29,8 @@ Labels used throughout: **observed** (this track's runs), **diagnostic** (uses c
 | Stats | Corpus WER = sum edits / sum reference words; 10k paired bootstrap resamples of speakers (LibriSpeech) or utterances (VBD, descriptive); Spearman with 2k clustered bootstrap. | 28 test speakers, 1513 reference words per LibriSpeech cell (355 per VBD cell): cell CIs are roughly +-3-8 pp. |
 
 ## 3. Reproducible setup and re-run commands
+See the [shared setup instructions](../environments/README.md) for the local `D` environment.
+
 Environment: Vast.ai RTX 3090 24 GB (instance image `vastai/pytorch`, no credentials on the VM), python 3.13 venv, torch 2.10.0+cu128, prebuilt `mamba_ssm` 2.3.2.post1 (cu12 torch2.10 wheel, no source build); local analysis env = pixi python + matplotlib/scipy/librosa (`data/envs/D`). GPU rental about 3.8 h x $0.22/h (about $0.85); the instance was destroyed after all artifacts were copied to `data/gold/D/`.
 ```
 # local (repo root)
@@ -44,7 +46,7 @@ python experiments/D_cleanmel/names_D.py                            # row-name l
 python experiments/D_cleanmel/espnet_asr_D.py CleanMel_asr /workspace/asr_models/zh/exp/asr_train_asr_raw_zh_char none data/silver/D/zh/wav_in /workspace/out/zh_L_map data/silver/D/zh/names.txt res/zh_s0.jsonl --kinds raw,mel,voc --beam 10 --ctc 0.6 --level_shift --shard 0/2
 # floor test (Sec. 6): data/envs/D/bin/python experiments/D_cleanmel/floor_score_D.py --prep ; rsync data/gold/D/floor_test to the VM ; then
 python experiments/D_cleanmel/espnet_asr_D.py CleanMel_asr ASR_DIR LM_DIR data/silver/D/wav_in /workspace/floor_test /workspace/floor_test/names.txt res/floor_test.jsonl --kinds featpipe
-# local analysis: rsync res -> data/gold/D/vm_res; merge_D.py; score_D.py --rows all; tables_D.py all; abl_score_D.py; mech_D.py; cases_D.py; bytype_D.py; floor_score_D.py; zh_score_D.py
+# local analysis with data/envs/D/bin/python: rsync res -> data/gold/D/vm_res; merge_D.py; score_D.py --rows all; tables_D.py all; abl_score_D.py; mech_D.py; cases_D.py; bytype_D.py; floor_score_D.py; zh_score_D.py
 ```
 Outputs: per-utterance hypotheses `data/gold/D/{espnet_main,whisper_main}.jsonl`, `vm_res/` (raw shard files), per-utterance Mel metrics `data/gold/D/mel_metrics_main.jsonl`, per-utterance scores `perutt_main_all.jsonl`, metrics `metrics_main_all.json`, `abl_metrics.json`, `floor_test.json`, `zh_metrics.json`, `mech.json`, `cases.md`, `bytype.md`; manifests in `data/silver/D/`. Seeds: data generation 20261130, bootstrap numpy seeds 0-3.
 
