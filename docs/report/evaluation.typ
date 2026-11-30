@@ -1,28 +1,15 @@
 = Nguyên tắc đánh giá
 
-== Dữ liệu theo mục đích <data-resources>
+== Điều kiện và dữ liệu đánh giá
 
-Các tập trong @dataset-types phục vụ những mục đích khác nhau: tạo điều kiện kiểm soát, kiểm thử
-trên bản thu thực hoặc đánh giá đầu ra nhiều người.
+Các giao thức trong tổng quan khác nhau về cách tạo suy giảm và đầu ra cần đánh giá.
+CHiME-4 có phần thu thực và mô phỏng trong các nghiên cứu CleanMel, Conf-OA;
+AMI cung cấp bản thu cuộc họp trong nghiên cứu PixIT. Với dữ liệu mô phỏng, bản sạch
+và bản suy giảm có thể dùng cùng bản chép tham chiếu. Bản thu thực kiểm tra khả năng
+xử lý điều kiện tự nhiên nhưng không nhất thiết có nguồn sạch đồng bộ. @cleanmel @conf @pixit
 
-#figure(
-  table(
-    columns: (1.2fr, 1.7fr, 1.8fr),
-    table.header([Mục đích], [Tài nguyên], [Điều kiện sử dụng]),
-    [Tạo cặp sạch–nhiễu], [LibriSpeech, FLEURS, VIVOS @librispeech @fleurs @vivos], [Cùng nội dung và bản chép; kiểm tra split],
-    [Mô phỏng], [MUSAN, RIRS_NOISES, WHAM! @musan @rirs @wham], [Nhiễu/RIR không tự cung cấp bản chép đích],
-    [Nhiễu/vang một người], [VoiceBank-DEMAND, NOIZEUS, CHiME-4, REVERB @vbd @noizeus @chimefour @reverbench], [Tách thu thật và mô phỏng; nguồn sạch đồng bộ có thể thiếu],
-    [Nói chồng và cuộc họp], [LibriMix, SparseLibriMix, AMI, AliMeeting @librimix @sparselibrimix @ami @alimeeting], [Nhãn người, nguồn hoặc thời gian tùy thước đo],
-    [Độ bền và sửa bản chép], [Speech Robust Bench, Voices-in-the-Wild-Bench, Robust-HyPoradise @speechbench @megaasr @voiceswild @robusthp], [N-best không thay thế audio khi đánh giá frontend],
-    [Tiếng Việt thực tế], [ViASR, G-Group, GigaSpeech 2 @viasr @vimd @ggroup @gigaspeech2], [ViASR chưa xác minh tải công khai; G-Group không có nhãn SNR; GigaSpeech 2 có test chép thủ công],
-  ),
-  caption: [Tài nguyên được nhóm theo câu hỏi đánh giá, không theo thứ hạng.],
-) <dataset-types>
-
-Bản thu phát lại (ví dụ VOiCES) có đường truyền âm học thật nhưng vẫn giữ câu đọc tham chiếu.
-Bản thu cuộc họp giữ hành vi hội thoại; bản pha số kiểm soát mức suy giảm. Ba chế độ không tương đương.
-Cần kiểm tra giấy phép từng tập: CHiME-4/REVERB có thành phần truy cập hạn chế, WHAM! cần điều kiện
-dữ liệu nguồn, và GigaSpeech 2 có điều khoản phi thương mại. @voices2018 @megaasr @chimefour @reverbench @wham @gigaspeech2
+Vì vậy cần đọc WER cùng điều kiện thu, mức nhiễu, số người nói, recognizer và quy tắc
+chuẩn hóa. WER giữa các tập hoặc các backbone khác nhau không tạo thành một bảng xếp hạng.
 
 == Chọn thước đo theo đầu ra
 
@@ -39,7 +26,7 @@ tập trước khi chia, có thể vượt 100%. CER dùng cùng cách tính tr�
 Với tiếng Việt, token tách theo khoảng trắng thường gần đơn vị tiếng, nên ghi rõ quy tắc tách từ;
 CER cần xác định chuẩn Unicode, khoảng trắng và dấu. Dùng cùng chuẩn hóa cho mọi cấu hình.
 N-WER của PhoASR là WER sau chuẩn hóa văn bản, còn N-WER của HuBERT-VIC là WER trung bình qua
-điều kiện nhiễu. @viasr @phoasr @vic
+điều kiện nhiễu. @phoasr @vic
 
 Mức giảm WER tuyệt đối là hiệu giữa WER đường cơ sở và WER phương pháp mới, tính bằng điểm phần
 trăm khi cả hai giá trị là phần trăm. Mức giảm tương đối là hiệu này chia cho WER đường cơ sở
@@ -99,14 +86,14 @@ SI-SDR ở @sisdr-definition tính theo dB. Quy ước trừ trung bình, căn c
 ảnh hưởng phép đo và phải được xác định trong giao thức thực nghiệm.
 SI-SDRi là chênh lệch SI-SDR sau và trước xử lý trên cùng tham chiếu.
 STOI (short-time objective intelligibility) ước lượng độ dễ hiểu; PESQ và DNSMOS phản ánh chất lượng cảm nhận (DNSMOS không cần nguồn sạch).
-Các chỉ số này giúp chẩn đoán nhưng không thay thế WER/CER. @sisdr @cleanmel @clearer @multidecouple
+Các chỉ số này giúp chẩn đoán nhưng không thay thế WER/CER. @sisdr @clearer @multidecouple
 
 == Độ tin cậy và chi phí
 
 Đối với phương pháp chọn giữa hai đầu vào, confidence có ích khi thứ tự điểm phù hợp với
 thứ tự lỗi bản chép. Các trường hợp hòa cần được phân biệt khi tính tỷ lệ chọn đúng.
 Khi diễn giải điểm thành xác suất, định nghĩa biến cố, chẳng hạn bản chép không lỗi, rồi đo hiệu chuẩn
-trên tập giữ riêng. Phân biệt khả năng phát hiện nhiễu với lợi ích WER của định tuyến. @conf @megaasr @calibration
+trên tập giữ riêng. Phân biệt khả năng phát hiện nhiễu với lợi ích WER của định tuyến. @conf @megaasr
 
 Real-time factor (RTF) là thời gian xử lý chia cho thời lượng âm thanh. So sánh chi phí cần cùng
 phần cứng, độ chính xác số, batch size, warm-up và phạm vi đo; số lượt giải mã là một phần chi phí.
@@ -125,7 +112,7 @@ bản chép ổn định là các đại lượng bổ sung. @ssa @megaasr
     [Độ bền], [Suy giảm bao nhiêu khi điều kiện đổi?], [Cặp sạch–nhiễu; phân tầng SNR, vang, overlap hoặc miền thực],
     [Ablation], [Thành phần nào đóng góp?], [Bỏ hoặc thay một khối của hệ đầy đủ, giữ các biến khác],
   ),
-  caption: [Ba phép so sánh trả lời ba câu hỏi khác nhau. @speechbench @robustreal @conf @cleanmel],
+  caption: [Ba phép so sánh trả lời ba câu hỏi khác nhau. @conf @cleanmel @megaasr],
 ) <comparison-types>
 
 Các đối chứng dùng tham chiếu (oracle) đo dư địa của hệ thống và không đại diện cho chế độ triển khai.

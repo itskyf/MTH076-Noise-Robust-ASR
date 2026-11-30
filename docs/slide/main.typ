@@ -64,7 +64,22 @@
   #image("../report/figures/asr-interventions.svg", width: 100%, height: 205pt, fit: "contain")
 ]
 #text(size: 13pt)[Sơ đồ tổng hợp: các nhóm có thể phối hợp; đường đứt biểu diễn can thiệp hoặc thông tin bổ trợ.]
-#fig-caption[Tổng hợp từ CleanMel (2025), PixIT (2024), SSA (2025), Mega-ASR (2026), DSUTA, RobustGER (2024) và CAV2vec.]
+#fig-caption[Sơ đồ tổng hợp các nhóm cơ chế trong báo cáo.]
+
+== 11 công trình trọng tâm theo mục tiêu xử lý
+
+#table(
+  columns: (1.35fr, 2.5fr),
+  inset: 6pt,
+  stroke: (x: none, y: 0.45pt + rgb("#dfcfb7")),
+  table.header([*Chủ đề*], [*Công trình*]),
+  [Phục hồi một luồng], [Decoupled Monaural · CleanMel · Conf-OA],
+  [Phục hồi và sinh âm], [ClearerVoice-Studio · UniSE · QuarkAudio],
+  [Nhiều người nói], [PixIT · Decoupled Multi-Talker · SSA],
+  [Hiệu chỉnh ngôn ngữ], [RobustGER],
+  [Đánh giá hội thoại], [Who Spoke What When?],
+)
+#text(size: 12pt)[Lựa chọn theo mức độ liên quan, cơ chế và giá trị bằng chứng; không xếp hạng phương pháp.]
 
 == Lọc âm có thể làm tăng lỗi nhận dạng
 
@@ -74,6 +89,14 @@
 #fig-caption[Li và cộng sự (2026), Bảng 1 · CHiME-4 test-real, kênh 5 · Whisper-large · Oracle dùng bản chép tham chiếu.]
 
 #text(size: 14pt)[*CleanMel:* đưa Mel phục hồi trực tiếp vào E-Branchformer giảm WER từ 13,1% xuống 7,7% trên CHiME-4 test-real (Shao và cộng sự, 2025, Bảng VI). Hai kết quả thuộc hai giao thức riêng.]
+
+== Nhiều người nói: tách luồng hoặc điều kiện hóa ASR
+
+#align(center)[
+  #image("../report/figures/multi-talker.svg", width: 100%, height: 190pt, fit: "contain")
+]
+#text(size: 14pt)[PixIT: cpWER 38,3% → 31,7% trên AMI-SDM với cùng Whisper large-v2. Ghép đúng người vẫn là một phần của bài toán.]
+#fig-caption[PixIT (2024), Bảng 2; SSA (2025). Số liệu do tác giả công bố.]
 
 == Tiếng Việt: tăng cường dữ liệu giúp giảm lỗi trên VIVOS-noise
 

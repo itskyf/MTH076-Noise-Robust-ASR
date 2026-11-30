@@ -1,8 +1,37 @@
 = Tổng quan nghiên cứu quốc tế
 
-Sáu nhóm cơ chế trong @pipeline phân biệt vị trí và mục tiêu can thiệp. Một frontend học cùng tiêu chí ASR
-vẫn thuộc nhóm phục hồi; một router chọn trọng số đã học khác với thích nghi cập nhật mô hình
-theo dữ liệu đích. Các phương pháp có thể kết hợp trong cùng hệ thống. @meetsurvey @meetreview @masuyama @ssa
+== Phạm vi và lựa chọn công trình
+
+Tổng quan tập trung vào các nghiên cứu về nhiễu môi trường, vang phòng và tiếng nói cạnh tranh
+trong ASR. Nhóm khảo sát các công bố giai đoạn 2024–tháng 11/2026 qua cơ sở dữ liệu học thuật, kỷ yếu hội nghị,
+trang nhà xuất bản và danh mục tài liệu liên quan; các công trình nền tảng được dùng để giải thích
+cơ chế và thước đo. Đây là tổng quan theo chủ đề, không phải tìm kiếm hệ thống toàn bộ công bố.
+
+Nhóm lựa chọn 11 công trình để phân tích sâu hơn dựa trên mức độ liên quan đến bài toán,
+sự khác biệt về cơ chế và giá trị của bằng chứng hoặc tài nguyên đánh giá. Công bố gần đây,
+uy tín của nơi xuất bản và khả năng tiếp cận bài báo, mã nguồn, checkpoint là các yếu tố
+được xem xét. Không yêu cầu mọi công trình phải có mã nguồn công khai.
+@focus-works phân biệt phương pháp ASR, tài nguyên phục hồi và công trình đánh giá.
+
+#figure(
+  table(
+    columns: (1.45fr, 2.55fr, 1.25fr),
+    table.header([Chủ đề], [Công trình trọng tâm], [Vai trò]),
+    [Phục hồi một luồng], [Decoupled Monaural Robust ASR @monodecouple; CleanMel @cleanmel;
+      Conf-OA @conf], [Phương pháp],
+    [Phục hồi và sinh âm thanh], [ClearerVoice-Studio @clearer; UniSE @unise; QuarkAudio @quark],
+      [UniSE: phương pháp phục hồi; ClearerVoice-Studio và QuarkAudio: tài nguyên],
+    [Nhiều người nói], [PixIT @pixit; Elevating Robust Multi-Talker ASR @multidecouple; SSA @ssa],
+      [Phương pháp],
+    [Hiệu chỉnh ngôn ngữ], [RobustGER @robustger], [Phương pháp],
+    [Đánh giá hội thoại], [Who Spoke What When? @who], [Thước đo],
+  ),
+  caption: [Mười một công trình được lựa chọn để phân tích trọng tâm; thứ tự theo chủ đề, không phải xếp hạng.],
+) <focus-works>
+
+Sáu nhóm trong @pipeline tổ chức tổng quan theo vị trí và mục tiêu can thiệp.
+Các công trình bổ trợ, trong đó có Mega-ASR về huấn luyện và định tuyến, giúp làm rõ
+những cơ chế ngoài phạm vi phân tích trọng tâm.
 
 == Phục hồi âm học cho một luồng lời nói
 
@@ -17,19 +46,13 @@ không dùng frontend (Bảng 4). Trên WSJ có nhiễu và vang, WER ARN–STOI
 khi chuyển từ nhóm thời gian vang 0,2–0,4 s sang 0,8–1,0 s (Bảng 3).
 Lợi ích của kiến trúc tách rời phụ thuộc chất lượng phục hồi và độ tương hợp giữa hai khối. @monodecouple
 
-VINP ước lượng tiếng nói và đáp ứng phòng bằng prior học từ tiếng không vang; beamforming dùng
-thông tin nhiều micro; SuperM2M kết hợp dữ liệu mô phỏng có nguồn đích với tái tạo hỗn hợp trên
-bản thu thật. Ba hướng lần lượt xử lý vang, thông tin không gian và thiếu nguồn sạch tham chiếu.
-@vinp @beamform @superm2m
-
 === Phục hồi đặc trưng và kiểm soát tác hại của frontend
 
-CleanMel dự đoán log-Mel hoặc mặt nạ tỷ số Mel từ biến đổi Fourier thời gian ngắn (STFT). Mạng học cấu trúc thời gian trong từng
+CleanMel dự đoán log-Mel hoặc mặt nạ tỷ số Mel từ STFT. Mạng học cấu trúc thời gian trong từng
 dải và quan hệ giữa các dải. Trên CHiME-4 một kênh, cùng E-Branchformer, CleanMel-L-mask giảm WER
 test-real từ 13,1% xuống 7,7% (Bảng VI). Bảng VIII cho thấy vocoder có thể tăng lỗi so với
 đưa đặc trưng trực tiếp. Ưu điểm là tránh bước tái tạo waveform; giới hạn là phải khớp giao diện
-đặc trưng của ASR. Biến đổi latent bằng flow matching cũng phụ thuộc backbone và thêm bước tích phân.
-#link("https://github.com/Audio-WestlakeU/CleanMel/tree/asr_infer")[Mã CleanMel]. @cleanmel @latent
+đặc trưng của ASR. #link("https://github.com/Audio-WestlakeU/CleanMel/tree/asr_infer")[Mã CleanMel]. @cleanmel
 
 Conf-OA (confidence-guided observation addition) giữ lại thông tin từ tín hiệu thô bằng cách trộn
 nó với tín hiệu đã phục hồi. ASR cố định ước lượng độ tin cậy cho hai đầu vào, sau đó giải mã
@@ -80,21 +103,20 @@ Khi suy luận, diarization giúp nối luồng cục bộ thành luồng theo n
 Trên AMI-SDM test, cùng Whisper large-v2, cpWER (WER tối thiểu sau hoán vị các luồng theo người) giảm từ 38,3% (chép âm gốc, gán người bằng
 pyannote 3.1) xuống 35,7% (diarization PixIT) và 31,7% (ASR trên luồng PixIT; Bảng 2).
 Nhãn hoạt động, chất lượng ghép định danh và rò tiếng giữa các luồng là các giới hạn.
-#link("https://github.com/joonaskalda/PixIT")[Mã PixIT]. @pit @pixit
+#link("https://github.com/joonaskalda/PixIT")[Mã PixIT]. @pixit
 
 Yang và cộng sự khảo sát thiết kế tách rời cho nhiều người. Trên Libri2Mix, cùng tuyến tách,
 backend học nguồn sạch đạt 5,1% WER, backend phụ thuộc nhiễu đạt 4,9% (Bảng 1).
 Trên SMS-WSJ một kênh, TF-CrossNet đạt SI-SDR (tỷ số tín hiệu trên méo bất biến theo hệ số khuếch đại) 19,2 dB và WER 8,13%, còn TF-GridNet hai tầng
 đạt 18,4 dB và 7,91% (Bảng 2): thứ tự theo chất lượng tín hiệu không trùng thứ tự theo WER.
-Huấn luyện chung separator với tiêu chí ASR có thể giảm sai lệch mục tiêu, nhưng làm phụ thuộc
-backend hơn. @multidecouple @masuyama
+Kết quả này cho thấy chất lượng tách và độ chính xác nhận dạng cần được đánh giá riêng. @multidecouple
 
-Serialized output training (SOT) biểu diễn nhiều phát ngôn bằng chuỗi có dấu chuyển người. Phương pháp SSA đưa mặt nạ hoạt động người
+Self-speaker adaptation (SSA) đưa mặt nạ hoạt động người
 đích vào encoder, tạo các lượt nhận dạng dùng chung trọng số thay vì khôi phục từng waveform.
 Trên CH109 thực, SSA đạt cpWER 26,21% so với 27,38% của diarization–ASR dùng cùng diarizer,
 ở cấu hình độ trễ 1.120 ms (Bảng 5). Ưu điểm là hỗ trợ streaming; giới hạn là phụ thuộc dự đoán
 hoạt động, số người và chi phí theo số luồng.
-#link("https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1")[Checkpoint NeMo]. @sot @ssa
+#link("https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1")[Checkpoint NeMo]. @ssa
 
 Tawara và cộng sự bổ sung đánh giá ngữ nghĩa và phân rã lỗi theo vùng nói chồng.
 Trên Mixer-6 một kênh, DiCoW và VibeVoice lần lượt đạt tcpWER 14,7% và 16,3%, nhưng tcpSemER
@@ -105,47 +127,19 @@ chứ không phải phương pháp phục hồi âm học.
 
 == Huấn luyện bộ nhận dạng bền vững
 
-SpecAugment che vùng thời gian–tần số, còn pha nhiễu và chập RIR tạo suy giảm ở waveform.
-WavLM và R-Spin dùng biến đổi để học biểu diễn ổn định hơn. @specaugment @wavlm @rspin
+Huấn luyện bền vững thay đổi phân phối dữ liệu hoặc mục tiêu học để giảm độ nhạy của
+recognizer với nhiễu. HuBERT-VIC kéo biểu diễn của cặp sạch–nhiễu lại gần nhau, đồng thời
+hạn chế co cụm và dư thừa. DASH so khớp phân phối prototype giữa các tầng encoder.
+Hai hướng minh họa học biểu diễn nhất quán; hiệu quả còn phụ thuộc vào nhiễu đã gặp khi học
+và điều kiện kiểm thử. @vic @dash
 
-HuBERT-VIC dùng teacher nhận tiếng sạch và student nhận cùng câu có nhiễu. Mục tiêu gồm
-invariance (kéo biểu diễn tương ứng gần nhau), variance và covariance (hạn chế co cụm và dư thừa).
-Trên LibriSpeech pha MUSAN ở bốn mức SNR 0–15 dB, với cùng LM 4-gram, WER trung bình test-clean
-pha nhiễu giảm từ 7,3% xuống 5,6% so với HuBERT tiền huấn luyện có nhiễu (Bảng 1).
-DASH dùng teacher cập nhật trung bình trượt và so khớp phân phối prototype qua các tầng;
-WER trên test-clean pha babble 0 dB giảm từ 13,78% xuống 13,11% so với tinh chỉnh nhiễu đơn thuần
-(Bảng 1). Hai giao thức khác nhau; khả năng tổng quát cần được đo trên điều kiện giữ riêng. @vic @dash
-
-=== Mega-ASR: suy giảm kết hợp và định tuyến
-
-Mega-ASR khởi tạo từ Qwen3-ASR-1.7B, mô phỏng bảy nhóm suy giảm đơn và kết hợp.
-A2S-SFT (Acoustic-to-Semantic Progressive Supervised Fine-Tuning) huấn luyện từ encoder và khối
-căn chỉnh đến mô hình ngôn ngữ lớn rồi tinh chỉnh chung. DG-WGPO (Dual-Granularity WER-Gated Policy
-Optimization) điều chỉnh thưởng mức token và câu theo WER trong huấn luyện.
-Khi suy luận, router phân loại âm thanh để chọn mô hình gốc hoặc bật adapter LoRA (low-rank adaptation);
-ngưỡng mặc định trong mã là 0,5. @megaasr @megacode
-
-@mega-routing đối chiếu mô hình gốc, luôn bật adapter và định tuyến trên từng tập kiểm thử.
-
-#figure(
-  table(
-    columns: (1.85fr, 1fr, 1fr, 1fr),
-    align: (left, right, right, right),
-    table.header([Điều kiện], [Qwen3-ASR], [Luôn LoRA], [Router]),
-    [LibriSpeech test-clean], [1,62], [1,78], [1,63],
-    [NOIZEUS 0 dB], [23,97], [19,80], [19,80],
-    [NOIZEUS trung bình], [—], [7,52], [7,90],
-  ),
-  caption: [WER (%) trong Bảng 2 và 3 của @megaasr. Dấu gạch chỉ giá trị không trích ở đây.
-    Các hàng thuộc các điều kiện kiểm thử khác nhau.],
-) <mega-routing>
-
-Router giúp tránh một phần suy giảm trên âm sạch, nhưng có thể bỏ lỡ lợi ích của LoRA.
-Bài báo tập trung tiếng Anh và tiếng Quan thoại; cần đánh giá khi chuyển ngôn ngữ.
-Mã suy luận và A2S-SFT đã được phát hành; khả năng tái lập huấn luyện còn hạn chế vì phần DG-WGPO
-chưa đầy đủ và ngưỡng WER trong phần phương pháp khác phụ lục (30% và 50%).
-Bản dữ liệu công khai gồm 645.925 mẫu, trong khi bài báo mô tả quy trình dựng 2,4 triệu clip.
-#link("https://arxiv.org/abs/2605.19833v1")[Báo cáo kỹ thuật]. @megaasr @megacode @voicestrain
+Mega-ASR mở rộng mô phỏng suy giảm âm học kết hợp, huấn luyện theo giai đoạn và tối ưu theo
+WER. Khi suy luận, bộ phân loại môi trường chọn Qwen3-ASR gốc hoặc adapter LoRA
+(low-rank adaptation). Trên LibriSpeech test-clean, WER của mô hình gốc, luôn bật LoRA
+và định tuyến lần lượt là 1,62%, 1,78% và 1,63%; trên NOIZEUS 0 dB là 23,97%, 19,80%
+và 19,80% (Bảng 2–3). Định tuyến có thể hạn chế suy giảm trên âm sạch, nhưng phụ thuộc
+khả năng chọn trọng số phù hợp. Bằng chứng của báo cáo kỹ thuật tập trung vào tiếng Anh
+và tiếng Quan thoại. @megaasr
 
 == Thích nghi với miền triển khai
 
@@ -164,10 +158,10 @@ Trên CHiME-4 test-real, Bảng 1 ghi WER 12,6% cho Whisper 1-best, 12,2% cho LM
 cho GER và 5,6% cho RobustGER. N-best oracle 10,5% là đối chứng chọn một câu có sẵn, nên
 bộ sinh có thể vượt mốc này. Phương pháp phụ thuộc chất lượng ứng viên và dữ liệu tinh chỉnh;
 cần kiểm tra sửa sai tên riêng, số và phủ định khi chuyển miền hoặc ngôn ngữ.
-#link("https://github.com/YUCHEN005/RobustGER")[Mã và dữ liệu]. @hyporadise @robustger
+#link("https://github.com/YUCHEN005/RobustGER")[Mã và dữ liệu]. @robustger
 
 == Âm thanh, hình ảnh và cảm biến bổ trợ
 
-AV-HuBERT và CAV2vec tận dụng chuyển động môi khi âm thanh bị che; mảng micro cung cấp
+CAV2vec tận dụng chuyển động môi khi âm thanh bị che; mảng micro cung cấp
 thông tin không gian để lọc và chọn nguồn. Những hướng này cần thêm dữ liệu cảm biến,
-đồng bộ và đối chứng khi thiếu kênh hoặc hình ảnh. @avhubert @cav @avb @beamform @meetreview
+đồng bộ và đối chứng khi thiếu kênh hoặc hình ảnh. @cav @beamform

@@ -4,14 +4,14 @@
   table(
     columns: (2.25fr, 1.3fr, 1.7fr),
     table.header([Công trình], [Hội nghị], [Xếp hạng]),
-    [ClearerVoice-Studio, SSA, HuBERT-VIC @clearer @ssa @vic], [Interspeech 2025],
+    [ClearerVoice-Studio, SSA @clearer @ssa], [Interspeech 2025],
     [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A]],
     [Conf-OA, UniSE, Who Spoke What When? @conf @unise @who], [Interspeech 2026],
     [#link("https://portal.core.edu.au/conf-ranks/494/")[ICORE2026 A]],
     [RobustGER @robustger], [ICLR 2024],
     [#link("https://portal.core.edu.au/conf-ranks/2273/")[ICORE2026 A\*]],
   ),
-  caption: [Các công trình trong kỷ yếu hội nghị và xếp hạng tương ứng theo ICORE 2026.],
+  caption: [Sáu công trình trọng tâm trong kỷ yếu hội nghị có xếp hạng xác định theo ICORE 2026.],
 ) <venues>
 
 CleanMel xuất bản trên IEEE Transactions on Audio, Speech, and Language Processing

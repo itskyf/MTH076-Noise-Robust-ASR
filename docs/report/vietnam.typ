@@ -1,9 +1,8 @@
 = Nghiên cứu và tài nguyên tại Việt Nam
 
-Khảo sát trong nước tập trung vào nghiên cứu ASR trong điều kiện âm học bất lợi và các tài nguyên tiếng Việt.
-PhoWhisper (VinAI) và PhoASR (Qualcomm AI Research tại Việt Nam) là công trình tiếng Việt;
-VietASR do nhóm Shanghai Jiao Tong University và Tencent AI Lab thực hiện, tập trung hiệu quả
-sử dụng nhãn. @phowhisper @phoasr @vietasr
+Các nghiên cứu trong nước được xét theo mức độ liên quan đến điều kiện âm học bất lợi.
+PhoWhisper (VinAI) và PhoASR (Qualcomm AI Research tại Việt Nam) cũng cung cấp tài nguyên ASR
+tiếng Việt để đối chiếu khả năng nhận dạng. @phowhisper @phoasr
 
 == Bằng chứng trực tiếp về điều kiện bất lợi
 
@@ -37,10 +36,8 @@ Các công trình liên quan còn tiếp cận bài toán ở cấp dữ liệu,
     columns: (1.2fr, 1.55fr, 1.8fr),
     table.header([Công trình], [Can thiệp hoặc dữ liệu], [Bằng chứng và giới hạn]),
     [PhoWhisper @phowhisper], [Pha ESC-50 vào một nửa dữ liệu tinh chỉnh], [WER benchmark chung; thiếu đối chứng cùng mô hình có/không nhiễu],
-    [Gia, Huỳnh, Hoàng @audiocharacter], [Chọn dữ liệu theo SNR, độ rõ và thuộc tính giọng], [Đánh giá chọn dữ liệu cho miền robot; toàn văn không khả dụng để đối chiếu giao thức],
-    [Trịnh Tấn Đạt và cộng sự @surgery], [ASR với nhiễu phòng mổ], [Tiền lệ thực địa; bằng chứng ở cấp tóm tắt],
-    [MVDR-GCN @mvdrgcn], [Beamforming mảng tám micro], [PESQ 2,260 so với 2,129; SI-SDR 12,270 so với 13,118 dB; chưa đo ASR],
-    [ViASR @viasr @vimd], [Video tiếng Việt; 1.388/4.276 đoạn có nhiễu, nhạc hoặc vang], [WER/CER chung; chưa xác minh link tải audio và bản chép],
+    [Gia, Huỳnh, Hoàng @audiocharacter], [Chọn dữ liệu theo thuộc tính âm học và giọng nói], [Đánh giá khớp miền robot; chưa đủ thông tin toàn văn để đối chiếu giao thức],
+    [ViASR @viasr], [Video tiếng Việt; 1.388/4.276 đoạn có nhiễu, nhạc hoặc vang], [WER/CER chung; không phân tầng theo loại hoặc mức nhiễu],
     [ViSQA @visqa], [Thêm nhiễu và hiệu ứng âm học vào kiểm thử], [Đo WER và lan truyền lỗi đến hỏi đáp; tác vụ chính là hỏi đáp],
   ),
   caption: [Các dạng bằng chứng trực tiếp và liên quan. Mỗi kết quả thuộc giao thức riêng.],
@@ -48,31 +45,16 @@ Các công trình liên quan còn tiếp cận bài toán ở cấp dữ liệu,
 
 == Tài nguyên nhận dạng và đánh giá
 
-PhoASR chuẩn hóa và lọc 11 nguồn, phục hồi định dạng văn bản rồi forced alignment để tạo timestamp.
-Bản tinh lọc có 502,67 giờ, gồm 15,37 giờ kiểm thử; bản huấn luyện mở rộng khoảng 3.100 giờ.
-@phoasr-table cho thấy quy ước chấm có ảnh hưởng lớn đến WER. Đây là benchmark ASR chung,
-không có đối chứng phân tầng theo SNR hoặc vang. Hai biến thể PhoASR có lịch tinh chỉnh khác nhau;
-checkpoint công khai dùng 3.000 giờ thay vì 3.100 giờ do cấp phép. @phoasr
+PhoASR tổng hợp và lọc dữ liệu tiếng Việt, phục hồi định dạng văn bản và căn chỉnh timestamp.
+Bảng 6 của bài báo cho thấy trên tập kiểm thử tinh lọc, PhoASR-whisper-small-3100h đạt
+11,70% WER giữ định dạng và 8,20% WER sau chuẩn hóa; PhoWhisper-small lần lượt đạt
+33,90% và 8,97%. Các số liệu phản ánh hiệu năng ASR tổng quát và quy ước chấm,
+không phải bằng chứng về độ bền theo SNR hoặc vang. Checkpoint PhoASR công khai dùng
+3.000 giờ thay vì 3.100 giờ do điều kiện cấp phép. @phoasr
 
-#figure(
-  table(
-    columns: (2.4fr, 1fr, 1fr),
-    align: (left, right, right),
-    table.header([Mô hình], [O-WER (%)], [N-WER (%)]),
-    [Whisper-small gốc], [70,16], [64,07],
-    [PhoWhisper-small], [33,90], [8,97],
-    [ChunkFormer-large-vi], [32,43], [*6,89*],
-    [PhoASR-whisper-small-469h], [12,46], [8,69],
-    [PhoASR-whisper-small-3100h], [*11,70*], [8,20],
-  ),
-  caption: [PhoASR test tinh lọc, Bảng 6 của @phoasr. O-WER giữ viết hoa/dấu câu;
-    N-WER chấm sau chuẩn hóa. Đậm là thấp nhất mỗi cột.],
-) <phoasr-table>
-
-VIVOS là tiếng đọc thu yên tĩnh, phù hợp dựng cặp sạch–nhiễu. Common Voice, VLSP, G-Group và
-GigaSpeech 2 bổ sung miền dữ liệu khác; cần kiểm tra trùng split với dữ liệu huấn luyện
-PhoWhisper/PhoASR và điều khoản truy cập (xem @data-resources).
-@vivos @vlsp @ggroup @gigaspeech2 @phowhisper @phoasr
+VIVOS gồm tiếng đọc thu trong môi trường yên tĩnh, có thể làm nguồn cho đối chứng sạch–nhiễu.
+Khi dùng checkpoint tiếng Việt, cần kiểm tra sự trùng lặp dữ liệu kiểm thử với dữ liệu huấn luyện.
+@vivos @phowhisper @phoasr
 
 Trong phạm vi công trình khảo sát, bằng chứng tiếng Việt tập trung vào tăng cường huấn luyện và
 khớp miền. Các đối chứng có kiểm soát trên recognizer hiện đại, qua nhiều mức và loại suy giảm, còn ít
