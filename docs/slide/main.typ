@@ -78,13 +78,24 @@
   ratio: (1.5fr, 1fr),
 )
 
-== 1 · Cùng một câu nói có thể hỏng theo ba cách
+== 1 · Nhiễu là mọi thứ micro thu được ngoài lời cần chép
 
-#align(center)[
-  #image("../assets/acoustic-conditions.png", width: 100%, height: 250pt, fit: "contain",
-    alt: "Bốn phổ của cùng câu đọc khi sạch, pha tạp âm, thêm vang và thêm người nói.")
-]
-#text(size: 15pt)[Tạp âm che lời nói, vang làm nhòe ranh giới âm, còn người nói khác mang lời "thật" nhưng sai người.]
+#grid(columns: (auto, 1fr), column-gutter: 18pt, align: horizon,
+  text(size: 16pt)[$ y = underbrace(h * s, "vang") + underbrace(sum_k g_k * v_k, "người nói khác") + underbrace(n, "tạp âm") $],
+  text(size: 14pt)[$y$: tín hiệu micro thu được \ $s$: lời sạch của người nói đích \ $*$: phép tích chập],
+)
+#split(
+  image("../assets/acoustic-conditions.png", width: 100%,
+    alt: "Bốn phổ của cùng câu đọc khi sạch, pha tạp âm, thêm vang và thêm người nói."),
+  text(size: 14pt)[
+    *Tạp âm* $n$: quạt, xe, nhạc, quán ồn; cộng thẳng vào lời nói và che mất âm. Đo bằng SNR.
+    #v(4pt)
+    *Vang* $h$: phản xạ trễ của chính lời nói, làm nhòe ranh giới âm. Đo bằng RT60.
+    #v(4pt)
+    *Người nói khác* $v_k$: lời rõ, cùng dải phổ; dễ chép đúng nhưng gán nhầm người. Đo bằng SIR.
+  ],
+  ratio: (1.75fr, 1fr),
+)
 
 == 1 · Sáu hướng nghiên cứu về ASR bền với nhiễu
 
