@@ -63,7 +63,7 @@
       - Nhưng SE được tối ưu để *nghe rõ*, không phải để *chép đúng*.
     ]
     #v(8pt)
-    #box-note[#text(size: 16pt)[*Câu hỏi:* vì sao SE có thể làm ASR sai nhiều hơn, và cộng lại một phần tín hiệu gốc giúp hạn chế điều đó được đến đâu?]]
+    #box-note[#text(size: 16pt)[*Câu hỏi:* vì sao SE có thể làm ASR sai nhiều hơn, cộng lại một phần tín hiệu gốc giúp đến đâu, và chọn trọng số theo từng câu bằng confidence có hơn một trọng số cố định không?]]
   ],
   [
     #text(size: 16pt)[
@@ -88,18 +88,28 @@
 
 == 1 · Sáu hướng nghiên cứu về ASR bền với nhiễu
 
-#grid(columns: (1fr, 1fr, 1fr), column-gutter: 10pt, row-gutter: 10pt,
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(1) Phục hồi tín hiệu] \ #text(size: 13pt)[Decoupled, CleanMel, OA/Conf-OA] \ #text(size: 12.5pt, fill: rgb("#555555"))[Dùng lại ASR có sẵn; có thể sinh artifact]],
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(2) Tách người nói] \ #text(size: 13pt)[PixIT, SSA] \ #text(size: 12.5pt, fill: rgb("#555555"))[Bản chép theo từng người; khó ghép luồng]],
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(3) Huấn luyện bền vững] \ #text(size: 13pt)[HuBERT-VIC, Mega-ASR] \ #text(size: 12.5pt, fill: rgb("#555555"))[Không tốn thêm lúc chạy; phải huấn luyện lại]],
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(4) Thích nghi miền] \ #text(size: 13pt)[DSUTA] \ #text(size: 12.5pt, fill: rgb("#555555"))[Dùng dữ liệu đích không nhãn; dễ tích lũy lỗi]],
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(5) Sửa lỗi bằng mô hình ngôn ngữ] \ #text(size: 13pt)[RobustGER] \ #text(size: 12.5pt, fill: rgb("#555555"))[Tận dụng N-best; cần thêm LLM]],
-  block(fill: rgb("#f6ecd9"), inset: 8pt, radius: 4pt, width: 100%, height: 92pt)[#text(size: 15pt, weight: "semibold")[(6) Hình ảnh, nhiều micro] \ #text(size: 13pt)[CAV2vec, beamforming] \ #text(size: 12.5pt, fill: rgb("#555555"))[Thêm thông tin; cần thiết bị, đồng bộ]],
+#align(center)[
+  #image("../report/figures/asr-interventions.svg", width: 70%,
+    alt: "Sơ đồ vị trí can thiệp của sáu hướng nghiên cứu trong chuỗi nhận dạng tiếng nói.")
+]
+#grid(columns: (1fr, 1fr, 1fr), column-gutter: 14pt, row-gutter: 14pt,
+  text(size: 13pt)[*(1) Phục hồi tín hiệu* \
+  Decoupled, CleanMel, OA/Conf-OA],
+  text(size: 13pt)[*(2) Nhiều người nói* \
+  PixIT, SSA],
+  text(size: 13pt)[*(3) Huấn luyện bền vững* \
+  HuBERT-VIC, Mega-ASR],
+  text(size: 13pt)[*(4) Thích nghi miền* \
+  DSUTA],
+  text(size: 13pt)[*(5) Sửa lỗi bằng mô hình ngôn ngữ* \
+  RobustGER],
+  text(size: 13pt)[*(6) Hình ảnh, nhiều micro* \
+  CAV2vec, beamforming],
 )
-#v(8pt)
-#box-note[#text(size: 15pt)[Điểm chung: *chỉ số tín hiệu tốt hơn không bảo đảm bản chép đúng hơn.* Nhóm đào sâu hướng (1).]]
+#v(4pt)
+#box-note[#text(size: 14pt)[Điểm chung: *chỉ số tín hiệu tốt hơn không bảo đảm bản chép đúng hơn.* Nhóm đào sâu *OA/Conf-OA* (hướng 1): dùng lại SE và ASR có sẵn, không huấn luyện thêm, nên đối chứng được chặt.]]
 
-== 1 · Tiếng Việt: chưa ai đo ảnh hưởng của SE
+== 1 · Tiếng Việt: chưa có phép đo SE có kiểm soát
 
 #split(
   [
@@ -116,7 +126,7 @@
     #text(size: 15pt)[
       - PhoWhisper, PhoASR: mô hình mạnh, nhưng chỉ đo WER chung.
       - ViSQA, ViASR: có nhiễu, nhưng không tách kết quả theo mức nhiễu.
-      - *Chưa ai đo* bộ tăng cường ảnh hưởng thế nào đến ASR tiếng Việt, nên nhóm kiểm tra trên VIVOS.
+      - *Chưa thấy phép đo có kiểm soát* về ảnh hưởng của bộ tăng cường lên ASR tiếng Việt, nên nhóm kiểm tra trên VIVOS.
     ]
   ],
 )
@@ -131,12 +141,13 @@
   ))
   #legend((([Tín hiệu gốc], c-raw), ([Sau tăng cường], c-enh)))
 ]
-#text(size: 15pt)[Sau tăng cường, Whisper-large-v3 sai *nhiều hơn* ở nhiễu trắng, *ít hơn* ở hai loại nhiễu môi trường. wav2vec2 (kém bền hơn) được lợi ở mọi điều kiện.]
+#text(size: 15pt)[Sau tăng cường, Whisper-large-v3 sai *nhiều hơn* ở nhiễu trắng (+7,32 pp), *ít hơn* ở WHAM! (−1,84 pp); với MS-SNSD, WER giảm nhưng KTC còn chứa 0. wav2vec2 (kém bền hơn) được lợi ở cả sáu điều kiện nhiễu.]
 #fig-caption[WER (%) · Whisper-large-v3 · SNR 0 dB · Speech Robust Bench, 108 câu test của 27 người nói · bộ tăng cường MossFormerGAN]
 
 == 2 · Thử cộng lại một phần tín hiệu gốc
 
-#v(6pt)
+#text(size: 15pt)[Giữ nguyên bộ tăng cường và ASR có sẵn; chỉ chọn tín hiệu đưa vào ASR sao cho *bản chép ít lỗi nhất*, không phải nghe sạch nhất.]
+#v(2pt)
 #flow((
   [Tín hiệu gốc $y$],
   [Tăng cường \ $hat(x) = "SE"(y)$],
@@ -145,13 +156,13 @@
 ), size: 16pt)
 #v(14pt)
 #split(
-  [#box-note[#text(size: 16pt)[*OA cố định* \ Chọn một $w$ trên tập dev, dùng cho mọi câu. \ 1 lần nhận dạng.]]],
+  [#box-note[#text(size: 16pt)[*OA cố định* \ Chọn một $w$ trên tập dev (người nói riêng, có nhãn), dùng cho mọi câu ở test. \ 1 lần nhận dạng.]]],
   [#box-note(fill: rgb("#ece6fb"))[#text(size: 16pt)[*Conf-OA* \ Chạy ASR trên $y$ và $hat(x)$, lấy độ tin cậy để chọn $w$ riêng cho từng câu. \ 3 lần nhận dạng.]]],
 )
 #v(6pt)
 #text(size: 15pt)[$w = 1$: chỉ dùng tín hiệu gốc · $w = 0$: chỉ dùng tín hiệu đã tăng cường. Bảng 1–2 của bài Conf-OA không có đối chứng OA cố định chọn trên dev, nên chưa tách được hai phần lợi ích.]
 
-== 3 · Ba câu hỏi mà thí nghiệm cần trả lời
+== 3 · Thiết kế đối chứng và chia tập
 
 #text(size: 17pt)[
   + *Kết hợp có tốt hơn dùng riêng từng tín hiệu?* \ So sánh bốn phương án: tín hiệu gốc, tăng cường, OA cố định, Conf-OA.
@@ -159,9 +170,10 @@
   + *Kết hợp hay chọn hẳn một tín hiệu?* \ Chọn tín hiệu được ASR tin hơn; oracle dùng bản chép đúng để đo dư địa.
 ]
 #v(6pt)
-#box-note[#text(size: 14pt)[SRB tiếng Anh · 3 loại nhiễu × 10/0 dB + sạch · dev 13 / test 27 người nói · Whisper-large-v3, Whisper-small, wav2vec2 · không huấn luyện thêm · giữ nguyên $w$ khi chuyển sang VIVOS và CHiME-6]]
+#box-note[#text(size: 14pt)[SRB tiếng Anh · 3 loại nhiễu × 10/0 dB + sạch · Whisper-large-v3, Whisper-small, wav2vec2 \ Chọn $w$ trên dev (13 người nói) → chấm trên test (27 người nói khác)]]
+#fig-caption[WER = (thay thế + xóa + chèn) / số từ tham chiếu, gộp trên cả tập · pp = điểm phần trăm · KTC 95%: bootstrap theo người nói]
 
-== 3 · Kết hợp có lợi; confidence chưa giúp thêm
+== 3 · Kết hợp có lợi, Conf-OA chưa vượt ổn định
 
 #split(
   [
@@ -175,31 +187,38 @@
   ],
   [
     #text(size: 15pt)[
-      - *Câu 1:* OA cố định tốt hơn cả tín hiệu gốc lẫn tín hiệu tăng cường.
-      - *Câu 2:* Conf-OA − OA cố định = −0,04 pp [−0,16; +0,07], nên chưa thấy khác biệt. Với wav2vec2, Conf-OA tốt hơn đối chứng lưới thô nhưng kém đối chứng lưới mịn bổ sung sau.
-      - *Tiếng Việt (VIVOS):* OA cố định 14,27%, Conf-OA 13,80%; khác biệt này không còn khi tính theo CER hoặc đổi bộ giải mã.
+      - *OA cố định* giảm WER so với hai đầu vào ở cả hai mô hình Whisper.
+      - *Conf-OA* chưa cho chênh lệch rõ ở Whisper (large-v3: −0,04 pp [−0,16; +0,07]). Với wav2vec2, dấu của hiệu đổi khi mở lưới sau khi xem test.
+      - *Chi phí:* RTF 0,130 → 0,310 với Conf-OA (24 lượt dev VIVOS).
     ]
   ],
   ratio: (1fr, 1.15fr),
 )
+#text(size: 14pt)[OA cố định giữ trọng số từ SRB: VIVOS 16,30% → 14,27% lỗi token, CHiME-6 27,27% → 23,26% WER trên lượt nói đơn (so với tín hiệu gốc, xem #link(<slide-a3>)[A3] và #link(<slide-a5>)[A5]).]
 
-== 4 · Demo
+== 4 · Một câu VIVOS dưới hai loại nhiễu
 
-#align(center + horizon)[
-  #text(size: 40pt, weight: "semibold")[Demo]
+#text(size: 18pt)[
+  Mở tab A và chọn «Cùng một câu tiếng Việt (VIVOS)».
+
+  - *Nhiễu trắng:* nghe tín hiệu gốc và tín hiệu kết hợp, xem cụm «Chú bộ đội» trong bản chép.
+  - *Nhiễu điểm RIRS:* đổi điều kiện và xem phương án nào ít lỗi nhất.
 ]
 
-== 5 · Năng lượng cao: artifact hại hơn nhiễu dư
+#v(14pt)
+#box-note[#text(size: 15pt)[Phát lại âm thanh và bản chép đã lưu. #link(<slide-a6>)[Bản chép dự phòng A6].]]
+
+== 5 · Artifact gây nhiều lỗi hơn ở mức cao
 
 #split(
   [
     #text(size: 15pt)[
       Tách đầu ra tăng cường thành ba phần:
-      - $t$: phần lời nói đích
+      - $t$: thành phần đích theo phép chiếu
       - $N$: nhiễu còn sót
       - $A$: artifact do xử lý
 
-      Giữ $t$, thêm lại riêng $N$ hoặc $A$ *ở cùng năng lượng*, rồi nhận dạng.
+      Giữ $t$, thêm riêng $N$ hoặc $A$ ở mức gốc. Sau đó cân bằng năng lượng để so sánh tác động.
 
       Khi kết hợp với tín hiệu gốc, artifact giảm đi nhưng nhiễu quay lại.
     ]
@@ -210,9 +229,9 @@
   ],
   ratio: (1fr, 1.55fr),
 )
-#text(size: 14pt)[Ở mức năng lượng thấp, hai thành phần chưa thấy khác biệt; với nhiễu điểm trên VIVOS, chênh lệch cũng chưa rõ.]
+#text(size: 14pt)[Ở mức của nhiễu dư trên SRB, chênh lệch chưa rõ. Ở mức của artifact trên VIVOS nhiễu điểm, KTC cũng chứa 0.]
 
-== 5 · Confidence của đầu vào chưa đủ để chọn trọng số
+== 5 · Xếp hạng đầu vào chưa đủ để chọn trọng số
 
 #split(
   [
@@ -226,37 +245,37 @@
   ],
   [
     #text(size: 15pt)[
-      - Hai điểm tin cậy thường gần nhau nên $w$ dồn quanh 0,5, gần như OA cố định.
-      - Ở gần nửa số lượt, hai đầu vào sai ngang nhau nhưng tín hiệu kết hợp vẫn tốt hơn, điều mà confidence của đầu vào không báo trước được.
-      - Nếu chọn đúng trọng số cho từng câu thì còn dư địa khoảng 3 pp.
+      - Confidence xếp hạng được hai đầu vào ở các lượt khác số lỗi (AUROC 0,75 trên test SRB có nhiễu).
+      - Khi hai đầu vào cùng số lỗi, OA cố định vẫn có thể giúp (WER gộp 3,78% → 3,31% trên nhóm hòa ở 0 dB).
+      - Oracle trên các trọng số đã giải mã cho thấy dư địa khoảng 3 pp.
     ]
   ],
   ratio: (1.15fr, 1fr),
 )
 
-== 5 · Đề xuất: ước lượng lỗi rồi chọn trọng số
+== 5 · Đề xuất chọn trọng số theo lỗi ước lượng
 
 #v(10pt)
 #flow((
-  [3 trọng số quanh $w$ cố định],
-  [Nhận dạng từng tín hiệu kết hợp],
-  [Ước lượng WER từ bản chép và thống kê giải mã],
-  [Lợi ích vượt ngưỡng thì đổi, không thì giữ $w$ cố định],
+  [Gốc + tăng cường \ Kết hợp tại $w_0$ và $w_0 plus.minus "0,25"$],
+  [Giải mã từng ứng viên],
+  [Dự đoán WER từ bản chép và thống kê giải mã],
+  [Đổi nếu lợi ích ước lượng vượt ngưỡng, còn lại giữ $w_0$],
 ))
 #v(14pt)
 #text(size: 15pt)[
-  - Cần nhãn để huấn luyện bộ ước lượng, nhưng lúc chạy không cần bản chép đúng. Tối đa 3 lần nhận dạng, bằng Conf-OA.
-  - Ý tưởng gần với hai hướng đã có: dự đoán trọng số từ đặc trưng âm học (Cui; Huang) và ước lượng WER không cần tham chiếu (e-WER, NoRefER).
+  - Huấn luyện bộ ước lượng và chọn ngưỡng trên hai tập có tham chiếu, tách người nói.
+  - Khi suy luận, cần tối đa ba lần ASR và điểm lỗi từ bộ ước lượng.
 ]
-#box-note[#text(size: 15pt)[*Bước tiếp theo:* So sánh với OA cố định, Conf-OA và oracle trên cùng tập trọng số ứng viên, dùng dữ liệu của những người nói ngoài tập huấn luyện.]]
+#box-note[#text(size: 15pt)[*Chưa đánh giá.* Trên người nói mới, so với OA cố định, Conf-OA và bộ chọn không ngưỡng. Đo dư địa bằng oracle trên đúng tập ứng viên.]]
 
 == Kết luận
 
 #text(size: 17pt)[
-  - *Tăng cường có thể làm ASR sai hơn*, tùy loại nhiễu và bộ nhận dạng; ở mức năng lượng cao, artifact là một nguyên nhân rõ.
-  - *Cộng lại tín hiệu gốc với trọng số cố định chọn trên dev* đã tốt hơn dùng riêng từng tín hiệu, và kết quả này vẫn giữ với tiếng Việt và bản thu thực.
+  - *Tăng cường có thể làm ASR sai hơn*. DSA cho thấy ảnh hưởng của artifact phụ thuộc mức năng lượng và loại nhiễu.
+  - *Trọng số cố định chọn trên dev* có lợi trên SRB (wav2vec2 cần lưới bổ sung). Xu hướng này cũng thấy trên VIVOS và các lượt nói đơn CHiME-6.
   - *Conf-OA chưa cho thấy lợi ích thêm nhất quán* so với trọng số cố định chọn tốt, mà lại tốn gấp ba lần số lần nhận dạng.
-  - Hướng tiếp theo: chọn trọng số theo lỗi của tín hiệu kết hợp, không theo độ tin cậy của đầu vào.
+  - Hướng tiếp theo là ước lượng lỗi của bản chép ứng viên để chọn trọng số.
 ]
 #fig-caption[Phạm vi: một bộ tăng cường chính, tiếng đọc với nhiễu cộng, 27 người nói test; VIVOS và CHiME-6 là kiểm tra chuyển điều kiện.]
 
@@ -265,17 +284,18 @@
 == Phụ lục: bằng chứng dự phòng
 
 #text(size: 16pt)[
-  - A1. Bảng ablation đầy đủ (ba bộ nhận dạng)
-  - A2. Đối chứng trọng số trung bình $overline(w)$ (hậu nghiệm)
-  - A3. VIVOS: kết quả và độ nhạy
-  - A4. DSA theo loại nhiễu
-  - A5. CHiME-6 và chi phí suy luận
-  - A6. Bản chép demo đã lưu (dự phòng khi Gradio lỗi)
-  - A7. Nhận dạng nhiều người nói
-  - A8. Ba hướng bổ trợ và nguồn chính
+  - #link(<slide-a1>)[A1. Bảng ablation đầy đủ (ba bộ nhận dạng)]
+  - #link(<slide-a2>)[A2. Đối chứng trọng số trung bình $overline(w)$]
+  - #link(<slide-a3>)[A3. VIVOS: kết quả và độ nhạy]
+  - #link(<slide-a4>)[A4. DSA theo loại nhiễu]
+  - #link(<slide-a5>)[A5. CHiME-6 và chi phí suy luận]
+  - #link(<slide-a6>)[A6. Bản chép demo đã lưu (dự phòng khi Gradio lỗi)]
+  - #link(<slide-a7>)[A7. Nhận dạng nhiều người nói]
+  - #link(<slide-a8>)[A8. Ba cách can thiệp vào tín hiệu trước ASR]
+  - #link(<slide-a9>)[A9. Ba hướng bổ trợ và nguồn chính]
 ]
 
-== A1. Ablation đầy đủ trên SRB test
+== A1. Ablation đầy đủ trên SRB test <slide-a1>
 
 #text(size: 15pt)[
 #table(
@@ -292,11 +312,11 @@
 ]
 #text(size: 14pt)[
   - WER (%) gộp 7 điều kiện gồm sạch; hiệu ghép cặp, KTC 95% theo người nói. $w$ luôn chọn trên dev.
-  - FRCRN (lưới mịn đặt trước, ba điều kiện 0 dB): +0,41 pp [−0,20; +1,01] với wav2vec2.
-  - Chọn hẳn một tín hiệu theo confidence kém OA cố định: +0,34 / +1,21 / +1,23 pp (large-v3 / small / wav2vec2).
+  - FRCRN, lưới mịn đặt trước, 0 dB: Conf-OA − cố định = +0,41 [−0,20; +1,01] pp với wav2vec2 và −0,07 [−0,21; +0,04] pp với Whisper-large-v3.
+  - Chọn hẳn một tín hiệu theo confidence (Conf-Switch) so với OA cố định: +0,34 [−0,39; +0,88] / +1,21 [0,54; 1,95] / +1,23 [0,77; 1,72] pp (large-v3 / small / wav2vec2).
 ]
 
-== A2. Đổi theo câu hay chỉ cần trọng số trung bình phù hợp?
+== A2. Đổi theo câu hay chỉ cần trọng số trung bình phù hợp? <slide-a2>
 
 #text(size: 15pt)[
 #table(
@@ -310,9 +330,9 @@
   [VIVOS test, Whisper-large-v3], [14,27], [13,85 (0,4875)], [13,80], [−0,05 [−0,43; +0,30]],
 )
 ]
-#text(size: 14pt)[Chẩn đoán hậu nghiệm, thí nghiệm bổ sung SRB 0 dB và VIVOS. wav2vec2: Conf-OA tốt hơn OA với $overline(w)$ nhưng kém OA cố định lưới mịn +1,11 pp [0,49; 1,76].]
+#text(size: 14pt)[Thí nghiệm bổ sung SRB 0 dB (đặt trước) và VIVOS (hậu nghiệm). wav2vec2: Conf-OA tốt hơn OA với $overline(w)$ nhưng kém OA cố định lưới mịn +1,11 pp [0,49; 1,76].]
 
-== A3. Kết quả trên VIVOS: 84 câu test, hai loại nhiễu 0 dB
+== A3. Kết quả trên VIVOS: 84 câu test, hai loại nhiễu 0 dB <slide-a3>
 
 #fig-text(
   [#image("../report/figures/vivos-transfer.png", width: 100%)],
@@ -322,20 +342,20 @@
       - Gốc 16,30 · tăng cường 18,07 · cố định 14,27 · Conf-OA 13,80 (%)
       - Conf − cố định: −0,47 pp [−0,88; −0,05]
       - CER: −0,02 pp [−0,23; +0,27]
-      - Bộ giải mã gốc OpenAI: −0,05 pp [−0,34; +0,20]
+      - Giải mã lại (OpenAI FP16, có timestamp): −0,05 pp [−0,34; +0,20]
       - RIRS là nhiễu điểm cộng trực tiếp, không phải vang.
     ]
   ],
 )
 
-== A4. Kết quả DSA theo từng loại nhiễu
+== A4. Kết quả DSA theo loại nhiễu <slide-a4>
 
 #align(center)[
   #image("../report/figures/dsa-exact.png", width: 92%, height: 270pt, fit: "contain")
 ]
-#text(size: 13pt)[Chênh lệch so với riêng thành phần đích (pp), KTC 95% theo người nói. SRB: 428 mẫu 0 dB không bão hòa, 40 người nói; VIVOS: 208 trường hợp, 19 người nói. Chẩn đoán dùng tham chiếu.]
+#text(size: 13pt)[Chênh lệch so với riêng thành phần đích (pp; VIVOS tính theo tỷ lệ lỗi token), KTC 95% theo người nói. SRB: 428 mẫu 0 dB không bão hòa, 40 người nói; VIVOS: 104 câu × 2 nhiễu = 208 lượt, 19 người nói (gồm dev). Chẩn đoán dùng tham chiếu.]
 
-== A5. Kết quả trên CHiME-6 và chi phí suy luận
+== A5. Kết quả trên CHiME-6 và chi phí suy luận <slide-a5>
 
 #split(
   [
@@ -354,11 +374,11 @@
         [Conf-OA], [3], [0,310], [1,17 s],
       )
     ]
-    #text(size: 12pt)[RTX PRO 5000 · 24 lượt dev VIVOS · tổng thời gian Conf-OA gấp 2,39×.]
+    #text(size: 12pt)[RTF = thời gian xử lý / thời lượng âm thanh, sau khi đã nạp mô hình · RTX PRO 5000 · 24 lượt dev VIVOS · tổng thời gian Conf-OA gấp 2,39×.]
   ],
 )
 
-== A6. Bản chép demo đã lưu
+== A6. Bản chép demo đã lưu <slide-a6>
 
 #text(size: 14pt)[VIVOS test, câu 14 token · Whisper-large-v3 · *kết quả suy luận đã lưu*]
 
@@ -377,15 +397,24 @@
 ]
 #text(size: 14pt)[Conf-OA: $w = "0,449"$ (trắng), $"0,465"$ (RIRS). Hai ca chọn để minh họa hai chiều; không đại diện cho toàn tập.]
 
-== A7. Nhận dạng nhiều người nói
+== A7. Nhận dạng nhiều người nói <slide-a7>
 
 #align(center)[
   #image("../report/figures/multi-talker.svg", width: 100%, height: 190pt, fit: "contain")
 ]
-#text(size: 14pt)[PixIT tách luồng rồi ghép theo người: cpWER 38,3% → 31,7% trên AMI-SDM (Whisper large-v2). SSA điều kiện hóa encoder theo hoạt động người đích: cpWER 26,21% so với 27,38% trên CH109.]
+#text(size: 14pt)[PixIT tách luồng rồi ghép theo người: cpWER 38,3% → 31,7% trên AMI-SDM (Whisper large-v2). SSA không tách waveform: điều kiện hóa encoder theo hoạt động từng người, cpWER 26,21% so với 27,38% trên CH109.]
 #fig-caption[Số liệu do tác giả công bố (PixIT, Bảng 2; SSA, Bảng 5).]
 
-== A8. Ba hướng bổ trợ và nguồn chính
+== A8. Ba cách can thiệp vào tín hiệu trước ASR <slide-a8>
+
+#align(center)[
+  #image("../report/figures/signal-representations.svg", width: 92%, height: 270pt, fit: "contain",
+    alt: "Ba hàng sơ đồ: tăng cường waveform, phục hồi log-Mel, cộng có trọng số waveform gốc với waveform đã tăng cường.")
+]
+#text(size: 14pt)[Cả ba giữ lại thông tin cho ASR nhưng đặt chi phí ở chỗ khác nhau: huấn luyện riêng bộ phục hồi (Decoupled), khớp giao diện đặc trưng của ASR (CleanMel), hay tính toán thêm lúc suy luận (OA).]
+#fig-caption[$y$: tín hiệu nhiễu · $hat(x)$: đầu ra bộ tăng cường · $z$: tín hiệu kết hợp. Hàng 1 theo Yang và cộng sự (2026); hàng 2 theo CleanMel (Shao và cộng sự, 2025); hàng 3 theo OA và Conf-OA.]
+
+== A9. Ba hướng bổ trợ và nguồn chính <slide-a9>
 
 #text(size: 13pt)[
 #table(
@@ -398,4 +427,4 @@
 )
 ]
 #text(size: 13pt)[
-  Nguồn chính: Ochiai và cộng sự, TASLP 2024 (OA cố định, OPD/DSA) · Iwamoto và cộng sự, Interspeech 2022 · Li và cộng sự, Interspeech 2026 (Conf-OA) · Speech Robust Bench, ICLR 2025.]
+  Nguồn chính: Ochiai và cộng sự, TASLP 2024 (OA cố định, phân tích OA) · Iwamoto và cộng sự, Interspeech 2022 (OPD/DSA) · Li và cộng sự, Interspeech 2026 (Conf-OA) · Speech Robust Bench, ICLR 2025.]

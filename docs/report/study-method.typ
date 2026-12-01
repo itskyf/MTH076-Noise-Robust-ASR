@@ -1,54 +1,66 @@
-= Phương pháp: kết hợp tín hiệu gốc và tín hiệu đã tăng cường <sec-method>
+= Phương pháp: cộng lại một phần tín hiệu gốc <sec-method>
 
-== OA kết hợp tín hiệu gốc và tín hiệu đã tăng cường ra sao?
+== Phát biểu bài toán <sec-problem>
 
-Gọi $y$ là tín hiệu thu có nhiễu và $hat(x) = "SE"(y)$ là đầu ra của bộ tăng cường. Bộ nhận dạng được giữ nguyên.
-Bộ tăng cường loại phần lớn nhiễu nhưng có thể để lại artifact; tín hiệu gốc thì ngược lại, không có artifact nhưng còn nguyên nhiễu.
-Vì vậy Observation Addition (OA) lấy tổng có trọng số của hai tín hiệu này @ochiai2024 @conf:
+Phần phân tích sâu xét trường hợp hẹp hơn bài toán chung ở @sec-survey[mục]: một kênh thu, một người nói đích và nhiễu cộng.
+Tín hiệu thu được mô hình hóa là
+
+$ y = s + n, $ <eq-signal>
+
+trong đó $s$ là tiếng nói sạch của người nói đích và $n$ là nhiễu, cả hai là waveform 16 kHz cùng độ dài. Mô hình này khớp
+với dữ liệu pha nhiễu nhân tạo (SRB, VIVOS) nhưng không mô tả vang, lời nói chồng hay lệch miền; bản thu thực CHiME-6 chỉ dùng
+để kiểm tra chuyển điều kiện.
+
+Bộ tăng cường cho $hat(x) = "SE"(y)$ và bộ nhận dạng $"ASR"(dot)$ đều là mô hình huấn luyện sẵn, được giữ nguyên cùng cách
+giải mã. Nhóm chỉ điều khiển tín hiệu $z$ đưa vào bộ nhận dạng, tạo từ $y$ và $hat(x)$, với mục tiêu là bản chép $"ASR"(z)$
+ít lỗi nhất theo WER (@sec-metrics[mục]), chứ không phải $z$ nghe sạch nhất. Lúc suy luận chỉ có $y$, $hat(x)$ và đầu ra của
+bộ nhận dạng (bản chép, confidence). Trọng số cố định được chọn bằng tham chiếu trên tập phát triển (dev) rồi chấm trên tập kiểm thử (test).
+Chi tiết lưới trọng số và các kiểm tra hậu nghiệm ở @sec-metrics[mục]. Phân tích cơ chế dùng riêng $s$ và $n$ (@sec-mechanism[mục]). Các đối chứng dùng bản chép tham chiếu (_oracle_) đo dư địa của phương pháp.
+
+== Cộng lại tín hiệu gốc (observation addition)
+
+Bộ tăng cường giảm nhiễu nhưng có thể làm mất thông tin cần cho nhận dạng.
+Observation addition (OA) giữ lại một phần tín hiệu gốc bằng tổng có trọng số @ochiai2024 @conf
 
 $ z = w y + (1 - w) hat(x), quad w in [0, 1]. $ <eq-oa>
 
-$w$ là trọng số biên độ của waveform gốc: $w = 1$ giữ nguyên $y$, $w = 0$ chỉ dùng $hat(x)$. Khi tăng $w$, một phần nhiễu
-gốc quay lại, còn biên độ artifact giảm theo hệ số $(1 - w)$ (@sec-mechanism[mục]). Báo cáo gọi $z$ là _tín hiệu kết hợp_.
+$w = 1$ giữ nguyên $y$, $w = 0$ chỉ dùng $hat(x)$; hai waveform được cộng trực tiếp, không chuẩn hóa lại mức. Khi tăng $w$,
+một phần nhiễu gốc quay lại, còn biên độ artifact giảm theo hệ số $(1 - w)$ (@sec-mechanism[mục]). Báo cáo gọi $z$ là
+_tín hiệu kết hợp_.
 
-== OA cố định: một trọng số chọn trên dev cho mọi câu
+Cách đơn giản nhất, gọi là _OA cố định_, chọn trên dev một $w$ cho WER thấp nhất rồi dùng cho mọi câu; Ochiai và cộng sự chọn
+trên lưới 0,0–1,0, bước 0,1 @ochiai2024. Mỗi câu cần một lần tăng cường và một lần nhận dạng (@oa-pipeline, phần A).
 
-Cách đơn giản nhất là chọn một $w$ trên tập dev theo WER rồi dùng cho mọi câu. Ochiai và cộng sự chọn trên lưới 0,0–1,0,
-bước 0,1 @ochiai2024. Mỗi câu chỉ cần một lần tăng cường và một lần nhận dạng (@oa-pipeline, phần A).
+== Chọn trọng số theo từng câu bằng confidence
 
-== Conf-OA: mỗi câu một trọng số, suy ra từ confidence của bộ nhận dạng
+Li và cộng sự chọn $w$ cho từng câu từ confidence của bộ nhận dạng trên hai đầu vào @conf; báo cáo gọi cách này là _Conf-OA_:
 
-Li và cộng sự chọn $w$ riêng cho từng câu từ confidence mà bộ nhận dạng trả về cho hai đầu vào @conf:
+$ w = (c(y)) / (c(y) + c(hat(x)) + epsilon), quad epsilon = 10^(-8), $ <eq-confoa>
 
-$ w = (c(y)) / (c(y) + c(hat(x)) + epsilon), quad epsilon = 10^(-8). $ <eq-confoa>
-
-Đầu vào nào được bộ nhận dạng "tự tin" hơn thì nhận trọng số lớn hơn. Với Whisper, nhóm dùng hàm mũ của log-xác suất trung
-bình các token sinh ra (giải mã greedy, không timestamp); bài gốc lấy trung bình theo đoạn có trọng số, nên đây là một xấp xỉ.
-Với wav2vec2 (CTC), confidence của token là giá trị nhỏ nhất của confidence khung (dựa trên entropy Tsallis) trên đoạn khung của
-token, và confidence của câu là trung bình nhân các token, theo phương trình 5 của bài. Conf-OA cần ba lần nhận dạng mỗi câu:
-hai lần để lấy confidence của hai đầu vào và một lần cho tín hiệu kết hợp (@oa-pipeline, phần B).
+trong đó $c(dot) in [0, 1]$ là confidence của cả câu và $epsilon$ chỉ để tránh chia cho 0. Đầu vào được bộ nhận dạng "tự tin"
+hơn nhận trọng số lớn hơn; Conf-OA không có tham số nào phải chọn trên dev. Confidence là điểm của mô hình, không nhất thiết là
+xác suất bản chép đúng. Với Whisper, nhóm dùng hàm mũ của log-xác suất trung bình các token (đơn vị từ con) khi giải mã greedy,
+không timestamp, tức không dự đoán mốc thời gian. Giải mã greedy chọn token có xác suất cao nhất ở mỗi bước. Bài gốc lấy trung bình theo đoạn có trọng số, nên đây là một xấp xỉ. Với wav2vec2, mô hình CTC dự đoán một nhãn
+cho mỗi khung âm thanh; confidence của token là giá trị nhỏ nhất của confidence khung (entropy Tsallis, $q = "0,33"$) trên các
+khung của token, và confidence câu là trung bình nhân confidence các token (phương trình 5 của bài Conf-OA). Conf-OA cần ba lần
+nhận dạng mỗi câu: hai lần trên hai đầu vào và một lần trên tín hiệu kết hợp (@oa-pipeline, phần B).
 
 #figure(
-  image("figures/oa-pipeline-report.svg", width: 66%),
-  caption: [Hai cách tạo tín hiệu kết hợp. (A) OA với trọng số cố định chọn trên dev. (B) Conf-OA: trọng số suy ra từ
-    confidence của hai bản chép đầu vào. Sơ đồ do nhóm vẽ theo @ochiai2024 @conf.],
+  placement: auto,
+  image("figures/oa-pipeline-report.svg", width: 88%,
+    alt: "Hai sơ đồ: OA cố định dùng một trọng số chọn trên dev; Conf-OA nhận dạng riêng hai đầu vào để tính trọng số từ confidence."),
+  caption: [Hai cách tạo tín hiệu kết hợp $z$ (@eq-oa). (A) OA cố định: $w$ chọn trên dev. (B) Conf-OA: $w$ suy ra từ confidence
+    $c(dot)$ của hai bản chép khi nhận dạng $y$ và $hat(x)$ (@eq-confoa), nên cần thêm hai lần nhận dạng. Khối xanh lá là phần OA
+    thêm vào. Sơ đồ do nhóm vẽ theo @ochiai2024 @conf.],
 ) <oa-pipeline>
 
-== Lợi ích của Conf-OA đến từ đâu, và nhóm kiểm tra bằng những phép đối chứng nào? <sec-questions>
+== Các phương án đối chứng <sec-questions>
 
-Bài Conf-OA so sánh với tín hiệu gốc, tín hiệu đã tăng cường, cách chọn hẳn một đầu vào và WER-OA, nhưng Bảng 1–2 của bài (bản arXiv v2)
-không có hàng OA với trọng số cố định chọn theo WER trên dev @conf. Thế nhưng đây lại chính là cách Ochiai và cộng sự đã dùng
-@ochiai2024. Vậy lợi ích của Conf-OA đến từ việc kết hợp hai tín hiệu, hay từ việc đổi trọng số theo từng câu?
-Nhóm tách câu hỏi này thành ba phép đối chứng, giữ nguyên bộ tăng cường, bộ nhận dạng và cách giải mã:
+Bảng 1–2 của bài Conf-OA (arXiv v2) so với tín hiệu gốc, tín hiệu đã tăng cường, cách chọn một đầu vào và WER-OA @conf.
+Bổ sung OA cố định với trọng số chọn trên dev theo @ochiai2024 giúp tách lợi ích của việc kết hợp khỏi lợi ích của
+việc đổi trọng số theo câu. Phương án Conf-Switch chọn đầu vào có confidence cao hơn, giữ tín hiệu gốc nếu hai điểm bằng nhau.
 
-+ *Kết hợp có tốt hơn dùng riêng từng tín hiệu không?* So sánh tín hiệu gốc, tín hiệu đã tăng cường, OA cố định và Conf-OA
-  (@sec-oa-effect[mục]).
-+ *Đổi trọng số theo câu có thêm lợi ích không?* So sánh Conf-OA với OA cố định chọn trên dev, và với OA dùng trọng số cố định
-  $overline(w)$ bằng trung bình các trọng số Conf-OA trên dev. Đối chứng này giữ đúng mức trung bình của Conf-OA nhưng bỏ phần thay đổi theo câu
-  (@sec-conf-role[mục]).
-+ *Kết hợp tuyến tính khác chọn hẳn một tín hiệu thế nào?* So sánh với Conf-Switch (chọn đầu vào có confidence cao hơn). Để đo dư địa, nhóm dùng thêm
-  ba phương án có bản chép tham chiếu (oracle): chọn tín hiệu ít lỗi hơn; WER-OA (thay confidence bằng WER thật
-  của hai đầu vào trong @eq-confoa); và chọn trọng số tốt nhất trong các trọng số đã giải mã (@sec-select[mục]).
-
-Ngoài ba câu hỏi trên, @sec-mechanism[mục] dùng phép phân rã tín hiệu để giải thích _vì sao_ kết hợp có lợi. Phép phân rã cần
-tham chiếu sạch nên chỉ là công cụ phân tích, không phải một bước của OA hay Conf-OA lúc suy luận.
+Nhóm dùng ba oracle để phân tích dư địa. Oracle chọn đầu vào ít lỗi hơn đo mức tốt nhất khi chỉ được chọn giữa hai
+tín hiệu. WER-OA kết hợp hai tín hiệu với trọng số tỷ lệ nghịch với WER thật của từng đầu vào, có thêm hằng số nhỏ
+để tránh chia cho 0 @conf. Oracle theo lưới chọn bản chép ít lỗi nhất trong các trọng số đã giải mã cho từng câu.
+Cả ba đều cần tham chiếu văn bản, nên chỉ dùng để phân tích kết quả (@sec-select[mục] và @sec-conf-limits[mục]).

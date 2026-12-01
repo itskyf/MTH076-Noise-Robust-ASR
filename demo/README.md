@@ -33,7 +33,7 @@ Trên máy trình bày, cài môi trường trước khi ngắt mạng. Với m�
 `python demo/app.py --bundle /duong/dan/den/data/demo`. Muốn xây lại bundle thì cần `demo/requirements-prepare.txt`.
 
 Kiểm tra nhanh với `cd demo && pixi run python -m unittest test_words test_parts`.
-Nếu Gradio hoặc loa lỗi, dùng slide A11 và hình phổ trong báo cáo.
+Nếu Gradio hoặc loa lỗi, dùng slide A6 để đối chiếu bản chép đã lưu.
 
 ## Trình bày tab A
 

@@ -7,6 +7,7 @@ Usage (từ checkout có data/gold/A của Track A):
 Nguồn dữ liệu:
   data/gold/A/metrics_{lv3,w2v}.json                     đánh giá chính thức (TEST, 108 câu)
   data/gold/A/followup/{en,ctc}_summary.json, {en,ctc}.jsonl   chạy lại 0 dB (bảng số liệu đã sửa)
+  data/gold/A/followup/en_summary.json                      DSA với phép chiếu hữu hạn
   data/silver/A/followup/demo/VIVOSDEV14_163/*/            âm thanh demo đã lưu
 """
 import argparse
@@ -107,12 +108,13 @@ def fusion_0db(d, out, big):
 
 
 def tradeoff(d, out, big):
-    grid = [("enh", 0.0), ("fixed005", 0.05), ("fixed", 0.1), ("fixed015", 0.15), ("fixed020", 0.2), ("fixed025", 0.25), ("fixed030", 0.3), ("fixed040", 0.4), ("fixed050", 0.5), ("fixed075", 0.75), ("raw", 1.0)]
+    grid = [("enh", 0.0), ("fixed005", 0.05), ("fixed015", 0.15), ("fixed020", 0.2), ("fixed025", 0.25), ("fixed030", 0.3), ("fixed040", 0.4), ("fixed050", 0.5), ("fixed075", 0.75), ("raw", 1.0)]
+    w_fixed = {"lv3": 0.5, "w2v": 0.1}  # khóa "fixed" là trọng số chọn trên dev của từng bộ nhận dạng
     wmed = {"lv3": 0.4977, "w2v": 0.2262}  # trung vị S' của Conf-OA, cùng tập test 0 dB
     fig, axs = plt.subplots(1, 2, figsize=(9.2 if big else 7.0, 3.7 if big else 2.9))
     for ax, (k, name) in zip(axs, MODELS.items()):
         r = d[f"sum_{k}"]["fusion"]["all"]["words"]["rates"]
-        have = [(w, r[m]) for m, w in grid if m in r]
+        have = sorted([(w, r[m]) for m, w in grid if m in r] + [(w_fixed[k], r["fixed"])], key=lambda t: t[0])
         x = [w for w, _ in have]; y = [v["rate"] for _, v in have]
         lo = [v["rate"] - v["ci"][0] for _, v in have]; hi = [v["ci"][1] - v["rate"] for _, v in have]
         ax.errorbar(x, y, yerr=[lo, hi], color=RAW, lw=2, marker="o", ms=5, capsize=0, ecolor=RAW, elinewidth=0.8, alpha=0.95, label="OA với trọng số cố định w")
@@ -142,7 +144,7 @@ def confidence(d, out, big):
         ax = row[0]
         ax.plot([0, 1], [0, 1], color=AXIS, lw=1, zorder=1)
         eq = er == ee; good = (er != ee) & ((cr > ce) == (er < ee))
-        ax.scatter(cr[eq], ce[eq], s=(16 if big else 9), color=GREY, alpha=0.75, lw=0, label=f"Hai đầu mút sai số bằng nhau ({eq.sum()})")
+        ax.scatter(cr[eq], ce[eq], s=(16 if big else 9), color=GREY, alpha=0.75, lw=0, label=f"Hai đầu vào cùng số lỗi ({eq.sum()})")
         ax.scatter(cr[~eq & good], ce[~eq & good], s=(16 if big else 9), color=RAW, alpha=0.85, lw=0, label=f"Confidence xếp đúng ({((~eq) & good).sum()})")
         ax.scatter(cr[~eq & ~good], ce[~eq & ~good], s=(30 if big else 16), facecolor="white", edgecolor=SWITCH, lw=1.4, label=f"Confidence xếp sai ({((~eq) & ~good).sum()})")
         ax.set_xlim(0, 1.02); ax.set_ylim(0, 1.02)
@@ -157,7 +159,7 @@ def confidence(d, out, big):
         ax.axvline(wstar, color=FIXED, lw=1.6, ls=(0, (4, 2)), label=f"w cố định chọn trên dev = {wstar:.2f}".replace(".", ","))
         ax.set_xlim(0, 1); ax.set_xlabel("Trọng số của Conf-OA  S' = c_gốc / (c_gốc + c_tăng cường)")
         ax.set_ylabel("Số lượt (câu × nhiễu)")
-        ax.set_title("Phân bố trọng số trộn", loc="left", color=INK)
+        ax.set_title("Phân bố trọng số kết hợp", loc="left", color=INK)
         clean(ax, grid="both")
         ax.legend(frameon=True, facecolor="white", edgecolor="none", framealpha=0.92, loc="upper right", fontsize=(11 if big else 7))
         print(f"{name}: n={len(rows)} ties={eq.sum()} correct={(~eq & good).sum()} wrong={(~eq & ~good).sum()} median S'={np.median(s):.4f}")
@@ -165,11 +167,46 @@ def confidence(d, out, big):
     save(fig, out / "confidence.png")
 
 
+def dsa(d, out, big):
+    sample = d["sum_lv3"]["dsa"]["all"]["unclipped"]
+    words = sample["words"]
+    assert sample["rows"] == 428 and words["units"] == 9070
+    fig, (original, matched) = plt.subplots(
+        1, 2, figsize=(9.2, 3.25) if big else (6.35, 2.2), layout="constrained",
+    )
+
+    def fmt(value, spec=".2f"):
+        return format(value, spec).replace("-", "−").replace(".", ",")
+
+    rates = [words["rates"][name]["rate"] for name in ("target", "target_noise", "target_artifact")]
+    bars = original.bar([0, 1, 2], rates, 0.57, color=[GREY, "#2a6f97", "#b5453a"])
+    original.bar_label(bars, labels=[fmt(rate) for rate in rates], padding=3)
+    original.set_xticks([0, 1, 2], [r"$t$", r"$t + N$", r"$t + A$"])
+    original.set(ylabel="WER (%)", ylim=(0, 7.35))
+    original.set_title("A   Năng lượng gốc", loc="left")
+    clean(original)
+
+    for y, level in enumerate(("noise", "artifact")):
+        contrast = words["contrasts"][f"artifact_vs_noise_at_{level}_energy"]
+        delta = contrast["delta"]
+        lo, hi = contrast["ci"]
+        matched.errorbar(delta, y, xerr=[[delta - lo], [hi - delta]], fmt="o",
+                         color="#b5453a", capsize=3)
+        matched.text((lo + hi) / 2, y + 0.14,
+                     f"{fmt(delta, '+.2f')} [{fmt(lo)}; {fmt(hi)}]", ha="center", va="bottom")
+    matched.axvline(0, color=INK2, linestyle="--", linewidth=0.8)
+    matched.set_yticks([0, 1], [r"Mức của $N$", r"Mức của $A$"])
+    matched.set(xlabel="Hiệu WER (pp)", xlim=(-1.15, 5.2), ylim=(-0.42, 1.47))
+    matched.set_title("B   Cùng năng lượng", loc="left")
+    clean(matched, grid="x")
+    save(fig, out / "dsa-main.svg")
+
+
 def headroom(d, out, big):
-    fig, axs = plt.subplots(1, 2, figsize=(9.6 if big else 7.0, 3.9 if big else 3.3))
-    items = [("raw", RAW, "Gốc (nhiễu)", False), ("enh", ENH, "Chỉ tăng cường", False), ("switch", SWITCH, "Chuyển cứng theo confidence", False),
+    fig, axs = plt.subplots(1, 2, sharey=True, figsize=(9.6 if big else 6.4, 3.9 if big else 3.5))
+    items = [("raw", RAW, "Gốc (nhiễu)", False), ("enh", ENH, "Chỉ tăng cường", False), ("switch", SWITCH, "Chọn tín hiệu theo confidence", False),
              ("fixed", FIXED, "OA cố định (w chọn trên dev)", False), ("conf", CONF, "Conf-OA", False),
-             ("wer_oa", GREY, "WER-OA (dùng tham chiếu)", True), ("oracle_endpoint", GREY, "Chọn đầu mút ít lỗi (tham chiếu)", True),
+             ("wer_oa", GREY, "WER-OA (dùng tham chiếu)", True), ("oracle_endpoint", GREY, "Chọn tín hiệu ít lỗi (tham chiếu)", True),
              ("oracle_grid", GREY, "Chọn w tốt nhất từng câu (tham chiếu)", True)]
     for ax, (k, name) in zip(axs, MODELS.items()):
         r = d[f"sum_{k}"]["fusion"]["all"]["words"]["rates"]
@@ -181,7 +218,7 @@ def headroom(d, out, big):
                 b.set_hatch("////"); b.set_edgecolor("#6f6f6f"); b.set_linewidth(0)
         for yy, v in zip(y, vals):
             ax.text(v + 0.012 * max(vals), yy, f"{v:.2f}".replace(".", ","), va="center", fontsize=(11 if big else 7.5), color=INK)
-        ax.set_yticks(y, names, fontsize=(11.5 if big else 6.8))
+        ax.set_yticks(y, names, fontsize=(11.5 if big else 7.6))
         ax.set_xlim(0, max(vals) * 1.22); ax.set_xlabel("WER trên tập test 0 dB (%)")
         ax.set_title(name, loc="left", color=INK)
         clean(ax, grid="x")
@@ -191,7 +228,7 @@ def headroom(d, out, big):
 
 def spectro(root, out, big):
     base = root / "data/silver/A/followup/demo/VIVOSDEV14_163"
-    panels = [("clean", "Sạch"), ("raw", "Nhiễu (gốc)"), ("enh", "Sau tăng cường"), ("fixed", "Trộn cố định w = 0,5")]
+    panels = [("clean", "Sạch"), ("raw", "Nhiễu (gốc)"), ("enh", "Sau tăng cường"), ("fixed", "Kết hợp cố định w = 0,5")]
     fig, axs = plt.subplots(2, 4, figsize=(11 if big else 8.6, 4.3 if big else 3.4), sharex=True, sharey=True)
     for row, cfg in enumerate(("white0", "rirs0")):
         for col, (m, lab) in enumerate(panels):
@@ -223,7 +260,9 @@ def main():
     d = load(a.root)
     for f in (se_effect, fusion_0db, tradeoff, confidence, headroom, spectro):
         f(d, a.out, big) if f is not spectro else spectro(a.root, a.out, big)
-    print("wrote", sorted(p.name for p in a.out.glob("*.png")))
+    style(14 if big else 9)
+    dsa(d, a.out, big)
+    print("wrote", sorted(p.name for p in a.out.iterdir() if p.suffix in {".png", ".svg"}))
 
 
 if __name__ == "__main__":

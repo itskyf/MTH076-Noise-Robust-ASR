@@ -1,93 +1,93 @@
+#set par(spacing: 0.9em)
+
 = Phân tích và đề xuất cải tiến <sec-analysis>
 
-== Vì sao kết hợp có lợi: giảm artifact, đổi lại thêm nhiễu dư <sec-mechanism>
+== Ảnh hưởng của artifact và nhiễu dư <sec-mechanism>
 
-Để biết bộ tăng cường để lại những gì, nhóm dùng phép phân rã dựa trên chiếu trực giao (orthogonal projection-based
-decomposition, OPD) của Ochiai và cộng sự @ochiai2024 @artifacts. Với tham chiếu sạch $s$ và nhiễu $n$ đồng bộ, đầu ra
-tăng cường được tách thành ba phần vuông góc (@opd-decomposition):
+Ở @sec-exp[mục], giảm nhiễu có khi làm bản chép sai hơn. Cộng lại một phần tín hiệu nhiễu lại có thể giảm lỗi. Một cách giải thích là bộ tăng cường để lại các sai lệch do xử lý,
+và bản chép nhạy với những sai lệch đó hơn với phần nhiễu được đưa trở lại.
 
-$ hat(x) = t + N + A. $ <eq-opd>
+*Phép phân rã tín hiệu.* Với tín hiệu sạch $s$ và nhiễu $n$ đồng bộ làm tham chiếu, phép phân rã dựa trên chiếu trực giao
+(OPD) tách đầu ra tăng cường thành $hat(x) = t + N + A$ @artifacts @ochiai2024. Ba thành phần vuông góc từng đôi.
+$t$ là phần giải thích được từ các bản trễ của tiếng nói đích, nên có thể khác âm sạch. $N$ là phần giải thích thêm được
+khi đưa các bản trễ của nhiễu vào phép chiếu. $A$ là phần còn lại, gọi là _artifact_ theo định nghĩa của phép chiếu.
+#link(<app-a>)[Phụ lục A] trình bày cách chiếu và cách xử lý các mẫu bị cắt biên độ.
 
-Thành phần đích $t$ là hình chiếu của $hat(x)$ lên không gian sinh bởi 512 bản trễ (32 ms) của $s$; nhiễu dư $N$ là phần
-chiếu thêm khi mở rộng không gian bằng các bản trễ của $n$; artifact $A$ là phần còn lại, vuông góc với cả hai. Vì vậy $t$ là một phần
-của đầu ra tăng cường chứ không phải âm sạch, và "artifact" ở đây là khái niệm theo không gian chiếu, không đồng nhất với
-cảm nhận khi nghe. Vì $y = s + n$ nằm trong không gian chiếu, tín hiệu gốc không có artifact, và trong tín hiệu kết hợp @eq-oa biên
-độ artifact bằng $(1 - w)$ lần biên độ artifact của $hat(x)$. Khi $chevron.l hat(x), y chevron.r > 0$ (đúng với mọi mẫu
-đã đo), tỷ số tín hiệu trên artifact tăng đơn điệu theo $w$ (Mệnh đề 1 của @ochiai2024); WER thì phải đo riêng.
+Vì $y = s + n$ nằm trong không gian chiếu, phần artifact của tín hiệu kết hợp còn $(1 - w) A$ theo @eq-oa.
+Trên các lượt SRB 0 dB không bị cắt biên độ, khi tăng $w$ từ 0 lên 0,5, mức artifact trung vị giảm từ −13,50 xuống
+−19,56 dB, còn mức nhiễu dư tăng từ −21,82 lên −5,41 dB (đều tính so với năng lượng thành phần đích, @opd-levels).
+Tỷ số năng lượng giữa phần giải thích được bằng tham chiếu và artifact tăng theo $w$ khi
+$chevron.l hat(x), y chevron.r > 0$, điều kiện thỏa trên các lượt SRB 0 dB đã phân rã @ochiai2024. WER vẫn phải đo riêng.
+Năng lượng cho biết lượng nhiễu và artifact thay đổi thế nào, còn ảnh hưởng của từng thành phần lên bản chép cần một đối chứng.
 
-#figure(
-  image("figures/opd-decomposition.svg", width: 82%),
-  caption: [Ba thành phần trực giao của đầu ra tăng cường theo phép phân rã của @ochiai2024: thành phần đích $t$,
-    nhiễu dư $N$ và artifact $A$.],
-) <opd-decomposition>
-
-Ở 0 dB, chỉ tăng cường ($w = 0$) để lại artifact ở mức −13,50 dB và nhiễu dư ở −21,82 dB so với thành phần đích: bộ tăng
-cường loại phần lớn nhiễu nhưng để lại artifact mạnh hơn nhiễu dư khoảng 8 dB. Khi $w = "0,5"$, artifact giảm còn −19,56 dB
-nhưng nhiễu dư tăng lên −5,41 dB (@tradeoff-acoustic). Kết hợp với tín hiệu gốc vì vậy là đổi bớt artifact lấy thêm nhiễu dư.
+*Tác động lên bản chép.* Phân tích thay đổi trực tiếp biên độ (DSA) @artifacts @ochiai2024 giữ nguyên $t$ và giải mã
+sau khi thêm riêng $N$ hoặc $A$. Ở mức gốc, phép đo phản ánh tác động của từng thành phần với năng lượng thực tế của nó.
+Để so sánh ở cùng năng lượng, nhóm lần lượt đưa $N$ về mức của $A$ và $A$ về mức của $N$ trên từng lượt, rồi
+so lỗi giữa hai bản chép tương ứng. @dsa-main cho thấy hai kết quả trên cùng tập.
 
 #figure(
-  image("figures/tradeoff-acoustic.png", width: 80%),
-  caption: [Năng lượng trung vị của nhiễu dư và artifact so với thành phần đích khi tăng trọng số $w$ của tín hiệu gốc
-    (SRB, MossFormerGAN; 428 mẫu 0 dB và 470 mẫu 10 dB không bão hòa).],
-) <tradeoff-acoustic>
+  image("figures/dsa-main.svg", width: 100%,
+    alt: "Ở năng lượng gốc, WER của đích, đích cộng nhiễu dư và đích cộng artifact là 1,98%, 2,25% và 6,01%. Khi cân bằng năng lượng, hiệu WER artifact trừ nhiễu dư dương tại mức của artifact, còn khoảng tin cậy chứa 0 tại mức của nhiễu dư."),
+  caption: [DSA với Whisper-large-v3 và MossFormerGAN trên 428 lượt SRB 0 dB không bị cắt biên độ (40 người nói, gồm dev
+    và test). (A) WER khi thêm riêng từng thành phần ở năng lượng ban đầu. (B) Hiệu WER giữa thêm artifact và thêm nhiễu dư
+    ở cùng năng lượng, với KTC 95% ghép cặp theo người nói. Hiệu dương nghĩa là thêm artifact gây nhiều lỗi hơn.],
+) <dsa-main>
 
-Đổi như vậy có lợi hay không còn tùy artifact và nhiễu dư, bên nào gây hại nhiều hơn cho bộ nhận dạng. Phân tích thay đổi trực tiếp
-biên độ (direct scaling analysis, DSA) trả lời câu hỏi này: giữ $t$, thêm lại riêng $N$ hoặc riêng $A$, rồi giải mã. Để so
-sánh công bằng, phần thêm vào được co giãn về cùng năng lượng, ở mức của $A$ (cao) hoặc mức của $N$ (thấp). Trên 428 lượt SRB
-0 dB không bão hòa (40 người nói, gồm dev và test), Whisper-large-v3 có WER 1,98% với riêng $t$, 2,25% khi thêm $N$ và 6,01%
-khi thêm $A$. Ở cùng mức năng lượng cao, thêm artifact làm WER cao hơn thêm nhiễu dư 3,64 pp [2,79; 4,54]; ở mức thấp, hiệu
-chỉ là +0,13 pp [−0,04; +0,34], chưa phát hiện khác biệt. Kết quả cùng chiều với wav2vec2 (+6,68 pp ở mức cao) và với nhiễu
-trắng trên VIVOS, nhưng không phải mọi nơi: với nhiễu điểm RIRS trên VIVOS, hiệu ở mức cao chưa rõ (+1,19 pp [−0,59; 3,05])
-(#link(<app-b>)[Phụ lục B]). Vậy artifact không phải lúc nào cũng tệ hơn nhiễu dư; trong thiết lập này, nó gây hại rõ hơn khi năng lượng đủ lớn, và đó là lúc
-đổi artifact lấy nhiễu dư có lợi. Thêm cả hai thành phần cùng lúc làm WER tăng nhiều hơn tổng hai tác động riêng (+3,34 pp
-[2,31; 4,39] trên 428 lượt), nên tác động của chúng không cộng tuyến tính.
+Trên SRB, ở mức năng lượng của artifact, thêm artifact làm Whisper-large-v3 sai nhiều hơn thêm nhiễu dư. Ở mức của nhiễu
+dư, chênh lệch chưa rõ. So sánh ở mức cao cùng chiều với wav2vec2 và với nhiễu trắng trên VIVOS, còn khoảng tin cậy chứa
+0 với nhiễu điểm RIRS (@dsa-table). Ở mức thấp trên VIVOS, xét gộp hai nhiễu, hiệu đổi chiều (−0,60 pp [−1,19; −0,04]). Khi thêm cả $N$ và $A$ ở mức gốc, mức tăng WER của Whisper-large-v3 trên SRB lớn hơn tổng
+hai mức tăng riêng 3,34 pp [2,31; 4,39] trên thang WER. Các phép đo ủng hộ cách giải thích rằng OA có thể giảm lỗi
+khi lợi ích từ giảm artifact lớn hơn tác hại của nhiễu đưa trở lại. DSA giữ cố định $t$, trong khi OA có thể thay
+đổi cả $t$. Vì vậy, chẩn đoán này giải thích một cơ chế có thể xảy ra và chưa định lượng phần lợi ích của OA do
+giảm artifact.
 
-== Vì sao confidence của hai đầu vào chưa đủ để chọn trọng số? <sec-conf-limits>
+== Giới hạn của confidence <sec-conf-limits>
 
-Confidence của hai đầu vào cho biết khá tốt đầu nào ít lỗi hơn: trên sáu điều kiện nhiễu của test chính thức, AUROC
-của $c(y) - c(hat(x))$ trên các lượt có số lỗi khác nhau là 0,75 với Whisper-large-v3 và 0,87 với wav2vec2. Nhưng xếp hạng đúng
-chưa đủ để chọn được trọng số tốt, vì ba lý do.
+Đầu vào nào dễ nhận dạng hơn và trọng số nào cho bản chép tốt nhất là hai câu hỏi khác nhau. Confidence có ích cho
+câu hỏi thứ nhất. Trên sáu điều kiện nhiễu của test SRB, hiệu confidence
+$c(y) - c(hat(x))$ được chấm trên các lượt mà hai đầu vào khác số lỗi. AUROC là 0,75 với Whisper-large-v3 (225/648 lượt)
+và 0,87 với wav2vec2 (444/648 lượt). AUROC đo khả năng
+xếp lượt có tín hiệu gốc ít lỗi hơn cao hơn lượt có tín hiệu tăng cường ít lỗi hơn, với mốc ngẫu nhiên là 0,5. Chẳng hạn, trên một lượt có tiếng nói nền, bản chép nhiều lỗi nhận confidence 0,936,
+còn bản sau tăng cường nhận 0,760. Nhóm chưa kiểm tra độ hiệu chuẩn, tức mức độ điểm confidence phản ánh xác suất nhận dạng đúng.
 
-Thứ nhất, với Whisper, hai điểm confidence thường gần nhau, nên trọng số @eq-confoa dồn quanh 0,5 (trung vị 0,4977, khoảng tứ
-phân vị [0,4901; 0,5052] ở thí nghiệm bổ sung 0 dB). Conf-OA khi đó gần như một OA cố định $w = "0,5"$, khớp với việc nó cho cùng số
-lỗi với OA cố định ở 304/324 lượt.
+Công thức Conf-OA dùng cả độ lớn của hai điểm để đặt trọng số (@eq-confoa). Với Whisper-large-v3 ở lần giải mã bổ sung
+SRB 0 dB, trọng số tập trung quanh 0,5 (trung vị 0,4977, khoảng tứ phân vị [0,4901; 0,5052]) và Conf-OA có cùng số lỗi
+với OA cố định ở 304/324 lượt. Với wav2vec2, việc đổi theo câu có ích so với một trọng số trung bình, nhưng đối chứng đã
+hiệu chỉnh trên lưới mịn vẫn cho WER thấp hơn (@sec-conf-role[mục]). Do đó, đánh giá ánh xạ từ confidence sang trọng số
+cần xét cả mức trọng số mà bộ nhận dạng ưa dùng.
 
-Thứ hai, confidence đo bản chép của từng đầu vào, không đo bản chép của tín hiệu kết hợp tạo ra sau đó.
-Ở 157/324 lượt (48,5%), hai đầu vào có cùng số lỗi nên không có bên nào "tốt hơn" để xếp hạng, nhưng tín hiệu kết hợp vẫn giảm WER từ
-3,78% xuống 3,31%. Ngay cả khi dùng WER thật của hai đầu vào (WER-OA), kết quả vẫn cách xa oracle trên lưới đã giải mã, và với wav2vec2 còn kém OA cố định (@sec-select[mục]).
+Ngay cả khi biết lỗi của cả hai đầu vào, vẫn còn thiếu thông tin về bản chép của tín hiệu kết hợp. Với Whisper-large-v3
+ở lần giải mã bổ sung 0 dB, hai đầu vào có cùng số lỗi ở 157/324 lượt. Trên nhóm này, OA cố định vẫn giảm WER từ 3,78%
+xuống 3,31%. WER-OA, phương án dùng WER thật của hai đầu vào để tính trọng số @conf, vẫn còn cách xa oracle chọn trọng
+số ít lỗi nhất cho từng câu. Với wav2vec2, WER-OA đạt 16,14%, cao hơn OA cố định (14,17%) và oracle theo lưới (11,13%).
+So với OA cố định, oracle giảm WER 2,81 pp với Whisper-large-v3 và 3,04 pp với wav2vec2 trong lần giải mã 0 dB. Đây là dư địa trên các lưới đã giải mã (lần lượt 5 và 11
+trọng số), tính bằng bản chép tham chiếu. Muốn khai thác một phần dư địa đó, bộ chọn cần thông tin về chất lượng của
+chính các bản chép ứng viên.
 
-Thứ ba, confidence có
-thể sai trong một số ca: với nhiễu MS-SNSD (có dấu hiệu chứa lời nói nền), Whisper chép nhầm câu của người nói nền với confidence 0,936,
-cao hơn bản tăng cường chép gần đúng (0,760), và Conf-OA giữ gần nguyên bản chép sai. Ngoài ra, confidence còn phụ thuộc cách giải mã: chênh lệch Conf-OA trừ OA cố định trên VIVOS thay đổi khi đổi cấu hình giải
-mã (@sec-transfer[mục]). Cuối cùng, nhóm mới đo khả năng xếp hạng của
-confidence, chưa đo hiệu chuẩn xác suất.
+== Đề xuất chọn trọng số theo lỗi ước lượng <sec-proposal>
 
-Tóm lại, lợi ích của OA chủ yếu đến từ việc chọn đúng _trọng số nền_ cho cặp bộ tăng cường–bộ nhận dạng. Phần thay đổi theo câu
-có ích với wav2vec2 so với OA dùng trọng số trung bình $overline(w)$, nhưng chưa vượt được một trọng số cố định đã hiệu chỉnh tốt, trong khi phải nhận dạng gấp ba lần. Dư địa của việc chọn trọng số theo câu vẫn lớn (oracle trên lưới đã giải mã thấp hơn OA cố định gần 3 pp),
-nhưng muốn khai thác dư địa đó, tín hiệu điều khiển cần dự đoán được lỗi của chính tín hiệu kết hợp, chứ không phải độ tin cậy của hai đầu vào.
+Nhóm đề xuất giải mã một số tín hiệu kết hợp quanh trọng số cố định để ước lượng lỗi của từng bản chép. Gọi $w_0$ là
+trọng số cố định đã chọn trên tập phát triển. Tập ứng viên gồm $w_0$ và $w_0 plus.minus "0,25"$, cắt vào $[0, 1]$ rồi
+bỏ các giá trị trùng. Bước 0,25 là lựa chọn ban đầu. Với mỗi $w$, nhóm tạo $z_w$ theo @eq-oa và dùng cùng bộ nhận dạng
+để lấy bản chép và thống kê giải mã. Bộ hồi quy dùng bản chép, số token và thống kê như trung bình và độ phân tán
+confidence token để dự đoán WER của bản chép tương ứng. Lúc suy luận, chọn bản chép có lỗi ước lượng thấp nhất nếu
+mức giảm so với $w_0$ vượt ngưỡng $delta >= 0$. Các trường hợp còn lại dùng bản chép tại $w_0$ đã giải mã.
 
-== Đề xuất: ước lượng lỗi của chính các tín hiệu kết hợp rồi mới chọn trọng số <sec-proposal>
+Để huấn luyện bộ hồi quy, cần tín hiệu, tham chiếu văn bản và bản chép ứng viên từ cùng cặp bộ tăng cường–bộ nhận dạng.
+WER tính từ tham chiếu là nhãn huấn luyện. Một tập có tham chiếu với người nói khác dùng để chọn ngưỡng $delta$ dựa trên
+WER gộp khi áp dụng quy tắc trên. Khi triển khai, quy tắc chỉ dùng lỗi _ước lượng_ và cần một lần tăng cường,
+tối đa ba lần nhận dạng như Conf-OA, cộng thêm chi phí của bộ hồi quy. Ngưỡng có thể hạn chế những lần đổi dựa trên
+chênh lệch ước lượng nhỏ, song dự đoán sai vẫn có thể làm WER thật tăng.
 
-Từ phân tích trên, nhóm đề xuất đổi mục tiêu của bộ điều khiển. Thay vì suy trọng số từ hai đầu vào, bộ điều khiển tạo vài tín hiệu kết hợp ứng viên
-quanh trọng số cố định, giải mã chúng, ước lượng lỗi của từng bản chép, và chỉ đổi khỏi baseline khi lợi ích ước lượng đủ lớn. Cụ thể gồm bốn bước:
+Cui và Huang dùng đặc trưng âm học để dự đoán trọng số trước khi giải mã @cui2025 @huang2025. Cui cũng dùng WER của
+các ứng viên làm tín hiệu huấn luyện @cui2025. e-WER và NoRefER ước lượng chất lượng bản chép
+khi thiếu tham chiếu @ewer2018 @norefer2023. Phương án ở đây dùng lỗi ước lượng để so sánh các tín hiệu kết hợp _đã giải
+mã_, với bản chép tại trọng số cố định làm phương án dự phòng.
 
-+ *Ứng viên.* Gọi $w_0$ là trọng số cố định chọn trên dev. Tập ứng viên gồm $w_0$ và $w_0 plus.minus "0,25"$, cắt vào $[0, 1]$
-  và bỏ giá trị trùng, nên có tối đa ba ứng viên. Bước 0,25 là điểm xuất phát, chưa được tối ưu.
-+ *Giải mã.* Mỗi ứng viên $z_w$ được giải mã bằng cùng bộ nhận dạng, cho bản chép và các thống kê của bộ giải mã.
-+ *Ước lượng lỗi.* Một bộ hồi quy dự đoán WER của từng bản chép từ số token và thống kê giải mã (ví dụ trung bình và độ phân tán
-  của confidence token). Bộ hồi quy cần bản chép tham chiếu để huấn luyện và hiệu chỉnh; lúc suy luận chỉ dùng bản chép ứng viên.
-+ *Chọn có dự phòng.* Chọn ứng viên có lỗi ước lượng thấp nhất, nhưng chỉ thay $w_0$ khi mức giảm ước lượng vượt một ngưỡng
-  $tau >= 0$ chọn trên dữ liệu hiệu chỉnh; khi hòa hoặc lợi ích nhỏ, giữ bản chép của $w_0$.
-
-Mỗi câu cần một lần tăng cường và tối đa ba lần nhận dạng, tức bằng số lần nhận dạng của Conf-OA; bản chép được chọn lấy lại từ các lần giải mã đã có.
-Ngưỡng $tau$ hạn chế việc đổi phương án khi bộ ước lượng không chắc, nhưng không bảo đảm WER thật không tăng.
-
-Đề xuất gần với hai nhóm công trình. Nhóm thứ nhất là Cui và cộng sự, Huang và cộng sự: họ dự đoán trọng số kết hợp từ đặc trưng âm học, với nhãn tạo từ
-WER hoặc CER @cui2025 @huang2025. Nhóm thứ hai gồm e-WER, ước lượng WER không cần tham chiếu, và NoRefER, học xếp hạng chất lượng bản chép
-@ewer2018 @norefer2023. Điểm khác của đề xuất là ước lượng lỗi trên chính các tín hiệu kết hợp đã giải mã và có cơ chế giữ baseline;
-nhóm không cho rằng từng thành phần là mới.
-
-*Kiểm chứng cần làm.* Nhóm chưa cài đặt hay đánh giá đề xuất. Một đánh giá hợp lệ cần ba việc: tách người nói giữa tập huấn luyện bộ ước
-lượng, tập hiệu chỉnh ngưỡng và tập test; so sánh trên cùng mẫu với tín hiệu nhiễu, chỉ tăng cường, OA cố định, Conf-OA, bộ chọn
-không ngưỡng và có ngưỡng; báo cáo oracle trên đúng tập ứng viên, WER gộp với KTC theo người nói, tỷ lệ lần đổi làm tăng lỗi thật,
-và chi phí. Cần thêm người nói test, dữ liệu tiếng Việt và bản thu thực nhiều phiên hơn.
+Đề xuất chưa được triển khai hay đánh giá. Phép kiểm chứng cần tách người nói giữa tập huấn luyện bộ ước lượng, tập
+hiệu chỉnh và test. Trước hết, oracle trên đúng tập ứng viên cho biết lưới nhỏ còn bao nhiêu dư địa so với $w_0$.
+Giả thuyết cần kiểm tra là bộ chọn có ngưỡng giảm WER gộp so với OA cố định với thời gian xử lý gần Conf-OA. So sánh
+ghép cặp trên test với hai đầu vào, OA cố định, Conf-OA và bộ chọn không ngưỡng cho biết lợi ích tăng thêm và vai trò
+của ngưỡng. Có thể đối chiếu thêm với trọng số tốt nhất trên dev trong chính tập ứng viên để kiểm tra lợi ích của việc
+đổi trọng số theo câu. Báo cáo KTC theo người nói, tỷ lệ đổi ứng viên, tỷ lệ đổi làm tăng lỗi thật và thời gian xử lý trên cùng
+phần cứng. Tiếng Việt và các phiên thu thực bổ sung dùng để kiểm tra khả năng chuyển điều kiện.

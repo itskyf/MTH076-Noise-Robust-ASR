@@ -1,149 +1,129 @@
+#set par(spacing: 0.9em)
+
 = Thực nghiệm và demo <sec-exp>
 
-== Thực nghiệm được thiết lập như thế nào?
+== Thiết lập và phương pháp đánh giá <sec-metrics>
+
+Nhóm kiểm tra trước hết liệu tăng cường tiếng nói có giúp ASR trong các điều kiện nhiễu khác nhau. Sau đó, nhóm so sánh các
+phương án dùng riêng từng tín hiệu, cộng có trọng số và chọn một trong hai tín hiệu. So sánh Conf-OA với OA cố định cho biết
+việc đổi trọng số theo từng câu có thêm lợi ích so với một trọng số đã hiệu chỉnh hay không.
+
+*Dữ liệu và mô hình.* Thí nghiệm chính dùng 160 câu tiếng Anh của 40 người nói từ LibriSpeech test-clean trong Speech Robust
+Bench (SRB) @speechbench. Mỗi câu có bản sạch và sáu bản pha nhiễu (nhiễu trắng, MS-SNSD và WHAM!, mỗi loại ở SNR danh định
+10 và 0 dB). Một số mẫu bị cắt biên độ khi lưu, chủ yếu ở MS-SNSD 0 dB, nên SNR thực có thể lệch tới 2 dB. Các phương án
+được chấm trên cùng câu và điều kiện, giữ nguyên MossFormerGAN_SE_16K @mossformergan @clearer và từng bộ nhận dạng
+(Whisper-large-v3, Whisper-small @whisper, wav2vec2-large-960h @wav2vec2). Tất cả dùng giải mã greedy như ở
+@sec-method[mục] và giữ nguyên mô hình đã huấn luyện sẵn.
+
+*Chọn trọng số và chấm test.* Nhóm chia theo người nói. Tập phát triển (dev) có 13 người, 52 câu. Với mỗi bộ nhận dạng,
+nhóm chọn $w$ cho WER gộp thấp nhất trên dev qua cả bảy điều kiện, từ lưới đặt trước gồm năm giá trị cách đều từ 0 đến 1. Tập kiểm
+thử (test) gồm 108 câu từ 27 người nói khác, dùng để chấm các phương án với trọng số dev đã chọn. Riêng với wav2vec2, sau
+khi xem kết quả test trên lưới đặt trước, nhóm bổ sung sáu giá trị từ 0,05 đến 0,4 và chọn lại $w$ trên dev.
+@ablation-main giữ riêng hai kết quả để thấy ảnh hưởng của quyết định hậu nghiệm này.
+
+*Chỉ số và độ bất định.* WER là tổng số thay thế, xóa và chèn ít nhất để khớp bản chép với tham chiếu, chia cho số từ
+tham chiếu. Nhóm cộng tử số và mẫu số trên cả tập rồi mới chia. CER tính tương tự ở cấp ký tự, kể cả dấu cách. Tiếng Anh
+dùng bộ chuẩn hóa của Whisper @whisper. Tiếng Việt dùng Unicode NFC, chữ thường và thay dấu câu bằng dấu cách, giữ dấu
+thanh và chữ số. Khi chấm theo các đơn vị tách bằng khoảng trắng trên VIVOS, báo cáo dùng tên _tỷ lệ lỗi token_. Hiệu giữa
+hai tỷ lệ lỗi được tính theo điểm phần trăm (pp). Để tính khoảng tin cậy (KTC) 95% cho hiệu ghép cặp, nhóm lấy mẫu lại
+theo người nói 10.000 lần, giữ toàn bộ các câu và điều kiện của mỗi người trong cùng cụm, rồi lấy các phân vị 2,5% và 97,5%.
+KTC được tính cho từng phép so sánh. Khi KTC chứa 0, bằng chứng chưa đủ để kết luận có khác biệt.
+
+*Phép kiểm tra bổ sung.* FRCRN_SE_16K @frcrn kiểm tra việc thay bộ tăng cường trên cùng các câu SRB ở ba điều kiện 0 dB. Một lần giải mã
+riêng trên các điều kiện 0 dB của SRB với MossFormerGAN cung cấp dữ liệu cho đối chứng trọng số trung bình và các oracle.
+Mỗi câu ở một điều kiện được tính là một lượt, tức 324 lượt test trong phần này. Một số bản chép thay đổi giữa hai lần
+giải mã, nên các hiệu được tính trong cùng lần chạy (#link(<app-protocol>)[Phụ lục B]). VIVOS và CHiME-6 kiểm tra việc
+dùng nguyên trọng số tiếng Anh trong hai điều kiện khác (@sec-transfer[mục]).
+
+== Ảnh hưởng của bộ tăng cường
+
+Với Whisper-large-v3 ở 0 dB, chỉ tăng cường làm WER tăng 7,32 pp [5,11; 9,77] ở nhiễu trắng nhưng giảm 1,84 pp
+[0,55; 3,14] ở WHAM!. Cùng bộ tăng cường đó giúp wav2vec2 trên cả sáu điều kiện nhiễu, với WER gộp giảm từ 30,53%
+xuống 10,14% (@tab-lv3 và @tab-w2v). Tín hiệu đưa vào ASR vì vậy cần được đánh giá theo loại nhiễu và bộ nhận dạng.
+
+== Phân tích đối chứng (ablation)
+
+=== Kết hợp có tốt hơn từng tín hiệu riêng? <sec-oa-effect>
 
 #figure(
-  table(
-    columns: (1.1fr, 3.9fr),
-    table.header([Thành phần], [Nội dung]),
-    [Dữ liệu chính], [Speech Robust Bench (SRB) @speechbench, nguồn LibriSpeech test-clean: 160 câu của 40 người nói, mỗi câu ở 7 điều kiện:
-      sạch; nhiễu trắng, nhiễu môi trường MS-SNSD và WHAM! ở 10 dB và 0 dB. Chia theo người nói: dev 13 người (52 câu), test 27 người (108 câu).],
-    [Chuyển điều kiện], [VIVOS test @vivos: 84 câu của 14 người nói (dev riêng 20 câu, 5 người), pha nhiễu trắng hoặc nhiễu điểm RIRS @rirs ở 0 dB
-      (cộng trực tiếp, không tạo vang). CHiME-6 @chime6: 75 lượt nói đơn đã cắt từ hai phiên thu thực.],
-    [Bộ tăng cường], [MossFormerGAN_SE_16K @mossformergan @clearer; FRCRN_SE_16K @frcrn để lặp lại ở ba điều kiện 0 dB.],
-    [Bộ nhận dạng], [Whisper-large-v3, Whisper-small @whisper và wav2vec2-large-960h @wav2vec2 (CTC); giải mã greedy, dùng nguyên bản.],
-  ),
-  caption: [Thành phần thí nghiệm. Không mô hình nào được huấn luyện thêm.],
-) <design-data>
-
-Mọi tham số ($w$ của OA cố định, trọng số trung bình $overline(w)$) được chọn trên dev rồi áp dụng một lần lên test. Với Whisper, lưới $w$ là
-{0; 0,25; 0,5; 0,75; 1}. Với wav2vec2, lưới này cho $w = 0$ trên dev; sau khi xem kết quả, nhóm bổ sung lưới mịn
-(0,05 đến 0,4) và chọn lại được $w = "0,1"$, vẫn trên dev. Vì việc mở rộng lưới là quyết định hậu nghiệm, báo cáo giữ cả hai
-kết quả. Ở VIVOS và CHiME-6, nhóm giữ nguyên $w = "0,5"$ chọn trên dev tiếng Anh cho Whisper-large-v3.
-
-WER gộp bằng tổng số lỗi thay thế, xóa và chèn chia cho tổng số từ tham chiếu (2.336 từ mỗi điều kiện test). Các điều kiện
-lặp lại cùng câu và cùng người nói, nên khoảng tin cậy (KTC) 95% của hiệu ghép cặp được tính bằng bootstrap theo cụm người nói
-(10.000 lần). KTC chứa 0 nghĩa là phép đo chưa phát hiện khác biệt, không có nghĩa hai phương án tương đương. Ở VIVOS,
-"WER" là tỷ lệ lỗi token tách theo khoảng trắng (gần với đơn vị tiếng, không phải từ ngữ nghĩa), kèm CER.
-
-Các đối chứng phụ (OA với $overline(w)$, WER-OA, oracle, phân tầng theo confidence) được đo trong một thí nghiệm bổ sung trên ba điều kiện
-0 dB của cùng 108 câu test, gọi là _thí nghiệm bổ sung 0 dB_. Số liệu của thí nghiệm này lệch nhẹ so với kết quả chính thức bảy điều kiện,
-nên hai phạm vi được ghi riêng, không gộp chung.
-
-== Tăng cường tiếng nói có làm nhận dạng chính xác hơn không?
-
-#figure(
-  image("figures/se-effect.png", width: 100%),
-  caption: [WER của tín hiệu nhiễu và tín hiệu sau tăng cường (MossFormerGAN) trên 108 câu test, theo loại nhiễu và SNR.
-    Thanh sai số là KTC 95% theo người nói. Hai bảng con có thang tung khác nhau.],
-) <se-effect>
-
-Với Whisper-large-v3, tăng cường làm WER tăng 7,32 điểm phần trăm (pp) [5,11; 9,77] ở nhiễu trắng 0 dB nhưng giảm 1,84 pp
-[−3,14; −0,55] ở WHAM! 0 dB (@se-effect). wav2vec2, vốn kém bền với nhiễu, được lợi ở cả sáu điều kiện nhiễu: WER gộp
-giảm từ 26,49% xuống 9,04%. Tăng cường không luôn có lợi cũng không luôn có hại; tác động phụ thuộc cặp loại
-nhiễu–bộ nhận dạng.
-
-== Kết hợp tín hiệu gốc và tín hiệu đã tăng cường có tốt hơn dùng riêng từng tín hiệu không? <sec-oa-effect>
-
-#figure(
-  table(
-    columns: (1.65fr, 0.8fr, 0.9fr, 1.05fr, 0.8fr, 1.6fr),
+  text(size: 9.5pt, table(
+    columns: (1.45fr, 0.6fr, 0.95fr, 1.05fr, 0.75fr, 1.6fr),
     align: (left, right, right, right, right, right),
     table.header([Bộ nhận dạng], [Gốc], [Chỉ tăng cường], [OA cố định ($w$)], [Conf-OA], [Conf-OA − cố định]),
-    [Whisper-large-v3], [5,10], [5,79], [4,28 (0,5)], [4,24], [−0,04 [−0,16; +0,07]],
-    [Whisper-small], [9,64], [9,42], [7,18 (0,25)], [7,17], [−0,01 [−0,39; +0,33]],
+    [Whisper-large-v3], [5,10], [5,79], [*4,28* (0,5)], [4,24], [−0,04 [−0,16; +0,07]],
+    [Whisper-small], [9,64], [9,42], [*7,18* (0,25)], [7,17], [−0,01 [−0,39; +0,33]],
     [wav2vec2, lưới thô], [26,49], [9,04], [9,04 (0)], [8,51], [−0,53 [−1,05; −0,04]],
-    [wav2vec2, lưới mịn], [26,49], [9,04], [7,93 (0,1)], [8,51], [+0,58 [+0,29; +0,85]],
-  ),
-  caption: [WER (%) trên test SRB, gộp 7 điều kiện (kể cả sạch); cột cuối là hiệu ghép cặp (pp) và KTC 95%. $w$ chọn trên dev.
-    Lưới thô đặt trước; lưới mịn bổ sung hậu nghiệm. Kết quả chính thức.],
+    [wav2vec2, lưới mịn], [26,49], [9,04], [*7,93* (0,1)], [8,51], [+0,58 [+0,29; +0,85]],
+  )),
+  caption: [WER (%) trên test SRB với MossFormerGAN, gộp bảy điều kiện kể cả sạch. Chữ đậm đánh dấu OA cố định có WER
+    thấp hơn cả hai đầu vào. Trọng số $w$ chọn trên dev. Lưới thô được đặt trước, lưới mịn bổ sung hậu nghiệm.
+    Cột cuối là hiệu ghép cặp (pp) với KTC 95% theo người nói.],
 ) <ablation-main>
 
-Nhìn chung là có (@ablation-main): với cả ba bộ nhận dạng, OA cố định có WER thấp hơn cả tín hiệu gốc lẫn tín hiệu đã tăng cường, trừ wav2vec2 trên lưới thô (nơi
-$w = 0$ trùng với chỉ tăng cường). Đường WER theo $w$ ở @tradeoff-wer cho thấy cực tiểu nằm bên trong đoạn $[0, 1]$, khoảng
-0,25–0,5 với Whisper và 0,1 với wav2vec2. Vị trí này khác nhau giữa các bộ nhận dạng, nên cần hiệu chỉnh trọng số riêng cho từng
-cặp bộ tăng cường–bộ nhận dạng.
+OA cố định giảm WER so với hai đầu vào ở cả hai mô hình Whisper (@ablation-main). Chẳng hạn, với Whisper-large-v3,
+so với chỉ tăng cường, OA cố định giảm 1,51 pp [0,60; 2,38]. Với wav2vec2, lưới đặt trước chọn $w = 0$ nên OA cố định
+trùng với chỉ tăng cường. Lưới bổ sung tìm được trọng số khác 0 trên dev. Khi áp dụng lên test, WER thấp hơn chỉ tăng
+cường 1,11 pp [0,67; 1,58]. Lợi ích gộp cũng có ngoại lệ theo điều kiện. Chẳng hạn, với Whisper-large-v3 ở WHAM! 0 dB,
+chỉ tăng cường cho WER thấp hơn OA cố định (@tab-lv3).
 
-#figure(
-  image("figures/tradeoff-wer.png", width: 92%),
-  caption: [WER theo trọng số $w$ trên 108 câu test ở ba điều kiện 0 dB (324 lượt, thí nghiệm bổ sung 0 dB). Đường xanh: OA cố định,
-    thanh sai số là KTC 95%; điểm tím: Conf-OA, đặt tại trung vị trọng số của nó.],
-) <tradeoff-wer>
+=== Trọng số theo câu có thêm lợi ích? <sec-conf-role>
 
-== Đổi trọng số theo câu bằng confidence có thêm lợi ích không? <sec-conf-role>
+Trên SRB, KTC của hiệu Conf-OA trừ OA cố định chứa 0 ở cả hai mô hình Whisper. Với wav2vec2, Conf-OA tốt hơn
+đối chứng lưới thô (tức chỉ tăng cường), nhưng kém đối chứng lưới mịn bổ sung hậu nghiệm (@ablation-main). Thử lại với
+FRCRN và lưới mịn đặt trước trên ba điều kiện 0 dB, OA cố định thấp hơn cả hai đầu vào ở cả hai bộ nhận dạng được thử.
+Hiệu Conf-OA trừ OA cố định chưa rõ ở wav2vec2 (+0,41 pp [−0,20; +1,01]) và Whisper-large-v3 (−0,07 pp [−0,21; +0,04]).
 
-Chưa thấy lợi ích tăng thêm nhất quán. Với hai mô hình Whisper, KTC của hiệu Conf-OA trừ OA cố định đều chứa 0 (@ablation-main). Với
-wav2vec2, dấu của hiệu phụ thuộc đối chứng: Conf-OA tốt hơn OA cố định của lưới thô 0,53 pp, nhưng kém OA cố định của lưới mịn
-0,58 pp. Phép lặp với FRCRN, có lưới mịn xác định trước nhưng chỉ ở ba điều kiện 0 dB, cho hiệu +0,41 pp [−0,20; +1,01] với
-wav2vec2 và −0,07 pp [−0,21; +0,04] với Whisper-large-v3.
+Đối chứng OA với $overline(w)$ dùng một trọng số cho mọi câu, bằng trung bình trọng số Conf-OA trên dev. Trong lần giải mã bổ sung ở 0 dB, Conf-OA và OA với $overline(w)$ cho kết quả gần nhau với
+Whisper-large-v3. Với wav2vec2, việc đổi theo câu giảm 2,41 pp [1,42; 3,42] so với mức trung bình này, nhưng Conf-OA vẫn
+cao hơn OA cố định lưới mịn 1,11 pp [0,49; 1,76] (@ablation-constant). Trong lần giải mã lại wav2vec2 ở 0 dB, OA theo
+khung có WER cao hơn Conf-OA theo câu. Hai cách này dùng cả mức trung bình khác nhau. Khi đối chứng giữ cùng mức
+trung bình trong từng câu, tác động của việc đổi theo khung chưa rõ (#link(<app-protocol>)[Phụ lục B]).
 
-Chênh lệch giữa Conf-OA và OA cố định có thể đến từ việc đổi trọng số theo câu, hoặc chỉ từ một trọng số trung bình phù hợp. Để tách hai khả năng này, nhóm dùng đối chứng OA với trọng số trung bình $overline(w)$ (@ablation-constant). Đối chứng này được thêm
-sau khi thấy chênh lệch nhỏ ở VIVOS, nên là chẩn đoán hậu nghiệm. Với Whisper-large-v3, ba phương án gần nhau ở cả SRB lẫn VIVOS;
-trên VIVOS, OA với $overline(w)$ thu hồi 8 trong 9 token chênh lệch giữa OA cố định và Conf-OA. Với wav2vec2, Conf-OA tốt hơn OA với
-$overline(w)$ 2,41 pp, tức việc đổi trọng số theo câu có ích so với một mức trung bình, nhưng vẫn kém OA cố định lưới mịn 1,11 pp. Kết quả
-không cho phép nói confidence vô ích, cũng không cho thấy nó vượt được một trọng số cố định đã hiệu chỉnh tốt.
+Chi phí cũng khác nhau. Khi chạy từng câu với MossFormerGAN và Whisper-large-v3 trên RTX PRO 5000 (24 lượt dev VIVOS), hệ số thời gian thực (thời gian xử lý
+chia thời lượng âm thanh) tăng từ 0,130 với OA cố định lên 0,310 với Conf-OA. Phép đo tính cả chuỗi xử lý khi đã nạp mô hình và chạy lượt đầu. Conf-OA cần ba lần chạy ASR mỗi câu, còn OA cố định cần một lần.
+
+=== Kết hợp hay chọn hẳn một tín hiệu? <sec-select>
+
+Trong thí nghiệm chính, Conf-Switch (chọn đầu vào có confidence cao hơn) làm WER cao hơn OA cố định ở Whisper-small
+(+1,21 pp [0,54; 1,95]) và wav2vec2 với lưới mịn hậu nghiệm (+1,23 pp [0,77; 1,72]). Với Whisper-large-v3, kết quả gộp
+bảy điều kiện chưa rõ (+0,34 pp [−0,39; +0,88]), nhưng ở lần giải mã bổ sung 0 dB, hiệu là +1,44 pp [0,80; 2,18].
+Ngay cả khi dùng bản chép tham chiếu để luôn chọn đầu vào ít lỗi hơn, wav2vec2 vẫn có WER cao hơn OA cố định
+1,93 pp [0,98; 2,86] trong lần giải mã 0 dB. Kết hợp có thể tạo ra bản chép tốt hơn những gì đạt được bằng cách chỉ
+chọn giữa hai đầu vào. @sec-conf-limits[Mục] dùng các oracle để tìm hiểu giới hạn của việc suy trọng số từ hai đầu vào.
+
+== Đánh giá trên tiếng Việt và bản thu thực <sec-transfer>
+
+Hai phép kiểm tra giữ nguyên $w = "0,5"$ đã chọn trên dev SRB cho Whisper-large-v3 với MossFormerGAN. @transfer-results
+cho thấy OA cố định vẫn giảm lỗi gộp so với tín hiệu gốc trong cả hai phép kiểm tra.
 
 #figure(
   table(
-    columns: (1.55fr, 0.8fr, 1.05fr, 0.75fr, 1.45fr, 1.45fr),
-    align: (left, right, right, right, right, right),
-    table.header([Dữ liệu, bộ nhận dạng], [OA cố định], [OA với $overline(w)$], [Conf-OA], [Conf − cố định], [Conf − OA với $overline(w)$]),
-    [SRB 0 dB, Whisper-large-v3], [6,88], [6,86 (0,4995)], [6,75], [−0,13 [−0,38; +0,12]], [−0,11 [−0,37; +0,13]],
-    [SRB 0 dB, wav2vec2], [14,17], [17,69 (0,2641)], [15,28], [+1,11 [+0,49; +1,76]], [−2,41 [−3,42; −1,42]],
-    [VIVOS test, Whisper-large-v3], [14,27], [13,85 (0,4875)], [13,80], [−0,47 [−0,88; −0,05]], [−0,05 [−0,43; +0,30]],
+    columns: (2.6fr, 0.8fr, 1fr, 1fr, 0.8fr),
+    align: (left, right, right, right, right),
+    table.header([Tập đánh giá], [Gốc], [Tăng cường], [OA cố định], [Conf-OA]),
+    [VIVOS · lỗi token (%)], [16,30], [18,07], [14,27], [13,80],
+    [CHiME-6 · WER (%)], [27,27], [34,04], [23,26], [23,15],
   ),
-  caption: [Chẩn đoán hậu nghiệm. WER (%) ở thí nghiệm bổ sung SRB 0 dB (324 lượt) và tỷ lệ lỗi token (%) ở VIVOS test (168 lượt).
-    $overline(w)$ là trung bình trọng số Conf-OA trên dev của từng ngôn ngữ (giá trị trong ngoặc). OA cố định ở VIVOS dùng $w = "0,5"$ từ tiếng Anh.],
-) <ablation-constant>
+  caption: [Kết quả chuyển trọng số. VIVOS có 168 lượt (84 câu test, 14 người nói, hai loại nhiễu 0 dB).
+    CHiME-6 có 75 lượt nói đơn đã cắt theo mốc tham chiếu từ hai phiên thu thực.],
+) <transfer-results>
 
-== Kết hợp tuyến tính có hơn việc chọn hẳn một tín hiệu không? <sec-select>
+*VIVOS.* Nhóm pha nhiễu trắng hoặc cộng trực tiếp tạp âm nguồn điểm từ RIRS vào tiếng đọc @vivos @rirs. Chỉ tăng cường làm tăng lỗi với nhiễu trắng nhưng giảm lỗi với
+nhiễu điểm. Với nhiễu điểm, OA cố định chưa cho lợi thế rõ so với chỉ tăng cường. Kết quả gộp của OA cố định giảm 2,03 pp [0,69; 3,77] so với tín hiệu gốc. Conf-OA giảm thêm 0,47 pp [0,05; 0,88],
+tương ứng 9 lỗi trên 1.920 token. Chênh lệch theo CER chưa rõ. Khi giải mã lại bằng Whisper gốc của OpenAI, lợi ích theo token nhỏ hơn 0,42 pp
+[0,10; 0,77] theo so sánh ghép cặp giữa hai cấu hình (#link(<app-protocol>)[Phụ lục B]). Trong chẩn đoán hậu nghiệm,
+OA với trọng số trung bình từ dev tiếng Việt giảm được 8 trong số 9 lỗi đó (@ablation-constant). Kết quả phụ thuộc bộ dữ liệu và cách pha nhiễu, nên không cô lập được ảnh hưởng của ngôn ngữ.
 
-#figure(
-  image("figures/headroom.png", width: 88%),
-  caption: [WER (%) của các phương án ở thí nghiệm bổ sung SRB 0 dB (108 câu test × 3 nhiễu). Thanh xám gạch là oracle dùng bản chép
-    tham chiếu, không dùng được khi suy luận.],
-) <headroom>
+*CHiME-6.* Nhóm lấy một kênh từ mảng micro tham chiếu của mỗi phòng và chọn các lượt không có người khác nói trong vùng
+±250 ms quanh lượt cần chép @chime6. Cả hai cách kết hợp giảm WER so với tín hiệu gốc ở cả sáu tổ hợp phiên–phòng, nhưng
+thứ tự giữa OA cố định và Conf-OA thay đổi theo tổ hợp. Hai phiên chỉ đủ để mô tả kết quả trên các đoạn nói đơn đã chọn.
+Giao thức này không đánh giá việc chép và gán lời trong hội thoại nhiều người.
 
-Chọn hẳn một tín hiệu theo confidence (Conf-Switch) kém OA cố định ở cả hai bộ nhận dạng: +1,44 pp [0,80; 2,18] với Whisper-large-v3 và +2,44 pp
-[1,52; 3,36] với wav2vec2 (thí nghiệm bổ sung 0 dB); trên kết quả chính thức bảy điều kiện, hiệu là +0,34 pp [−0,39; +0,88],
-+1,21 pp và +1,23 pp với Whisper-large-v3, Whisper-small và wav2vec2. Ngay cả khi biết trước đầu vào nào ít lỗi hơn (oracle),
-WER của wav2vec2 vẫn là 16,10%, cao hơn OA cố định (14,17%) 1,93 pp [0,98; 2,86] (@headroom). Nói cách khác, tín hiệu kết hợp
-có thể tốt hơn _cả hai_ tín hiệu ban đầu, nên chọn một đầu vào là bài toán khác với tìm trọng số tốt.
+== Demo <sec-demo>
 
-Dư địa của việc chọn trọng số theo câu thì còn lớn: nếu chọn
-được trọng số tốt nhất cho từng câu trong các trọng số đã giải mã, WER còn 4,07% (Whisper-large-v3) và 11,13% (wav2vec2), thấp hơn
-OA cố định 2,81 và 3,04 pp. Nhưng dùng WER thật của hai đầu vào thay cho confidence (WER-OA) cũng chỉ đạt 5,74% và 16,14%; với wav2vec2,
-WER-OA còn kém OA cố định. Đổi trọng số theo khung thay vì theo câu cũng không giúp: với wav2vec2, OA theo khung kém Conf-OA theo
-câu 1,68 pp [0,70; 2,83].
-
-== Kết quả có còn đúng với tiếng Việt và bản thu thực không? <sec-transfer>
-
-#figure(
-  image("figures/vivos-transfer.png", width: 72%),
-  caption: [Tỷ lệ lỗi token (%) trên 84 câu VIVOS test (14 người nói), Whisper-large-v3, hai loại nhiễu 0 dB.
-    Thanh sai số là KTC 95% theo người nói.],
-) <vivos-transfer>
-
-Với tiếng Việt, kết hợp vẫn có lợi, còn lợi ích riêng của confidence thì không bền. Trên VIVOS (168 lượt, 1.920 token tham chiếu), tỷ lệ lỗi token là 16,30% với tín hiệu nhiễu, 18,07% sau tăng cường, 14,27%
-với OA cố định và 13,80% với Conf-OA; âm sạch là 7,29%. Tăng cường lại đổi chiều theo loại nhiễu như ở tiếng Anh: hại với
-nhiễu trắng (+5,63 pp [1,20; 9,79]) và có lợi với nhiễu điểm RIRS (−2,08 pp [−4,34; −0,11]). OA cố định với $w$ lấy từ tiếng
-Anh giảm lỗi 2,03 pp [−3,77; −0,69] so với tín hiệu nhiễu. Conf-OA thấp hơn OA cố định 0,47 pp [−0,88; −0,05], tương ứng 9
-token trên 1.920, nhưng chênh lệch này không bền: theo CER hiệu là −0,02 pp [−0,23; +0,27]; khi giải mã lại bằng bộ giải mã
-gốc của OpenAI (FP16, có timestamp) hiệu là −0,05 pp [−0,34; +0,20]; và so với OA dùng $overline(w)$ của dev VIVOS thì gần như bằng không
-(@ablation-constant). Thí nghiệm không cô lập được vai trò của ngôn ngữ, và nhiễu RIRS ở đây là nhiễu cộng, không phải vang.
-
-Trên 75 lượt nói đơn của CHiME-6 (hai phiên, 946 từ), cả hai cách kết hợp, với $w = "0,5"$ lấy nguyên từ tiếng Anh, đều giảm WER so với
-tín hiệu gốc ở cả sáu tổ hợp phiên–phòng; chỉ tăng cường làm WER ở bếp tăng từ 33,89% lên 50,67%. Thứ tự giữa OA cố định
-và Conf-OA đổi theo phòng. Với hai phiên, kết quả chỉ mang tính mô tả và không áp dụng cho cuộc họp có lời chồng lấn.
-
-Về chi phí, trên 24 lượt dev VIVOS với một GPU RTX PRO 5000, hệ số thời gian thực (RTF) của toàn pipeline là 0,130 với OA cố
-định và 0,310 với Conf-OA; tổng thời gian của Conf-OA gấp 2,39 lần, do cần ba lần nhận dạng thay vì một.
-
-== Demo cho thấy gì trên một câu cụ thể? <sec-demo>
-
-Ứng dụng Gradio (thư mục `demo/`) phát lại các tín hiệu và bản chép đã lưu; khi đổi tình huống, ứng dụng không giải mã lại.
-Tab A dùng cùng một câu VIVOS (14 token) với Whisper-large-v3 ở hai loại nhiễu 0 dB để cho thấy kết quả đổi chiều theo loại nhiễu. Với nhiễu trắng, số lỗi token của tín
-hiệu nhiễu, chỉ tăng cường, OA cố định ($w = "0,5"$) và Conf-OA ($w = "0,449"$) là 5, 5, 3 và 3: hai tín hiệu kết hợp giữ được cụm mở đầu
-«Chú bộ đội» mà cả tín hiệu nhiễu lẫn tín hiệu chỉ tăng cường đều chép sai. Với nhiễu điểm RIRS, số lỗi là 5, 3, 7 và 7 ($w = "0,465"$): chỉ tăng cường lại tốt
-nhất, và hai cách kết hợp cho cùng bản chép. Hai ca được chọn để minh họa hai chiều ngược nhau; chúng không đại diện cho toàn tập
-và không cho thấy Conf-OA hơn OA cố định. Các tab khác minh họa CleanMel, PixIT, SSA, RobustGER và định tuyến Mega-ASR.
+Tab A của ứng dụng Gradio (thư mục `demo/`) cho nghe âm thanh và đối chiếu bản chép của bốn phương án với tham chiếu.
+Người xem chọn cùng một câu VIVOS rồi chuyển giữa hai điều kiện 0 dB. Với nhiễu trắng, cả hai cách kết hợp đều chép đúng
+cụm «Chú bộ đội» và giảm từ 5 xuống 3 lỗi trên 14 token so với tín hiệu gốc. Với nhiễu điểm RIRS, chỉ tăng cường cho bản chép ít
+lỗi nhất, còn kết hợp làm tăng lỗi. Thanh trọng số cho biết hệ số nhân biên độ của mỗi waveform.
+Ứng dụng phát lại âm thanh và kết quả đã lưu. Hai tình huống được chọn để minh họa hai chiều tác động trên cùng một
+câu.

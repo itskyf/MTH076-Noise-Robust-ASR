@@ -22,13 +22,15 @@
 #counter(page).update(1)
 
 #outline(title: [Mục lục], depth: 2)
-
 #pagebreak(weak: true)
+
 #include "literature-survey.typ"
 
 #pagebreak(weak: true)
 #include "study-method.typ"
 #include "study-results.typ"
+
+#pagebreak(weak: true)
 #include "study-analysis.typ"
 #include "study-practice.typ"
 #include "appendix.typ"
