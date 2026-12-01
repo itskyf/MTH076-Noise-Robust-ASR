@@ -24,24 +24,55 @@ quan, @sec-method phương pháp, @sec-exp thực nghiệm và demo, @sec-analys
 
 = Tổng quan nghiên cứu <sec-survey>
 
-== Suy giảm âm học và chỉ số đánh giá
+== Nhiễu và chỉ số đánh giá
 
-Bản thu thực thường chịu nhiều dạng suy giảm cùng lúc (@acoustic-conditions), và mỗi dạng làm hỏng bản chép theo một cách riêng. Tạp âm che khuất năng lượng
-lời nói và làm mất âm vị. Vang phòng kéo dài năng lượng của âm trước sang âm sau, làm mờ ranh giới âm.
-Tiếng nói cạnh tranh mang thông tin ngữ âm thật, nên hệ thống có thể chép đúng lời nhưng gán nhầm người nói.
-Micro, codec hay môi trường khác dữ liệu huấn luyện gây lệch miền. Mức nhiễu thường được mô tả bằng tỷ số tín hiệu trên
-nhiễu $"SNR" = 10 log_10 (norm(s)^2 \/ norm(n)^2)$ dB, với $s$ là tiếng nói sạch và $n$ là nhiễu: 0 dB nghĩa là hai năng
-lượng bằng nhau, 10 dB nghĩa là năng lượng tiếng nói gấp mười lần năng lượng nhiễu. SNR mô tả điều kiện đầu vào chứ không đo kết quả nhận
-dạng, và cùng một SNR chưa chắc cùng độ khó, vì phổ và thời điểm che lấp cũng quan trọng @li2014 @who.
+=== Các dạng nhiễu <sec-noise>
+
+Báo cáo hiểu _nhiễu_ theo nghĩa rộng: mọi thành phần mà micro thu được ngoài lời của người nói đích, tức người có lời cần chép.
+Với một micro, tín hiệu thu được có thể viết là
+
+$ y(t) = (h * s)(t) + sum_(k=1)^K (g_k * v_k)(t) + n(t), $ <eq-degraded>
+
+trong đó $s$ là tiếng nói sạch của người nói đích, $v_k$ là lời của $K$ người nói khác, $n$ là tạp âm môi trường, $h$ và $g_k$ là
+đáp ứng xung từ từng người nói đến micro, còn $*$ là phép tích chập. Đây là dạng mở rộng của mô hình "tích chập cộng nhiễu" mà
+Li và cộng sự dùng để tổng quan ASR bền với nhiễu @li2014. Mỗi số hạng ứng với một dạng nhiễu ở @acoustic-conditions. Bản thu thực thường có cả ba cùng lúc: CHiME-6 thu các bữa tiệc tại nhà bằng micro đặt xa, nên vừa có tạp âm
+sinh hoạt, vừa có vang phòng, vừa có người nói chồng @chime6.
+
+*Tạp âm môi trường* ($n$) là âm từ các nguồn không phải lời cần chép, như quạt, xe cộ, nhạc hay tiếng ồn quán ăn. Tạp âm cộng
+thẳng vào tín hiệu nên còn gọi là nhiễu cộng. Tạp âm dừng như quạt hay nhiễu trắng có phổ gần như không đổi theo thời gian; tạp
+âm không dừng như nhạc, tiếng bát đĩa hay tiếng xì xào của đám đông (babble) đổi liên tục nên khó ước lượng hơn. Tạp âm che
+khuất năng lượng lời nói ở những vùng thời gian–tần số nó lấn át, làm mất âm vị. Mức tạp âm thường được mô tả bằng tỷ số tín hiệu
+trên nhiễu $"SNR" = 10 log_10 (norm(s)^2 \/ norm(n)^2)$ dB: 0 dB nghĩa là hai năng lượng bằng nhau, 10 dB nghĩa là năng lượng tiếng
+nói gấp mười lần năng lượng nhiễu. SNR mô tả điều kiện đầu vào chứ không đo kết quả nhận dạng, và cùng một SNR chưa chắc cùng độ
+khó, vì phổ và thời điểm che lấp cũng quan trọng @li2014 @who.
+
+*Vang phòng* ($h$) xuất hiện khi micro thu cả đường truyền thẳng lẫn các phản xạ từ tường, sàn và đồ vật, đến trễ hơn và yếu dần.
+Khác với tạp âm, phần gây hại ở đây là các bản sao trễ của chính lời người nói: năng lượng của âm trước kéo dài sang âm sau, làm mờ
+ranh giới âm. Vì phần này tương quan với $s$, bộ khử nhiễu cộng không xử lý trực tiếp được; các phương pháp khử vang phải khai thác
+cấu trúc tích chập của $h$ @vinp. Độ vang của phòng thường được mô tả bằng RT60, thời gian để năng lượng vang giảm 60 dB sau khi
+nguồn âm tắt; micro càng xa người nói thì phần phản xạ càng lớn so với đường truyền thẳng. Micro, codec và đường truyền cũng lọc
+tín hiệu theo cách tương tự và thường được gộp vào $h$; khi đặc tính này khác dữ liệu huấn luyện, bộ nhận dạng gặp lệch kênh @li2014.
+
+*Người nói cạnh tranh* ($v_k$) là người khác nói cùng lúc với người nói đích. Lời của họ có cùng dải phổ và cấu trúc ngữ âm với lời
+cần chép, nên bộ nhận dạng không chỉ bỏ sót từ mà còn có thể chép đúng lời nhưng gán nhầm người, hoặc ghép từ của hai người thành một
+câu. Mức lấn át được mô tả bằng tỷ số tín hiệu trên can nhiễu (SIR), tính như SNR nhưng thay $n$ bằng lời người khác. Ranh giới với
+tạp âm nằm ở chỗ lời có nghe rõ và có cần chép hay không: babble gồm nhiều giọng xa, không nghe rõ lời, nên được xem là tạp âm.
+Trong hội thoại, mỗi người lần lượt là người nói đích, nên đầu ra cần là bản chép của từng người, kèm thời điểm (@sec-multi[mục]).
+
+Vì ba dạng nhiễu làm hỏng thông tin theo những cách khác nhau, mỗi hướng ở @sec-world[mục] nhắm tới một hoặc vài số hạng của
+@eq-degraded. Phần phân tích sâu chỉ xét tạp âm với một người nói đích (@eq-signal); vang và lời nói chồng chỉ xuất hiện khi thử chuyển
+sang bản thu thực.
 
 #figure(
   placement: auto,
   image("../assets/acoustic-conditions.png", width: 70%,
     alt: "Phổ của cùng tiếng đọc ở điều kiện sạch, pha tạp âm, thêm vang và chồng tiếng nói thứ hai."),
-  caption: [Phổ của cùng một câu LibriSpeech (`121-121726-0000`) khi sạch, pha tạp âm nguồn điểm ở SNR 0 dB,
-    thêm vang bằng đáp ứng xung RWCP, và chồng 2 s lời của người thứ hai với năng lượng bằng người nói đích (SIR 0 dB). Các phổ dùng chung thang biên độ.
-    Hình do nhóm tạo từ LibriSpeech và RIRS_NOISES. @librispeech @rirs],
+  caption: [Phổ của cùng một câu LibriSpeech (`121-121726-0000`) khi sạch, pha tạp âm nguồn điểm ở SNR 0 dB ($n$),
+    thêm vang bằng đáp ứng xung RWCP ($h$), và chồng 2 s lời của người thứ hai với năng lượng bằng người nói đích (SIR 0 dB, $v_1$).
+    Các phổ dùng chung thang biên độ. Hình do nhóm tạo từ LibriSpeech và RIRS_NOISES. @librispeech @rirs],
 ) <acoustic-conditions>
+
+=== Chỉ số đánh giá
 
 Độ chính xác bản chép được đo bằng WER hoặc tỷ lệ lỗi ký tự (CER), định nghĩa ở @sec-metrics[mục]. Với hội thoại nhiều
 người, cpWER ghép mỗi luồng bản chép với một người nói tham chiếu theo cách cho ít lỗi nhất rồi mới tính WER; tcpWER còn yêu cầu
@@ -49,7 +80,7 @@ từ khớp về thời điểm trong một ngưỡng dung sai; DER đo tỷ l�
 Các chỉ số tín hiệu đo những khía cạnh khác: SI-SDR đo độ trung thực so với dạng sóng sạch, STOI ước lượng độ dễ hiểu, DNSMOS dự đoán
 điểm chất lượng cảm nhận. Chúng hữu ích để chẩn đoán nhưng không thay được WER khi đầu ra cần là văn bản @sisdr.
 
-== Các hướng nghiên cứu trên thế giới
+== Các hướng nghiên cứu trên thế giới <sec-world>
 
 Nhóm khảo sát cơ sở dữ liệu học thuật và kỷ yếu, tập trung vào công bố từ 2024 đến tháng 11/2026 cùng một số công trình nền
 tảng, và xếp các phương pháp thành sáu hướng theo vị trí can thiệp trong hệ thống (@pipeline). Các hướng có thể kết hợp với nhau,
@@ -90,7 +121,7 @@ khi kết hợp (5,86%) thấp hơn tín hiệu gốc (6,48%), còn khi thay b�
 MossFormerGAN trong ClearerVoice-Studio nâng STOI trên DNS-2020 từ 91,52% lên 98,05% @clearer, nhưng đó là độ dễ hiểu chứ không phải
 lỗi ASR; UniSE và QuarkAudio sinh token codec rồi giải mã về waveform @unise @quark.
 
-=== Tách và nhận dạng nhiều người nói
+=== Tách và nhận dạng nhiều người nói <sec-multi>
 
 Khi nhiều người nói, đầu ra cần là lời của từng người, nên chất lượng tách và độ chính xác bản chép càng dễ lệch nhau. Hai cơ
 chế tiêu biểu khác nhau ở chỗ có tạo waveform riêng cho từng người hay không (@multi-talker).

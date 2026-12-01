@@ -7,9 +7,10 @@ Tín hiệu thu được mô hình hóa là
 
 $ y = s + n, $ <eq-signal>
 
-trong đó $s$ là tiếng nói sạch của người nói đích và $n$ là nhiễu, cả hai là waveform 16 kHz cùng độ dài. Mô hình này khớp
-với dữ liệu pha nhiễu nhân tạo (SRB, VIVOS) nhưng không mô tả vang, lời nói chồng hay lệch miền; bản thu thực CHiME-6 chỉ dùng
-để kiểm tra chuyển điều kiện.
+trong đó $s$ là tiếng nói sạch của người nói đích và $n$ là tạp âm, cả hai là waveform 16 kHz cùng độ dài. Đây là trường hợp
+riêng của @eq-degraded khi không có vang ($h$ là xung đơn vị) và không có người nói khác ($K = 0$). Mô hình khớp với dữ liệu
+pha nhiễu nhân tạo (SRB, VIVOS); bản thu thực CHiME-6 có cả vang, lời nói chồng và lệch kênh nên chỉ dùng để kiểm tra chuyển
+điều kiện.
 
 Bộ tăng cường cho $hat(x) = "SE"(y)$ và bộ nhận dạng $"ASR"(dot)$ đều là mô hình huấn luyện sẵn, được giữ nguyên cùng cách
 giải mã. Nhóm chỉ điều khiển tín hiệu $z$ đưa vào bộ nhận dạng, tạo từ $y$ và $hat(x)$, với mục tiêu là bản chép $"ASR"(z)$
