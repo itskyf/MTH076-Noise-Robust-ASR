@@ -8,7 +8,7 @@ Outputs: data/silver/C/pixit_variants/<variant>/<sid>_src<k>.wav + sep_manifest.
 
 Pipeline stages replicated (speech_separation.py, installed pyannote.audio 4.x): (a) segmentation+separation network on 5 s chunks, step 0.5 s -> local activity (C,F,3)
 and local sources (C,80000,3); (b) per-(chunk,local speaker) ECAPA embedding of the MIXTURE crop weighted by the local activity mask (default) -- variant 'sepemb' uses the
-separated local source instead (ToTaTo design choice); (c) agglomerative clustering of embeddings with >=20% single-speaker frames; (d) reconstruct(): per cluster, elementwise
+separated local source instead (as in Kalda et al., DISPLACE 2024, Sec. 2.1.2); (c) agglomerative clustering of embeddings with >=20% single-speaker frames; (d) reconstruct(): per cluster, elementwise
 np.max over the local sources assigned to it, Hamming-aggregated over chunks, zero 'dummy' sources padded when #speakers (from count) > #clusters; (e) leakage removal (mask
 by dilated diarization) and per-stream peak normalisation. Oracle substitutions: assign='oracle' (local source -> reference speaker by Hungarian on chunk SI-SDR vs isolated
 references), act='oracle' (mask by dilated reference activity instead of the pipeline's diarization), num_speakers=2.
@@ -36,14 +36,14 @@ VARIANTS = {  # name -> kwargs for assemble()
     "V0_noleak": dict(leakage=False),                                 # leakage removal off
     "V1_k2": dict(num_speakers=2),                                    # oracle speaker count
     "V2_exclov": dict(exclude_overlap=True),                          # embeddings from non-overlapped frames only (code option)
-    "V3_sepemb": dict(emb="separated"),                               # ToTaTo: embeddings from separated sources
+    "V3_sepemb": dict(emb="separated"),                               # embeddings from separated sources (prior work: Kalda et al., DISPLACE 2024, Sec. 2.1.2)
     "V4_sepemb_k2": dict(emb="separated", num_speakers=2),
     "V5_oracle_assign": dict(assign="oracle"),                        # oracle local->reference speaker per chunk, pipeline stitching/masking
     "V6_oracle_assign_oracle_act": dict(assign="oracle", act="oracle"),
     "V7_oracle_assign_noleak": dict(assign="oracle", leakage=False),
     # added after the stage check showed that the 20%-single-speaker-frames filter (filter_embeddings) leaves ~2 training embeddings at 100% overlap:
     "V8_filt_mix": dict(filt="active"),                               # clustering trained on all sufficiently ACTIVE local speakers (overlap frames count), mixture embeddings
-    "V9_filt_sep": dict(filt="active", emb="separated"),              # + embeddings from separated sources
+    "V9_filt_sep": dict(filt="active", emb="separated"),              # + embeddings from separated sources (B, prior work as above; A is ours: overlap-aware filter)
     "V10_filt_sep_k2": dict(filt="active", emb="separated", num_speakers=2),
     "V11_filt_mix_k2": dict(filt="active", num_speakers=2),
     # PixIT Sec. 2.2: clustering threshold delta is a dev-tuned inference hyper-parameter (pipeline default 0.68); sweep on DEV only (selection in score step), then one test evaluation

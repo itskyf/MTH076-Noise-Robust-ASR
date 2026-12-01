@@ -1,5 +1,11 @@
 /* Ngữ nghĩa màu: xám = raw/baseline, teal = tín hiệu đã xử lý/vị trí can thiệp, hổ phách = lỗi. */
 :root {
+  --wk: #6d28d9; /* màu riêng cho trọng số w của Conf-OA */
+  /* Gradio mặc định dùng neutral-400 (≈2,6:1 trên nền trắng); nâng lên để chú thích đọc được khi chiếu */
+  --body-text-color-subdued: #4b5563;
+  --va0: #1d4ed8; --va1: #0369a1; --va2: #475569; --va3: #0e7490; --va4: #334155;
+  --vb0: #7c3aed; --vb1: #be185d; --vb2: #6d28d9; --vb3: #a21caf; --vb4: #5b21b6;
+  --tg: #fff;
   --raw: #64748b;
   --proc: #0f766e;
   --warn-bg: #fff0ca;
@@ -8,7 +14,8 @@
   --spk1: #c2410c;
   --spk2: #7c3aed;
 }
-.dark { --raw: #94a3b8; --proc: #5eead4; --warn-bg: #5a3b0c; --warn-ink: #ffe2a3; --spk0: #7aa7ff; --spk1: #fdba74; --spk2: #c4b5fd; }
+.dark { --wk: #c4b5fd; --body-text-color-subdued: #b4bcc9; --va0: #93b4ff; --va1: #7dd3fc; --va2: #cbd5e1; --va3: #67e8f9; --va4: #e2e8f0;
+  --vb0: #c4b5fd; --vb1: #f9a8d4; --vb2: #ddd6fe; --vb3: #f0abfc; --vb4: #e9d5ff; --tg: #0b1220; --raw: #94a3b8; --proc: #5eead4; --warn-bg: #5a3b0c; --warn-ink: #ffe2a3; --spk0: #7aa7ff; --spk1: #fdba74; --spk2: #c4b5fd; }
 
 .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: .4rem .2rem 0; }
 .topbar b { font-size: 1.15rem; letter-spacing: -.01em; }
@@ -27,10 +34,20 @@
 .cmp .r.proc > .m { border-left: 4px solid var(--proc); }
 .cmp .r.raw > .m { border-left: 4px solid var(--raw); }
 .cmp .r.ref > .m { border-left: 4px dotted var(--raw); }
-.cmp .r.hero > div { background: color-mix(in srgb, var(--proc) 9%, transparent); }
-.cmp .m small, .cmp .t small { font-size: .78rem; color: var(--body-text-color-subdued); font-weight: 400; }
+.cmp .m small, .cmp .t small { font-size: .8rem; color: var(--body-text-color-subdued); font-weight: 400; }
+/* Giá trị động giải thích cơ chế (w, số cụm, số lỗi): đậm, chữ đầy đủ tương phản, số cùng độ rộng */
+.val { font-weight: 750; font-variant-numeric: tabular-nums; font-size: 1.08rem; color: var(--body-text-color); line-height: 1.25; }
+.cmp .m .val { display: block; }
+/* Cùng một "viên" cho w ở sơ đồ, thanh trọng số và bảng, để thấy đó là một số */
+span.wpill { display: inline-block; width: fit-content; padding: .05rem .6rem; border: 2px solid var(--wk); border-radius: 1rem; background: color-mix(in srgb, var(--wk) 12%, transparent); color: var(--wk); }
+span.wpill.fixed { color: var(--body-text-color); border-color: var(--raw); background: color-mix(in srgb, var(--raw) 14%, transparent); }
+.dg rect.wpill { fill: color-mix(in srgb, var(--wk) 12%, transparent); stroke: var(--wk); stroke-width: 2; }
+.wcap { margin: .6rem 0 0; font-size: .95rem; }
+.chunkg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0 .8rem .2rem 0; }
+.chunkg small { color: var(--body-text-color-subdued); }
+.slot { display: inline-block; padding: 0 .45rem; border: 2px dashed var(--raw); border-radius: .4rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slot.kept { border-style: solid; border-color: var(--body-text-color); font-weight: 650; }
 .cmp .t { line-height: 1.5; }
-.cmp .s b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .cmp audio { width: 100%; height: 36px; }
 .bar { display: block; height: .5rem; border-radius: .25rem; background: var(--background-fill-secondary); }
 .bar i { display: block; height: 100%; border-radius: .25rem; background: var(--proc); }
@@ -46,9 +63,11 @@
 /* Sơ đồ cơ chế */
 .dg svg { width: 100%; height: auto; color: var(--body-text-color); display: block; }
 .dg text { fill: currentColor; font-size: 15px; }
-.dg .sm { font-size: 12px; }
+.dg .sm { font-size: 13px; }
 .dg .num { font-weight: 700; }
-.dg .tag { font-weight: 700; fill: var(--proc); font-size: 13px; }
+.dg .tag { font-weight: 700; fill: var(--proc); font-size: 14px; }
+.dg .val { font-weight: 800; font-size: 16px; fill: currentColor; }
+.dg .val.key { fill: var(--wk); font-size: 17px; }
 .dg .node rect { fill: var(--background-fill-primary); stroke: var(--raw); stroke-width: 1.6; }
 .dg .node rect.hot { stroke: var(--proc); stroke-width: 2.6; }
 .dg .node rect.warn { stroke: #b45309; stroke-width: 2.4; }
@@ -57,10 +76,14 @@
 .dg .conf path { stroke: var(--proc); stroke-width: 2; stroke-dasharray: 6 4; }
 .dg .mk { fill: var(--body-text-color); }
 
-.wbar { display: flex; margin-top: .5rem; border-radius: .5rem; overflow: hidden; font-size: .88rem; }
-.wbar span { padding: .45rem .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wbar .raw { background: color-mix(in srgb, var(--raw) 28%, transparent); }
-.wbar .enh { background: color-mix(in srgb, var(--proc) 28%, transparent); }
+.wbar { display: flex; margin-top: .5rem; height: 1.1rem; border-radius: .55rem; overflow: hidden; border: 1px solid var(--border-color-primary); }
+.wbar span { min-width: 0; }
+.wbar .raw { background: var(--raw); }
+.wbar .enh { background: var(--proc); }
+.wleg { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: .3rem; font-size: .92rem; }
+.wleg .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: .2rem; margin-right: .4rem; vertical-align: -.05rem; }
+.wleg .sw.raw { background: var(--raw); }
+.wleg .sw.enh { background: var(--proc); }
 
 .obs { margin: .6rem 0 .2rem; padding: .6rem .9rem; border-left: 4px solid var(--proc); background: var(--background-fill-secondary); border-radius: 0 .5rem .5rem 0; line-height: 1.55; }
 .obs p { margin: 0 0 .25rem; }
@@ -87,7 +110,7 @@
 
 .dg .grid { stroke: var(--border-color-primary); stroke-width: 1; }
 .dg .endl { stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 3 3; }
-.dg .tg { fill: #fff; font-size: 12px; font-weight: 700; }
+.dg .tg { fill: var(--tg); font-size: 12px; font-weight: 700; }
 .dg.tl .sm { font-size: 12px; }
 .dg .node path, .dg path.wave { fill: none; }
 .dg g.node.wave path { stroke: var(--body-text-color); stroke-width: 2; fill: none; }
@@ -97,7 +120,8 @@
 .vhead h3 { margin: 0; font-size: 1.05rem; }
 .big { font-size: 1.6rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .vbox { border: 1px solid var(--border-color-primary); border-radius: .6rem; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .5rem; }
-.vbox.hero { border-color: var(--proc); border-width: 2px; }
+.vbox.proc { border-left: 5px solid var(--proc); }
+.vbox.raw { border-left: 5px solid var(--raw); }
 .vbox small, .vbox .sub { color: var(--body-text-color-subdued); font-size: .8rem; }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .85rem; }
 .chip { border: 1px solid var(--border-color-primary); border-radius: 1rem; padding: .15rem .65rem; background: var(--background-fill-secondary); }
@@ -141,3 +165,29 @@ mark.diff { background: color-mix(in srgb, var(--proc) 22%, transparent); color:
 .dg.oa svg { max-width: 980px; margin: 0 auto; }
 .tab-head { margin: 0; }
 .sample-meta { margin: 0 0 .2rem; }
+
+/* So sánh cơ chế PixIT: hàng = khâu, cột = cấu hình */
+.mech { display: grid; grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--border-color-primary); border-radius: .6rem; overflow: hidden; margin-top: .4rem; font-size: .95rem; }
+.mech > div { padding: .5rem .7rem; border-top: 1px solid var(--border-color-primary); line-height: 1.45; }
+.mech > .mh { border-top: 0; font-weight: 700; background: var(--background-fill-secondary); }
+.mech > .mk { font-weight: 650; background: var(--background-fill-secondary); }
+.mech > div:nth-child(3n + 2) { border-left: 4px solid var(--raw); }
+.mech > div:nth-child(3n + 3) { border-left: 4px solid var(--proc); }
+.mech > .mh:nth-child(1) { border-left: 0; }
+@media (max-width: 900px) { .mech { grid-template-columns: 1fr; } }
+.legend a, .vbox a, .obs a { padding: 0; margin: 0; display: inline; color: var(--link-text-color, var(--proc)); text-decoration: underline; }
+.dark .legend a, .dark .vbox a { color: var(--proc); }
+pre.raw { margin: .2rem 0 .5rem; padding: .5rem .7rem; border: 1px solid var(--border-color-primary); border-radius: .4rem; background: var(--background-fill-secondary); font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+table.mini.layers { width: 100%; margin: .5rem 0; }
+.vbox h3 + p { margin: 0; line-height: 1.5; font-size: .93rem; }
+
+/* Luồng RobustGER: phần có sẵn trong bộ phát hành so với phần nhóm chạy */
+.ger-flow { display: flex; align-items: stretch; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
+.ger-flow .grp { border: 1px solid var(--raw); border-radius: .6rem; padding: .4rem .6rem .6rem; }
+.ger-flow .grp.hot { border: 2px solid var(--proc); }
+.ger-flow .gl { font-size: .78rem; font-weight: 650; color: var(--body-text-color-subdued); margin-bottom: .3rem; }
+.ger-flow .gr { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.ger-flow .stage { display: flex; flex-direction: column; border: 1px solid var(--border-color-primary); border-radius: .4rem; padding: .3rem .55rem; background: var(--background-fill-secondary); }
+.ger-flow .stage b { font-size: .9rem; }
+.ger-flow .stage small { font-size: .78rem; color: var(--body-text-color-subdued); }
+.ger-flow > .arrow { align-self: center; }

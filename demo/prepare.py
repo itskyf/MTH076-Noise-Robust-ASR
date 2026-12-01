@@ -2,12 +2,15 @@
 
 import argparse
 import hashlib
+import io
 import json
+import tarfile
 from pathlib import Path
 
 import numpy as np
 import plots
 import soundfile as sf
+from parts import PIXIT_LABELS, num, pct
 from words import alignment
 
 HERE = Path(__file__).resolve().parent
@@ -249,11 +252,13 @@ def cleanmel(data, sid, dest):
         if r["id"] == sid and r["backend"] == "espnet"
     }
     raw = wave(silver / "wav_in" / f"{sid}.wav")
-    voc = wave(gold / "L_map/wav" / f"{sid}.wav")
-    direct = np.load(gold / "L_map/logmel" / f"{sid}.npy")
-    clean = np.load(
-        gold / "L_map/logmel_ref" / f"{sid}.npy"
-    )  # tham chiếu sạch ở gain của đầu vào có nhiễu
+    # L_map_rerun: cùng checkpoint chạy lại 2026-12-01 cho các câu Track D không giữ Mel/Vocos (khớp từng bit ở câu trùng)
+    lmap = next(
+        d for d in (gold / "L_map", gold / "L_map_rerun") if (d / "logmel" / f"{sid}.npy").is_file()
+    )
+    voc = wave(lmap / "wav" / f"{sid}.wav")
+    direct = np.load(lmap / "logmel" / f"{sid}.npy")
+    clean = np.load(lmap / "logmel_ref" / f"{sid}.npy")  # tham chiếu sạch ở gain của đầu vào có nhiễu
     gain = plots.input_gain(raw)
     raw_mel, voc_mel = plots.logmel(raw, gain), plots.logmel(voc, gain)
     if not (
@@ -325,7 +330,7 @@ def mixture(item):
     source = item["source"]
     return {
         "dataset": "SparseLibriMix · LibriSpeech test-clean",
-        "condition": f"Chồng lấn {source['overlap_ratio']:.1%} (thực), {source['overlap_ratio_nominal']:.0%} (danh định) · SIR {source['sir_db']:+.2f} dB · clean",
+        "condition": f"Chồng lấn {pct(source['overlap_ratio'])} (thực), {pct(source['overlap_ratio_nominal'], 0)} (danh định) · SIR {num(source['sir_db'], 2)} dB · clean",
         "references": [
             {"speaker": speaker, "text": ref}
             for speaker, ref in zip(source["speakers"], source["refs"], strict=True)
@@ -352,10 +357,7 @@ def pixit(data, sid, dest):
     for clip in item["playback"]:
         copy_verified_wav(folder, dest, clip)
     variants = []
-    for key, label in (
-        ("V0_auto", "PixIT gốc (mặc định)"),
-        ("V9_filt_sep", "PixIT điều chỉnh (của nhóm)"),
-    ):
+    for key, label in zip(("V0_auto", "V9_filt_sep"), PIXIT_LABELS, strict=True):
         variant, score = item["variants"][key], item["scores"][key]
         streams = [
             {"audio": c["file"], "text": c["hyp"], "silent": c["silence_guard"]}
@@ -420,6 +422,22 @@ def pixit(data, sid, dest):
         }
         for c in range(diag["n_chunks"])
     ]
+    # Trace slot → cụm của cả hai cấu hình (trace_demo.py chạy lại trên GPU và đã khớp số cụm, timeline với case.json).
+    trace_path = folder / "trace.json"
+    if trace_path.is_file():
+        trace = read(trace_path)
+        v0 = trace["V0_auto"]
+        if v0["n_kept"] != diag["n_emb_pass_filter"] or any(
+            v0["cluster"][c][k] != diag["auto_clusters"][c][k]
+            for c in range(diag["n_chunks"])
+            for k in range(len(active[c]))
+            if active[c][k]
+        ):
+            raise ValueError("PixIT trace disagrees with the cached diagnostics")
+        for variant, key in zip(variants, ("V0_auto", "V9_filt_sep"), strict=True):
+            if trace[key]["n_clusters"] != variant["n_clusters"]:
+                raise ValueError(f"PixIT trace cluster count differs for {key}")
+            variant["trace"] = {"kept": trace[key]["kept"], "cluster": trace[key]["cluster"], "n_kept": trace[key]["n_kept"]}
     mechanism = {
         "chunks": chunks,
         "n_emb_pass_filter": diag["n_emb_pass_filter"],
@@ -443,6 +461,21 @@ def pixit(data, sid, dest):
         variants=variants,
         mechanism=mechanism,
     )
+
+
+def sortformer_probs(gold, session, turns):
+    """Xác suất hoạt động theo frame của Sortformer (nemo_dump_probs.py, chạy lại cho ra RTTM/SegLST giống hệt). Cột k = speaker_k."""
+    path = gold / "sortformer_probs_demo.json"
+    if not path.is_file() or session not in (runs := read(path)):
+        return {}
+    run = runs[session]
+    probs, step = run["probs"], run["frame_sec"]
+    for start, end, label in turns:
+        k = int(label.rsplit("_", 1)[1])
+        frames = [p[k] for p in probs[int(start / step + 1e-6) : max(int(start / step + 1e-6) + 1, round(end / step))]]
+        if sum(frames) / len(frames) < 0.5:
+            raise ValueError(f"Sortformer probabilities do not support RTTM turn {label} {start}-{end}")
+    return {"probs": probs, "frame_sec": step}
 
 
 def ssa(data, sid, dest):
@@ -485,6 +518,7 @@ def ssa(data, sid, dest):
         model="NeMo Multitalker Parakeet Streaming 0.6B v1 · Streaming Sortformer 4spk v2.1",
         source=f"data/gold/{NEMO_OUTPUT}/seglst.json · rttm/{session}.rttm",
         segments=segments,
+        **sortformer_probs(gold, session, turns),
         turns=turns,
         activity_only=sorted(
             {s for _, _, s in turns} - {r["speaker"] for r in segments}
@@ -524,7 +558,33 @@ def mega(data, sid, dest):
     }
 
 
-def robustger(data, sid, _dest):
+LIBRISPEECH = "bronze/librispeech/test-clean.tar.gz"
+
+
+def librispeech_clean(data, utt, expected):
+    """Âm thanh sạch và transcript của một utterance LibriSpeech test-clean, đọc thẳng từ tar.gz (không giải nén cả kho)."""
+    speaker, chapter, _ = utt.split("-")
+    base = f"LibriSpeech/test-clean/{speaker}/{chapter}/"
+    flac, trans = f"{base}{utt}.flac", f"{base}{speaker}-{chapter}.trans.txt"
+    found = {}
+    with tarfile.open(data / LIBRISPEECH, "r:gz") as tar:
+        for member in tar:
+            if member.name in (flac, trans):
+                found[member.name] = tar.extractfile(member).read()
+                if len(found) == 2:
+                    break
+    if len(found) != 2:
+        raise FileNotFoundError(f"{utt} not found in {LIBRISPEECH}")
+    text = dict(l.split(" ", 1) for l in found[trans].decode().splitlines())[utt]
+    if expected(text) is False:
+        raise ValueError(f"LibriSpeech transcript of {utt} differs from the released ground truth")
+    samples, rate = sf.read(io.BytesIO(found[flac]), dtype="float32")
+    if rate != plots.RATE or samples.ndim != 1 or not np.isfinite(samples).all():
+        raise ValueError(f"Expected mono 16 kHz audio for {utt}")
+    return samples
+
+
+def robustger(data, sid, dest):
     import itertools
 
     import torch
@@ -557,6 +617,16 @@ def robustger(data, sid, _dest):
                 )
     normalize = EnglishTextNormalizer({})
     ref = normalize(r["ground_truth"])
+    # Chỉ có LibriSpeech sạch cùng utterance; audio có nhiễu đúng ID (LibriSpeech-FreeSound) không lấy được nên không dựng lại.
+    clean, clean_source = None, None
+    try:
+        samples = librispeech_clean(data, sid.split("_")[0], lambda text: normalize(text) == ref)
+        pcm(dest / "clean.wav", samples)
+        clean = "clean.wav"
+        utt = sid.split("_")[0]
+        clean_source = f"{LIBRISPEECH} · LibriSpeech/test-clean/{utt.split('-')[0]}/{utt.split('-')[1]}/{utt}.flac · sha1(clean.wav)={hashlib.sha1((dest / clean).read_bytes()).hexdigest()}"
+    except (FileNotFoundError, ValueError) as error:
+        print(f"F · {sid} · no clean audio · {error}")
     outputs = []
     for key, label in (
         ("top1", "Whisper Top-1 (rank 1) trước hiệu chỉnh"),
@@ -582,9 +652,11 @@ def robustger(data, sid, _dest):
         "dataset": "Robust-HyPoradise · LibriSpeech",
         "condition": "Babble · 0 dB",
         "model": "Whisper N-best · Llama-2-7B + RobustGER lf_adapter",
-        "source": f"data/gold/{path} · data/bronze/robust_hyporadise/test_lf_Babble_0dB.pt",
+        "source": f"data/gold/{path} · data/bronze/robust_hyporadise/test_lf_Babble_0dB.pt"
+        + (f" · âm thanh sạch: data/{clean_source}" if clean_source else ""),
         "reference": r["ground_truth"],
         "reference_norm": ref,
+        "clean_audio": clean,
         "nbest": nbest,
         "prompt_tokens": int(released["input_ids_no_response"].numel()),
         "emb_shape": list(emb.shape),
