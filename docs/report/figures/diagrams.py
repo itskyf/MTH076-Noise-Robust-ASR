@@ -5,7 +5,7 @@ OUT = Path(__file__).parent
 FONT = 'font-family="Noto Sans, sans-serif" fill="#203242"'
 STY = {
     "in": ("#edf3f7", "#a4bac9"),   # tín hiệu / thành phần có sẵn
-    "do": ("#e6f0ed", "#7da99a"),   # thành phần mà hướng này thêm vào đường suy luận
+    "do": ("#e6f0ed", "#7da99a"),   # thành phần mà hướng này thêm vào chuỗi nhận dạng
     "aux": ("#f4f1e9", "#c4b58c"),  # thông tin hoặc bước ngoài đường suy luận
 }
 DEFS = ('<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'
@@ -42,8 +42,8 @@ def legend(y, items):
     return "".join(out)
 
 
-def save(name, w, h, body):
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{DEFS}'
+def save(name, w, h, body, vb=None):
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{vb or f"0 0 {w} {h}"}">{DEFS}'
            f'<g {FONT} font-size="15">{body}</g></svg>')
     (OUT / name).write_text(svg, encoding="utf-8")
 
@@ -53,10 +53,10 @@ def interventions():
          box(260, 29, 165, 50, ["Huấn luyện bền vững", "(3)"], "aux"),
          box(450, 29, 168, 50, ["Thích nghi miền đích", "(4)"], "aux"),
          arrow("M342 79 V94 H510 V113", True), arrow("M534 79 V113", True),
-         label(18, 103, "SUY LUẬN", 14, bold=True),
+         label(18, 103, "LÚC NHẬN DẠNG", 14, bold=True),
          box(18, 114, 104, 65, ["Âm thanh", "thu"]),
          box(146, 114, 153, 65, ["Phục hồi / tách", "nguồn (1, 2)"], "do"),
-         box(323, 114, 100, 65, ["Trích đặc", "trưng"]),
+         box(323, 114, 100, 65, ["Biểu diễn", "âm học"]),
          box(447, 114, 124, 65, ["Encoder", "ASR (2)"]),
          box(595, 114, 103, 65, ["Giải mã"]),
          box(722, 114, 100, 65, ["Bản chép"])]
@@ -65,9 +65,9 @@ def interventions():
     b += [box(18, 216, 200, 50, ["Video, mảng micro (6)"], "aux"),
           arrow("M118 216 V196 H222 V179", True), label(126, 211, "mảng micro", 13),
           arrow("M218 241 H300 V198 H509 V179", True), label(380, 216, "video", 13),
-          box(495, 216, 203, 50, ["Hiệu chỉnh ngôn ngữ (5)"], "do"),
+          box(495, 216, 203, 50, ["Sửa lỗi ngôn ngữ (5)"], "do"),
           arrow("M646 179 V216", True), arrow("M698 241 H772 V179", True),
-          legend(292, [("do", "thêm vào đường suy luận", 205), ("aux", "tác động ngoài đường suy luận", 235),
+          legend(292, [("do", "thêm vào chuỗi nhận dạng", 205), ("aux", "tác động ngoài chuỗi nhận dạng", 235),
                        ("in", "thành phần có sẵn", 0)])]
     save("asr-interventions.svg", 840, 306, "".join(b))
 
@@ -90,7 +90,7 @@ def multi_talker():
          arrow("M138 190 H152 V185 H166"), arrow("M138 217 H409"),
          arrow("M382 185 H409", True), arrow("M529 202 H590"),
          label(166, 254, "ASR nhận trực tiếp hỗn hợp; kernel theo người nói được chèn vào một số tầng encoder", 13.5),
-         legend(282, [("do", "thêm vào đường suy luận", 205), ("aux", "thông tin bổ trợ", 160), ("in", "thành phần có sẵn", 0)])]
+         legend(282, [("do", "thêm vào chuỗi nhận dạng", 205), ("aux", "thông tin bổ trợ", 160), ("in", "thành phần có sẵn", 0)])]
     save("multi-talker.svg", 840, 296, "".join(b))
 
 
@@ -119,7 +119,7 @@ def representations():
           box(304, 244, 170, 52, ["z = w·y + (1−w)·x̂"], "do", size=14),
           arrow("M276 270 H304"), arrow("M474 270 H500"),
           arrow("M68 296 V312 H389 V296")]
-    b += [legend(340, [("do", "thêm vào đường suy luận", 205), ("in", "thành phần có sẵn", 0)])]
+    b += [legend(340, [("do", "thêm vào chuỗi nhận dạng", 205), ("in", "thành phần có sẵn", 0)])]
     save("signal-representations.svg", 840, 354, "".join(b))
 
 
@@ -184,12 +184,66 @@ def opd():
          '<path d="M160 315 L490 125" stroke="#506678" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow)"/>',
          label(285, 308, "t", 15, bold=True, color="#2f8f7a"), label(462, 304, "N", 15, bold=True, color="#3b78c4"),
          label(502, 205, "A", 15, bold=True, color="#c4552b"), label(262, 232, "x̂", 15, bold=True, color="#506678"),
-         label(536, 150, "DSA: giữ t, đổi biên độ", 13.5), label(536, 168, "của N hoặc A", 13.5),
+         label(536, 190, "DSA: giữ t, đổi biên độ", 13.5), label(536, 208, "của N hoặc A", 13.5),
          label(640, 300, "Mặt phẳng: tổ hợp", 13.5), label(640, 318, "tuyến tính của các bản", 13.5), label(640, 336, "trễ của s và n", 13.5)]
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="350" viewBox="0 0 840 350">{DEFS[:-7]}{defs}</defs>'
            f'<g {FONT} font-size="15">{"".join(b)}</g></svg>')
     (OUT / "opd-decomposition.svg").write_text(svg, encoding="utf-8")
+    # bản cắt phần trên (ba thành phần) cho slide
+    (OUT / "opd-components.svg").write_text(svg.replace('width="840" height="350" viewBox="0 0 840 350"', 'width="840" height="150" viewBox="0 0 840 150"', 1), encoding="utf-8")
+
+
+def representations_restore():
+    """Hai hàng đầu của representations(): chỉ các cách phục hồi (không có OA), dùng cho slide."""
+    b = [label(668, 20, "Đầu vào của ASR", 13.5, bold=True)]
+    for y, title, mid, mid_w, edge, asr, note in [
+        (20, "Phục hồi waveform", ["Bộ tăng cường", "waveform"], 130, "x̂ (waveform)", ["Trích đặc trưng,", "encoder, giải mã"], ["waveform", "đã tăng cường x̂"]),
+        (126, "Phục hồi đặc trưng (CleanMel)", ["Mạng dự đoán", "log-Mel sạch"], 200, "log-Mel sạch", ["Encoder,", "giải mã"], ["log-Mel", "đã phục hồi"]),
+    ]:
+        b += [label(18, y, title, 15, bold=True), box(18, y + 12, 100, 52, ["Âm thanh", "nhiễu y"]),
+              arrow(f"M118 {y + 38} H146"), box(146, y + 12, mid_w, 52, mid, "do"),
+              arrow(f"M{146 + mid_w} {y + 38} H500"), label((146 + mid_w + 500) / 2, y + 32, edge, 13, "middle"),
+              box(500, y + 12, 140, 52, asr), f'<path d="M656 {y + 12} V{y + 64}" stroke="#ccd5dc"/>']
+        b += [label(668, y + 33 + i * 17, s, 14, color="#203242") for i, s in enumerate(note)]
+    b += ['<path d="M18 108 H822" stroke="#ccd5dc"/>', legend(214, [("do", "thêm vào chuỗi nhận dạng", 205), ("in", "thành phần có sẵn", 0)])]
+    save("signal-representations-restore.svg", 840, 228, "".join(b))
+
+
+def oa_branch():
+    """OA: tín hiệu gốc đi hai đường (giữ nguyên / qua bộ tăng cường), cộng có trọng số rồi vào ASR."""
+    b = [box(18, 80, 100, 60, ["Tín hiệu", "nhiễu y"], size=16),
+         box(160, 10, 170, 50, ["Giữ nguyên y"], size=16),
+         box(160, 160, 170, 50, ["Bộ tăng cường"], "do", size=16),
+         box(364, 11, 80, 48, ["× w"], "do", size=17), box(364, 161, 80, 48, ["× (1 − w)"], "do", size=17),
+         f'<circle cx="490" cy="110" r="20" fill="{STY["do"][0]}" stroke="{STY["do"][1]}" stroke-width="1.4"/>',
+         '<text x="490" y="118" text-anchor="middle" font-size="24">+</text>',
+         box(530, 80, 110, 60, ["Tín hiệu", "kết hợp z"], "do", size=16),
+         box(670, 80, 70, 60, ["ASR"], size=16), box(760, 80, 70, 60, ["Bản", "chép"], size=16),
+         arrow("M118 100 H139 V35 H160"), arrow("M118 120 H139 V185 H160"),
+         arrow("M330 35 H364"), arrow("M330 185 H364"), label(340, 177, "x̂", 14, "middle"),
+         arrow("M444 35 H490 V90"), arrow("M444 185 H490 V130"), arrow("M510 110 H530"),
+         arrow("M640 110 H670"), arrow("M740 110 H760"),
+         label(160, 76, "không xử lý", 13.5), label(160, 226, "đã khử nhiễu, có thể có artifact", 13.5),
+         label(530, 166, "z = w·y + (1 − w)·x̂", 16, color="#203242")]
+    save("oa-branch.svg", 840, 238, "".join(b))
+
+
+def proposal():
+    """Quy trình đề xuất: chọn trọng số theo lỗi ước lượng của các bản chép ứng viên."""
+    xs = [10, 178, 346, 514, 682]
+    labels = [["Tín hiệu gốc y", "và tăng cường x̂"], ["Tạo tối đa 3", "ứng viên: w₀,", "w₀ ± 0,25"], ["ASR trên từng", "ứng viên"],
+              ["Ước lượng lỗi", "của từng bản chép"], ["Chọn ứng viên", "ít lỗi ước lượng", "nhất, hoặc giữ w₀"]]
+    kinds = ["in", "do", "in", "do", "do"]
+    b = []
+    for i, (x, l, k) in enumerate(zip(xs, labels, kinds)):
+        b.append(box(x, 10, 148, 76, l, k, size=14))
+        if i < 4:
+            b.append(arrow(f"M{x + 148} 48 H{xs[i + 1]}"))
+    b += [label(514, 112, "bộ ước lượng: huấn luyện và hiệu chỉnh", 13.5),
+          label(10, 112, "lúc suy luận không cần bản chép tham chiếu", 13.5),
+          legend(142, [("do", "thêm vào chuỗi nhận dạng", 205), ("in", "thành phần có sẵn", 0)])]
+    save("proposal.svg", 840, 158, "".join(b))
 
 
 if __name__ == "__main__":
-    interventions(); multi_talker(); representations(); oa_pipeline(); opd()
+    interventions(); multi_talker(); representations(); representations_restore(); oa_pipeline(); oa_branch(); opd(); proposal()

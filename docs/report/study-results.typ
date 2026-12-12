@@ -29,11 +29,10 @@ hai tỷ lệ lỗi được tính theo điểm phần trăm (pp). Để tính k
 theo người nói 10.000 lần, giữ toàn bộ các câu và điều kiện của mỗi người trong cùng cụm, rồi lấy các phân vị 2,5% và 97,5%.
 KTC được tính cho từng phép so sánh. Khi KTC chứa 0, bằng chứng chưa đủ để kết luận có khác biệt.
 
-*Phép kiểm tra bổ sung.* FRCRN_SE_16K @frcrn kiểm tra việc thay bộ tăng cường trên cùng các câu SRB ở ba điều kiện 0 dB. Một lần giải mã
-riêng trên các điều kiện 0 dB của SRB với MossFormerGAN cung cấp dữ liệu cho đối chứng trọng số trung bình và các oracle.
-Mỗi câu ở một điều kiện được tính là một lượt, tức 324 lượt test trong phần này. Một số bản chép thay đổi giữa hai lần
-giải mã, nên các hiệu được tính trong cùng lần chạy (#link(<app-protocol>)[Phụ lục B]). VIVOS và CHiME-6 kiểm tra việc
-dùng nguyên trọng số tiếng Anh trong hai điều kiện khác (@sec-transfer[mục]).
+*Phép kiểm tra bổ sung.* FRCRN_SE_16K @frcrn thay bộ tăng cường trên cùng các câu SRB ở ba điều kiện 0 dB. Một lần giải mã riêng
+ở 0 dB với MossFormerGAN cung cấp dữ liệu cho đối chứng trọng số trung bình và các oracle; mỗi câu ở một điều kiện là một lượt, tức
+324 lượt test. Vì một số bản chép thay đổi giữa hai lần giải mã, các hiệu luôn được tính trong cùng lần chạy
+(#link(<app-protocol>)[Phụ lục B]). VIVOS và CHiME-6 kiểm tra việc dùng nguyên trọng số tiếng Anh (@sec-transfer[mục]).
 
 == Ảnh hưởng của bộ tăng cường
 
@@ -68,27 +67,27 @@ chỉ tăng cường cho WER thấp hơn OA cố định (@tab-lv3).
 
 === Trọng số theo câu có thêm lợi ích? <sec-conf-role>
 
-Trên SRB, KTC của hiệu Conf-OA trừ OA cố định chứa 0 ở cả hai mô hình Whisper. Với wav2vec2, Conf-OA tốt hơn
-đối chứng lưới thô (tức chỉ tăng cường), nhưng kém đối chứng lưới mịn bổ sung hậu nghiệm (@ablation-main). Thử lại với
-FRCRN và lưới mịn đặt trước trên ba điều kiện 0 dB, OA cố định thấp hơn cả hai đầu vào ở cả hai bộ nhận dạng được thử.
-Hiệu Conf-OA trừ OA cố định chưa rõ ở wav2vec2 (+0,41 pp [−0,20; +1,01]) và Whisper-large-v3 (−0,07 pp [−0,21; +0,04]).
+Trên SRB, KTC của hiệu Conf-OA trừ OA cố định chứa 0 ở cả hai mô hình Whisper, nên chưa thấy lợi ích rõ của việc đổi trọng số theo
+câu (@ablation-main). KTC chứa 0 chỉ cho biết bằng chứng chưa đủ để nói có khác biệt, không chứng minh hai cách tương đương. Với
+wav2vec2, kết luận phụ thuộc lưới trọng số: Conf-OA tốt hơn đối chứng lưới thô (tức chỉ tăng cường), nhưng kém đối chứng lưới mịn bổ
+sung hậu nghiệm.
 
-Đối chứng OA với $overline(w)$ dùng một trọng số cho mọi câu, bằng trung bình trọng số Conf-OA trên dev. Trong lần giải mã bổ sung ở 0 dB, Conf-OA và OA với $overline(w)$ cho kết quả gần nhau với
-Whisper-large-v3. Với wav2vec2, việc đổi theo câu giảm 2,41 pp [1,42; 3,42] so với mức trung bình này, nhưng Conf-OA vẫn
-cao hơn OA cố định lưới mịn 1,11 pp [0,49; 1,76] (@ablation-constant). Trong lần giải mã lại wav2vec2 ở 0 dB, OA theo
-khung có WER cao hơn Conf-OA theo câu. Hai cách này dùng cả mức trung bình khác nhau. Khi đối chứng giữ cùng mức
-trung bình trong từng câu, tác động của việc đổi theo khung chưa rõ (#link(<app-protocol>)[Phụ lục B]).
+Hai kiểm tra bổ sung cho kết quả cùng hướng. Thay bộ tăng cường bằng FRCRN, với lưới mịn đặt trước trên ba điều kiện 0 dB, OA cố
+định thấp hơn cả hai đầu vào ở cả hai bộ nhận dạng, còn hiệu Conf-OA trừ OA cố định chưa rõ (+0,41 pp [−0,20; +1,01] với
+wav2vec2 và −0,07 pp [−0,21; +0,04] với Whisper-large-v3). Đối chứng OA với $overline(w)$ cho kết quả gần Conf-OA ở Whisper-large-v3;
+ở wav2vec2, đổi theo câu tốt hơn một trọng số trung bình, nhưng vẫn kém OA cố định lưới mịn (@ablation-constant, Phụ lục B).
 
-Chi phí cũng khác nhau. Khi chạy từng câu với MossFormerGAN và Whisper-large-v3 trên RTX PRO 5000 (24 lượt dev VIVOS), hệ số thời gian thực (thời gian xử lý
-chia thời lượng âm thanh) tăng từ 0,130 với OA cố định lên 0,310 với Conf-OA. Phép đo tính cả chuỗi xử lý khi đã nạp mô hình và chạy lượt đầu. Conf-OA cần ba lần chạy ASR mỗi câu, còn OA cố định cần một lần.
+Chi phí cũng khác nhau. Chạy từng câu với MossFormerGAN và Whisper-large-v3 trên RTX PRO 5000 (24 lượt dev VIVOS), hệ số thời gian
+thực (thời gian xử lý chia thời lượng âm thanh) tăng từ 0,130 với OA cố định lên 0,310 với Conf-OA. Phép đo tính cả chuỗi xử lý
+khi đã nạp mô hình và chạy lượt đầu. Conf-OA cần ba lần nhận dạng mỗi câu, còn OA cố định cần một lần.
 
 === Kết hợp hay chọn hẳn một tín hiệu? <sec-select>
 
 Trong thí nghiệm chính, Conf-Switch (chọn đầu vào có confidence cao hơn) làm WER cao hơn OA cố định ở Whisper-small
 (+1,21 pp [0,54; 1,95]) và wav2vec2 với lưới mịn hậu nghiệm (+1,23 pp [0,77; 1,72]). Với Whisper-large-v3, kết quả gộp
 bảy điều kiện chưa rõ (+0,34 pp [−0,39; +0,88]), nhưng ở lần giải mã bổ sung 0 dB, hiệu là +1,44 pp [0,80; 2,18].
-Ngay cả khi dùng bản chép tham chiếu để luôn chọn đầu vào ít lỗi hơn, wav2vec2 vẫn có WER cao hơn OA cố định
-1,93 pp [0,98; 2,86] trong lần giải mã 0 dB. Kết hợp có thể tạo ra bản chép tốt hơn những gì đạt được bằng cách chỉ
+Ngay cả khi dùng bản chép tham chiếu để luôn chọn đầu vào ít lỗi hơn (oracle chọn đầu vào, mục @sec-conf-limits), wav2vec2 vẫn có WER cao hơn
+OA cố định 1,93 pp [0,98; 2,86] trong lần giải mã 0 dB. Kết hợp có thể tạo ra bản chép tốt hơn những gì đạt được bằng cách chỉ
 chọn giữa hai đầu vào. @sec-conf-limits[Mục] dùng các oracle để tìm hiểu giới hạn của việc suy trọng số từ hai đầu vào.
 
 == Đánh giá trên tiếng Việt và bản thu thực <sec-transfer>
@@ -108,11 +107,12 @@ cho thấy OA cố định vẫn giảm lỗi gộp so với tín hiệu gốc t
     CHiME-6 có 75 lượt nói đơn đã cắt theo mốc tham chiếu từ hai phiên thu thực.],
 ) <transfer-results>
 
-*VIVOS.* Nhóm pha nhiễu trắng hoặc cộng trực tiếp tạp âm nguồn điểm từ RIRS vào tiếng đọc @vivos @rirs. Chỉ tăng cường làm tăng lỗi với nhiễu trắng nhưng giảm lỗi với
-nhiễu điểm. Với nhiễu điểm, OA cố định chưa cho lợi thế rõ so với chỉ tăng cường. Kết quả gộp của OA cố định giảm 2,03 pp [0,69; 3,77] so với tín hiệu gốc. Conf-OA giảm thêm 0,47 pp [0,05; 0,88],
-tương ứng 9 lỗi trên 1.920 token. Chênh lệch theo CER chưa rõ. Khi giải mã lại bằng Whisper gốc của OpenAI, lợi ích theo token nhỏ hơn 0,42 pp
-[0,10; 0,77] theo so sánh ghép cặp giữa hai cấu hình (#link(<app-protocol>)[Phụ lục B]). Trong chẩn đoán hậu nghiệm,
-OA với trọng số trung bình từ dev tiếng Việt giảm được 8 trong số 9 lỗi đó (@ablation-constant). Kết quả phụ thuộc bộ dữ liệu và cách pha nhiễu, nên không cô lập được ảnh hưởng của ngôn ngữ.
+*VIVOS.* Nhóm pha nhiễu trắng hoặc cộng trực tiếp tạp âm nguồn điểm từ RIRS vào tiếng đọc @vivos @rirs. Chỉ tăng cường làm tăng lỗi với
+nhiễu trắng nhưng giảm lỗi với nhiễu điểm, và với nhiễu điểm OA cố định chưa hơn chỉ tăng cường rõ rệt. Gộp hai nhiễu, OA cố định giảm
+2,03 pp [0,69; 3,77] so với tín hiệu gốc, và Conf-OA giảm thêm 0,47 pp [0,05; 0,88], tương ứng 9 lỗi trên 1.920 token; chênh lệch theo
+CER chưa rõ. Khi giải mã lại bằng Whisper gốc của OpenAI, lợi ích thêm này nhỏ hơn 0,42 pp [0,10; 0,77]
+(#link(<app-protocol>)[Phụ lục B]), và OA với trọng số trung bình từ dev tiếng Việt giảm được 8 trong 9 lỗi đó (@ablation-constant).
+Kết quả phụ thuộc bộ dữ liệu và cách pha nhiễu, nên không tách riêng được ảnh hưởng của ngôn ngữ.
 
 *CHiME-6.* Nhóm lấy một kênh từ mảng micro tham chiếu của mỗi phòng và chọn các lượt không có người khác nói trong vùng
 ±250 ms quanh lượt cần chép @chime6. Cả hai cách kết hợp giảm WER so với tín hiệu gốc ở cả sáu tổ hợp phiên–phòng, nhưng
@@ -121,9 +121,8 @@ Giao thức này không đánh giá việc chép và gán lời trong hội tho�
 
 == Demo <sec-demo>
 
-Tab A của ứng dụng Gradio (thư mục `demo/`) cho nghe âm thanh và đối chiếu bản chép của bốn phương án với tham chiếu.
-Người xem chọn cùng một câu VIVOS rồi chuyển giữa hai điều kiện 0 dB. Với nhiễu trắng, cả hai cách kết hợp đều chép đúng
-cụm «Chú bộ đội» và giảm từ 5 xuống 3 lỗi trên 14 token so với tín hiệu gốc. Với nhiễu điểm RIRS, chỉ tăng cường cho bản chép ít
-lỗi nhất, còn kết hợp làm tăng lỗi. Thanh trọng số cho biết hệ số nhân biên độ của mỗi waveform.
-Ứng dụng phát lại âm thanh và kết quả đã lưu. Hai tình huống được chọn để minh họa hai chiều tác động trên cùng một
-câu.
+Tab A của ứng dụng Gradio (thư mục `demo/`) cho nghe âm thanh và đối chiếu bản chép của bốn phương án với tham chiếu, trên cùng một câu
+VIVOS ở hai điều kiện 0 dB. Với nhiễu trắng, cả hai cách kết hợp chép đúng cụm «Chú bộ đội» và giảm từ 5 xuống 3 lỗi trên 14 token so với
+tín hiệu gốc. Với nhiễu điểm RIRS, chỉ tăng cường cho bản chép ít lỗi nhất, còn kết hợp làm tăng lỗi. Thanh trọng số cho biết hệ số
+nhân biên độ của mỗi waveform. Ứng dụng phát lại âm thanh và kết quả đã lưu; hai tình huống được chọn để minh họa hai chiều tác động,
+không đại diện cho toàn tập.

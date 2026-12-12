@@ -18,25 +18,28 @@ dạng @conf. Câu hỏi của nhóm là: _vì sao kết hợp hai tín hiệu g
 Nhóm cài đặt lại OA và Conf-OA mà không huấn luyện thêm mô hình nào. Thí nghiệm chính dùng Speech Robust Bench tiếng Anh với ba bộ
 nhận dạng, chọn tham số trên dev và chấm trên người nói test khác dev; tiếng Việt (VIVOS) và bản thu thực (CHiME-6) chỉ để kiểm tra
 chuyển điều kiện. Một trọng số cố định chọn trên dev đã cho WER thấp hơn cả tín hiệu gốc lẫn tín hiệu đã tăng cường (với wav2vec2,
-nhờ lưới bổ sung hậu nghiệm), còn trọng số theo câu từ confidence chưa cho thêm lợi ích nhất quán mà phải nhận dạng gấp ba lần. Từ
+nhờ lưới bổ sung hậu nghiệm), còn trọng số theo câu từ confidence chưa cho thấy lợi ích thêm rõ rệt mà phải nhận dạng gấp ba lần. Từ
 đó nhóm đề xuất, nhưng chưa kiểm chứng, cách chọn trọng số theo lỗi ước lượng của chính các tín hiệu kết hợp. @sec-survey là tổng
 quan, @sec-method phương pháp, @sec-exp thực nghiệm và demo, @sec-analysis phân tích và đề xuất, @sec-conclusion kết luận.
 
 = Tổng quan nghiên cứu <sec-survey>
 
-== Nhiễu và chỉ số đánh giá
+== Điều kiện âm học bất lợi và chỉ số đánh giá
 
-=== Các dạng nhiễu <sec-noise>
+=== Các hiện tượng âm học <sec-noise>
 
-Báo cáo hiểu _nhiễu_ theo nghĩa rộng: mọi thành phần mà micro thu được ngoài lời của người nói đích, tức người có lời cần chép.
-Với một micro, tín hiệu thu được có thể viết là
+Tín hiệu micro thu được chứa nhiều hơn lời của người nói đích, tức người có lời cần chép. Với một micro, mô hình thường dùng là
 
 $ y(t) = (h * s)(t) + sum_(k=1)^K (g_k * v_k)(t) + n(t), $ <eq-degraded>
 
 trong đó $s$ là tiếng nói sạch của người nói đích, $v_k$ là lời của $K$ người nói khác, $n$ là tạp âm môi trường, $h$ và $g_k$ là
 đáp ứng xung từ từng người nói đến micro, còn $*$ là phép tích chập. Đây là dạng mở rộng của mô hình "tích chập cộng nhiễu" mà
-Li và cộng sự dùng để tổng quan ASR bền với nhiễu @li2014. Mỗi số hạng ứng với một dạng nhiễu ở @acoustic-conditions. Bản thu thực thường có cả ba cùng lúc: CHiME-6 thu các bữa tiệc tại nhà bằng micro đặt xa, nên vừa có tạp âm
-sinh hoạt, vừa có vang phòng, vừa có người nói chồng @chime6.
+Li và cộng sự dùng để tổng quan ASR bền với nhiễu @li2014. Ba số hạng không cùng bản chất. Tạp âm là một tín hiệu độc lập được cộng
+vào. Vang không thêm tín hiệu nào: nó biến đổi chính lời nói $s$ khi đi qua đáp ứng âm học của phòng. Người nói khác là một nguồn
+tiếng nói thứ hai cùng dải phổ. Báo cáo gọi chung là _điều kiện âm học bất lợi_; trong tiêu đề, "nhiễu" nói về cả ba hiện tượng,
+còn ở phần phân tích sâu, "nhiễu" chỉ tạp âm cộng $n$. Bản thu thực thường có cả ba cùng lúc: CHiME-6 thu các bữa tiệc tại nhà bằng
+micro đặt xa, nên vừa có tạp âm sinh hoạt, vừa có vang phòng, vừa có người nói chồng @chime6. Mỗi hiện tượng được minh họa ở
+@acoustic-conditions.
 
 *Tạp âm môi trường* ($n$) là âm từ các nguồn không phải lời cần chép, như quạt, xe cộ, nhạc hay tiếng ồn quán ăn. Tạp âm cộng
 thẳng vào tín hiệu nên còn gọi là nhiễu cộng. Tạp âm dừng như quạt hay nhiễu trắng có phổ gần như không đổi theo thời gian; tạp
@@ -59,7 +62,7 @@ câu. Mức lấn át được mô tả bằng tỷ số tín hiệu trên can n
 tạp âm nằm ở chỗ lời có nghe rõ và có cần chép hay không: babble gồm nhiều giọng xa, không nghe rõ lời, nên được xem là tạp âm.
 Trong hội thoại, mỗi người lần lượt là người nói đích, nên đầu ra cần là bản chép của từng người, kèm thời điểm (@sec-multi[mục]).
 
-Vì ba dạng nhiễu làm hỏng thông tin theo những cách khác nhau, mỗi hướng ở @sec-world[mục] nhắm tới một hoặc vài số hạng của
+Vì ba hiện tượng làm hỏng thông tin theo những cách khác nhau, mỗi hướng ở @sec-world[mục] nhắm tới một hoặc vài số hạng của
 @eq-degraded. Phần phân tích sâu chỉ xét tạp âm với một người nói đích (@eq-signal); vang và lời nói chồng chỉ xuất hiện khi thử chuyển
 sang bản thu thực.
 
@@ -83,22 +86,24 @@ Các chỉ số tín hiệu đo những khía cạnh khác: SI-SDR đo độ tru
 == Các hướng nghiên cứu trên thế giới <sec-world>
 
 Nhóm khảo sát cơ sở dữ liệu học thuật và kỷ yếu, tập trung vào công bố từ 2024 đến tháng 11/2026 cùng một số công trình nền
-tảng, và xếp các phương pháp thành sáu hướng theo vị trí can thiệp trong hệ thống (@pipeline). Các hướng có thể kết hợp với nhau,
-và một dạng suy giảm cũng có thể xử lý ở nhiều vị trí. Số liệu trích dưới đây giữ nguyên giao thức của từng bài và không dùng để xếp
+tảng. Để so sánh, nhóm hình dung ASR là một chuỗi: âm thanh, biểu diễn âm học, mô hình nhận dạng, rồi bản chép. Các phương pháp
+được xếp thành sáu hướng theo vị trí và cách can thiệp vào chuỗi này (@pipeline), không phải sáu nhóm loại trừ nhau: các hướng có
+thể kết hợp, và một dạng suy giảm cũng có thể xử lý ở nhiều vị trí. Số liệu trích dưới đây giữ nguyên giao thức của từng bài và không dùng để xếp
 hạng giữa các bài. Năm công trình RobustGER, CAV2vec (ICLR), DSUTA (EMNLP), SSA và HuBERT-VIC (Interspeech) được công bố tại hội
 nghị hạng A\* hoặc A theo #link("https://portal.core.edu.au/conf-ranks/")[xếp hạng ICORE 2026], đáp ứng tiêu chí của môn học.
 
 #figure(
   image("figures/asr-interventions.svg", width: 88%),
-  caption: [Vị trí can thiệp của sáu hướng, đánh số (1)–(6) theo thứ tự các tiểu mục bên dưới. Mũi tên liền là luồng suy luận; mũi
-    tên đứt là tác động hoặc thông tin bổ trợ. Khối xanh lá được thêm vào đường suy luận; khối màu be tác động ngoài đường suy luận
+  caption: [Vị trí can thiệp của sáu hướng, đánh số (1)–(6) theo thứ tự các tiểu mục bên dưới. Mũi tên liền là luồng nhận dạng; mũi
+    tên đứt là tác động hoặc thông tin bổ trợ. Khối xanh lá được thêm vào chuỗi nhận dạng; khối màu be tác động ngoài chuỗi nhận dạng
     (huấn luyện, thích nghi, cảm biến). Sơ đồ do nhóm tổng hợp từ các công trình trong mục này.],
 ) <pipeline>
 
 === Phục hồi tín hiệu một luồng
 
 Hướng này giữ bộ nhận dạng và đặt bộ phục hồi phía trước; vấn đề chung là bộ phục hồi không được phá hỏng thông tin mà ASR
-cần. Các công trình khác nhau ở biểu diễn tín hiệu mà chúng can thiệp (@representations).
+cần. Các công trình khác nhau ở biểu diễn mà chúng phục hồi: waveform, đặc trưng log-Mel mà bộ nhận dạng dùng, hoặc một tổng có
+trọng số của tín hiệu gốc và tín hiệu đã tăng cường (@representations).
 
 #figure(
   placement: auto,
@@ -111,11 +116,12 @@ cần. Các công trình khác nhau ở biểu diễn tín hiệu mà chúng can
 
 _Decoupled Monaural Robust ASR_ huấn luyện riêng bộ phục hồi waveform và bộ nhận dạng, nên có thể thay bộ phục hồi mà không huấn
 luyện lại cả chuỗi. Trên CHiME-2, TF-CrossNet kết hợp WRConformer học không thêm nhiễu đạt WER trung bình 5,6%, so với 9,2% của
-WRConformer học trực tiếp trên dữ liệu nhiễu (Bảng 4) @monodecouple. CleanMel bỏ bước tái tạo waveform: mạng dự đoán log-Mel sạch và
-đưa thẳng vào ASR. Với cùng E-Branchformer trên CHiME-4 thu thực một kênh, WER giảm từ 13,1% xuống 7,7% (Bảng VI); đi qua vocoder để
-tạo lại waveform có thể làm tăng lỗi (Bảng VIII). Cái giá là phải khớp giao diện đặc trưng của ASR @cleanmel. OA và Conf-OA can thiệp
-lúc suy luận: cộng lại một phần tín hiệu gốc vào tín hiệu đã tăng cường để giữ lại thông tin bị bộ tăng cường làm mất @ochiai2024
-@conf. Cách này không cần huấn luyện nhưng phụ thuộc cặp bộ tăng cường–bộ nhận dạng: trong bài Conf-OA, với GR-KAN MP-SENet, WER sau
+WRConformer học trực tiếp trên dữ liệu nhiễu (Bảng 4) @monodecouple. CleanMel bỏ bước tái tạo waveform: mạng nhận phổ STFT của tín hiệu nhiễu, dự đoán log-Mel sạch và
+đưa thẳng vào ASR, nên bộ nhận dạng không phải trích đặc trưng lại từ waveform. Với cùng E-Branchformer trên CHiME-4 thu thực một kênh, WER giảm từ 13,1% xuống 7,7% (Bảng VI); đi qua vocoder để
+tạo lại waveform có thể làm tăng lỗi (Bảng VIII). Cái giá là phải khớp giao diện đặc trưng của ASR @cleanmel. OA can thiệp
+lúc suy luận: cộng lại một phần tín hiệu gốc vào tín hiệu đã tăng cường để giữ lại thông tin bị bộ tăng cường làm mất. Iwamoto và
+cộng sự đưa cách này vào ASR @artifacts, Ochiai và cộng sự phân tích tiếp và chọn trọng số trên tập phát triển @ochiai2024, còn
+Conf-OA chọn trọng số theo từng câu @conf. Cách này không cần huấn luyện nhưng phụ thuộc cặp bộ tăng cường–bộ nhận dạng: trong bài Conf-OA, với GR-KAN MP-SENet, WER sau
 khi kết hợp (5,86%) thấp hơn tín hiệu gốc (6,48%), còn khi thay bằng Demucs thì cao hơn (6,60%) (Bảng 1–2) @conf.
 
 MossFormerGAN trong ClearerVoice-Studio nâng STOI trên DNS-2020 từ 91,52% lên 98,05% @clearer, nhưng đó là độ dễ hiểu chứ không phải
@@ -210,7 +216,7 @@ Mega-ASR, PixIT và CleanMel nằm ở #link(<app-c>)[Phụ lục C].
 
 == Nghiên cứu và tài nguyên tại Việt Nam
 
-Bằng chứng trực tiếp về ASR tiếng Việt trong nhiễu còn ít. Nguyễn Thu Phương và cộng sự (Đại học Thái Nguyên, BIVA) huấn luyện
+Trong phạm vi khảo sát, bằng chứng trực tiếp về ASR tiếng Việt trong nhiễu còn ít. Nguyễn Thu Phương và cộng sự (Đại học Thái Nguyên, BIVA) huấn luyện
 hệ lai TDNN–LSTM trên 200 giờ tiếng sạch, bổ sung nhiễu thu trong nước và gán nhãn riêng cho vùng chỉ có nhiễu. Trên VIVOS-noise
 5 dB, WER giảm từ 38,02% (học sạch) xuống 25,90% khi thêm dữ liệu nhiễu và 23,10% khi thêm nhãn nhiễu; phần lớn cải thiện đến
 từ tăng cường dữ liệu, còn nhãn nhiễu làm WER trên VLSP 2018 tăng nhẹ (5,45% lên 5,65%) (Bảng 1) @vietnoise. Kết quả thuộc
@@ -222,6 +228,6 @@ vào dữ liệu tinh chỉnh nhưng không đối chứng có/không nhiễu @p
 Về tài nguyên, PhoWhisper và PhoASR cung cấp mô hình ASR tiếng Việt mạnh; trên tập kiểm thử tinh lọc của PhoASR,
 PhoASR-whisper-small đạt 8,20% WER sau chuẩn hóa, so với 8,97% của PhoWhisper-small (Bảng 6) @phoasr. Đây là hiệu năng chung,
 không phải độ bền theo SNR hay vang. VIVOS gồm tiếng đọc thu trong môi trường yên tĩnh, phù hợp làm nguồn sạch để pha nhiễu có
-kiểm soát @vivos. Như vậy, nghiên cứu trong nước tập trung vào dữ liệu huấn luyện và khớp miền; tác động của bộ tăng cường lên
-ASR tiếng Việt hiện đại chưa được đo có kiểm soát. Nhóm dùng VIVOS để kiểm tra xem kết luận rút ra trên tiếng Anh có giữ khi
+kiểm soát @vivos. Như vậy, nghiên cứu trong nước tập trung vào dữ liệu huấn luyện và khớp miền; trong phạm vi khảo sát, nhóm chưa
+tìm thấy phép đo có kiểm soát tác động của bộ tăng cường lên ASR tiếng Việt hiện đại. Nhóm dùng VIVOS để kiểm tra xem kết luận rút ra trên tiếng Anh có giữ khi
 chuyển sang tiếng Việt hay không (@sec-transfer[mục]).

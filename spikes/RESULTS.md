@@ -393,3 +393,23 @@ Resources (observed, nvidia-smi/torch peak): MossFormerGAN 4.45 GB torch-alloc p
 
 ## Appendix B. Artifact paths
 Code: spikes/*.py|sh (index in spikes/INDEX.md). Manifests: data/silver/manifest.jsonl (+ manifest_enh_*.jsonl), data/silver/{vbd,real_vi,ami,sparselibrimix,compound,compound_single}/manifest.jsonl, data/silver/nemo_in/*.jsonl, data/silver/mega_items.jsonl (on the VM; rebuilt by spikes/mega_items.py). Audio outputs: data/silver/enh/<model>/, data/silver/cleanmel/{wav,real_wav}/, data/silver/sep/, data/silver/pixit*/, data/silver/unise_*/, data/silver/vitw/ (VM only). Predictions/metrics: data/gold/asr, data/gold/confoa (raw/enh/fused decodes, controls, conf_audit), data/gold/w2v, data/gold/ms (+ metrics/, semer/), data/gold/nemo and nemo_local (SegLST + RTTM), data/gold/cleanmel, data/gold/robustger, data/gold/mega.
+
+## 18. CleanMel motion feasibility (2026-12-12)
+
+**Observed on Google Colab CPU.** Six Track D development utterances passed the renderer
+checks. At 0 m/s, relative waveform RMSE against convolution by the frozen impulse response was
+at most 5.9 × 10⁻¹¹. At 1.5 m/s, the 5 ms geometry grid differed from a samplewise grid by
+at most 2.2 × 10⁻⁵ relative RMSE. Moving and static renderings differed by 0.35–0.46 relative
+RMSE. Across 24 frozen poses, direct-to-reverberant ratio (DRR) was −1.82 to −1.55 dB and T20
+(extrapolated to 60 dB) was 0.4495–0.4498 s.
+
+The acoustic checks pass for this first-order reflection model. The aggregate waveform difference
+checks that motion reaches the renderer. It measures neither ASR performance nor similarity to a
+real moving-source recording. Run `python spikes/cleanmel_motion.py` from a Colab checkout with
+the original Track D clean clips and manifest. The per-utterance checks are in
+`data/gold/cleanmel/motion_spike.json`. The [Track D follow-up](../experiments/D_cleanmel/motion/RESULTS.md)
+records the downstream test.
+
+**Inference smoke on Colab T4.** The Track D offline L-map and ESPnet REVERB decoded
+both raw audio and direct enhanced Mel for all 12 inputs from two development utterances.
+The pilot checks coverage of the six conditions. The test split provides the estimate of gain.

@@ -60,6 +60,19 @@ Cả hai cách trộn thấp hơn âm thô ở cả sáu tổ hợp nhà và ph�
 theo phòng và nhà. Kết quả mô tả hai phiên thu với biên lượt nói từ chú giải, nên phạm vi là nhận
 dạng trong các đoạn đã biết, còn giao thức challenge chấm hội thoại đầy đủ.
 
+## D · Chuyển động của người nói
+
+Thử nghiệm ngày 12/12/2026 trên Google Colab dùng lại 84 câu LibriSpeech của 28 người nói,
+checkpoint CleanMel L-map và ESPnet REVERB nhận Mel trực tiếp. Mỗi câu được mô phỏng ở
+0, 0,5 và 1,5 m/s, giữ khoảng cách 1,5 m, RT60 khoảng 0,45 s và cùng tín hiệu nhiễu ở 0 dB
+SNR. Phép chạy còn có đối chứng chỉ có vang phòng.
+
+CleanMel giảm WER ở cả sáu điều kiện. Với nhiễu 0 dB, mức giảm WER lần lượt là
+50,83, 43,75 và 47,06 điểm phần trăm ở ba tốc độ. So với đứng yên, mức giảm WER ở 0,5 m/s
+thấp hơn 7,07 điểm (KTC 95% [−10,30 đến −3,88]). Các khoảng tin cậy của chênh lệch còn lại
+đều chứa 0. Phạm vi bằng chứng là mô phỏng chuyển động ở khoảng cách cố định trong một phòng.
+[Báo cáo thí nghiệm](../experiments/D_cleanmel/motion/RESULTS.md)
+
 ## Nguồn đối chiếu trong checkout thí nghiệm
 
 Các đường dẫn trỏ sang checkout gốc `MTH076-Noise-Robust-ASR`. Các tệp thí nghiệm cần được lưu cùng
@@ -69,3 +82,5 @@ cấu hình và kết quả sau khi chốt nhánh.
 - B · `experiments/B_mega_asr/RESULTS.md` và `data/gold/B/{metrics,replay_metrics,drift_gpu}.json`.
 - C · `experiments/C_pixit/RESULTS.md`, `experiments/C_pixit/vi_transfer/redirect/RESEARCH_EVIDENCE.md` và `data/gold/C/{metrics_main,metrics_confirm,metrics_rirs5}.json`.
 - D · `experiments/D_cleanmel/RESULTS.md` và `data/gold/D/{metrics_main_all,abl_metrics,mech}.json`.
+  Đối chứng chuyển động dùng `experiments/D_cleanmel/motion/RESULTS.md` và
+  `data/gold/D/motion/test/{metrics,audit}.json`.
