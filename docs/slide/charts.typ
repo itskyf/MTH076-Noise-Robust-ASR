@@ -68,3 +68,37 @@
   h(5pt)
   text(weight:"semibold",fill:color,value)
 }
+
+
+// Biểu đồ hai điểm: mỗi hàng (nhãn, a, b, chữ a, chữ b, màu a, màu b, ghi chú). Hàng một phần tử là tiêu đề nhóm.
+#let dumbbell(rows, xmin, xmax, ticks, lw: 150pt, pw: 300pt, nw: 150pt, rh: 28pt, ngap: 10pt, axis: none) = {
+  let W = lw + pw + nw
+  let n = rows.len()
+  let H = n * rh + 24pt + (if axis != none { 18pt } else { 0pt })
+  let px(v) = lw + (v - xmin) / (xmax - xmin) * pw
+  block(width: W, height: H, {
+    for t in ticks {
+      place(top + left, dx: px(t), dy: 0pt, line(start: (0pt, 0pt), end: (0pt, n * rh), stroke: (paint: rgb("#e3e3e3"), thickness: 0.6pt)))
+      place(top + left, dx: px(t) - 16pt, dy: n * rh + 3pt, box(width: 32pt, align(center, text(size: 13pt, fill: ink2)[#str(t).replace("-", "−")])))
+    }
+    if axis != none { place(top + left, dx: lw, dy: n * rh + 21pt, box(width: pw, align(center, text(size: 13pt, fill: ink2, axis)))) }
+    for (i, r) in rows.enumerate() {
+      let y = i * rh + rh / 2
+      if r.len() == 1 {
+        place(top + left, dx: 0pt, dy: y - 8pt, text(size: 14pt, weight: "bold", fill: ink, r.at(0)))
+      } else {
+        let (label, a, b, sa, sb, ca, cb, note) = r
+        let lo = calc.min(a, b)
+        let hi = calc.max(a, b)
+        place(top + left, dx: 0pt, dy: y - 8pt, box(width: lw - 6pt, text(size: 14pt, fill: ink, label)))
+        place(top + left, dx: px(lo), dy: y, line(length: px(hi) - px(lo), stroke: 3pt + rgb("#c9d3df")))
+        place(top + left, dx: px(a) - 6pt, dy: y - 6pt, circle(radius: 6pt, fill: ca, stroke: none))
+        place(top + left, dx: px(b) - 6pt, dy: y - 6pt, circle(radius: 6pt, fill: cb, stroke: none))
+        let (sl, cl, sh, ch) = if a < b { (sa, ca, sb, cb) } else { (sb, cb, sa, ca) }
+        place(top + left, dx: px(lo) - 50pt, dy: y - 8pt, box(width: 42pt, align(right, text(size: 13pt, weight: "semibold", fill: cl, sl))))
+        place(top + left, dx: px(hi) + 9pt, dy: y - 8pt, text(size: 13pt, weight: "semibold", fill: ch, sh))
+        place(top + left, dx: lw + pw + ngap, dy: y - 8pt, text(size: 14pt, fill: ink, note))
+      }
+    }
+  })
+}
