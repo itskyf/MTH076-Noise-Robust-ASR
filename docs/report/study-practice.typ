@@ -9,7 +9,7 @@ quả này xuất hiện khi dùng lưới bổ sung hậu nghiệm. Xu hướng
 các lượt nói đơn từ hai phiên CHiME-6. Phép phân rã và DSA cho thấy giảm artifact có thể giúp giải thích lợi ích đó,
 với mức độ phụ thuộc vào năng lượng và loại nhiễu (@sec-mechanism[mục]).
 
-Conf-OA chưa cho thấy lợi ích tăng thêm nhất quán so với OA cố định đã hiệu chỉnh, trong khi cần ba lần nhận dạng mỗi
+Conf-OA chưa cho thấy lợi ích thêm rõ rệt so với OA cố định đã hiệu chỉnh, trong khi cần ba lần nhận dạng mỗi
 câu. Nghiên cứu dùng một bộ tăng cường chính, 27 người nói test SRB với nhiễu tổng hợp, và hai phép kiểm tra chuyển
 điều kiện có quy mô nhỏ. Trong phạm vi này, trọng số cố định chọn trên dev là mốc so sánh cho phương án thích nghi.
 Đề xuất ở @sec-proposal[mục] chuyển sang ước lượng lỗi của các bản chép ứng viên và cần được đánh giá trên người nói

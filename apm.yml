@@ -17,7 +17,6 @@ devDependencies:
     - apcamargo/typst-skills/touying-author#main
     - googlecolab/google-colab-cli/skills/colab-operator#v0.8.0
     - lucifer1004/claude-skill-typst#main
-    - anhnx000/viet-nhu-nguoi#2.28.1
     - longhang2004/vietnamese-humanizer/skills/humanizer-vi
   # mcp:
   #   - name: zai-mcp-server

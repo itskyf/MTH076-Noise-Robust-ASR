@@ -30,7 +30,6 @@
 #include "study-method.typ"
 #include "study-results.typ"
 
-#pagebreak(weak: true)
 #include "study-analysis.typ"
 #include "study-practice.typ"
 #include "appendix.typ"
