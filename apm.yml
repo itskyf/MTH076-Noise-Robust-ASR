@@ -17,32 +17,34 @@ devDependencies:
     - apcamargo/typst-skills/touying-author#main
     - googlecolab/google-colab-cli/skills/colab-operator#v0.8.0
     - lucifer1004/claude-skill-typst#main
-  mcp:
-    - name: zai-mcp-server
-      registry: false
-      transport: stdio
-      command: npx
-      args:
-        - --yes
-        - "@z_ai/mcp-server@latest"
-      env:
-        Z_AI_API_KEY: ${Z_AI_API_KEY}
-        Z_AI_MODE: ZAI
-    - name: web-search-prime
-      registry: false
-      transport: http
-      url: https://api.z.ai/api/mcp/web_search_prime/mcp
-      headers:
-        Authorization: Bearer ${Z_AI_API_KEY}
-    - name: web-reader
-      registry: false
-      transport: http
-      url: https://api.z.ai/api/mcp/web_reader/mcp
-      headers:
-        Authorization: Bearer ${Z_AI_API_KEY}
-    - name: zread
-      registry: false
-      transport: http
-      url: https://api.z.ai/api/mcp/zread/mcp
-      headers:
-        Authorization: Bearer ${Z_AI_API_KEY}
+    - anhnx000/viet-nhu-nguoi#2.28.1
+    - longhang2004/vietnamese-humanizer/skills/humanizer-vi
+  # mcp:
+  #   - name: zai-mcp-server
+  #     registry: false
+  #     transport: stdio
+  #     command: npx
+  #     args:
+  #       - --yes
+  #       - "@z_ai/mcp-server@latest"
+  #     env:
+  #       Z_AI_API_KEY: ${Z_AI_API_KEY}
+  #       Z_AI_MODE: ZAI
+  #   - name: web-search-prime
+  #     registry: false
+  #     transport: http
+  #     url: https://api.z.ai/api/mcp/web_search_prime/mcp
+  #     headers:
+  #       Authorization: Bearer ${Z_AI_API_KEY}
+  #   - name: web-reader
+  #     registry: false
+  #     transport: http
+  #     url: https://api.z.ai/api/mcp/web_reader/mcp
+  #     headers:
+  #       Authorization: Bearer ${Z_AI_API_KEY}
+  #   - name: zread
+  #     registry: false
+  #     transport: http
+  #     url: https://api.z.ai/api/mcp/zread/mcp
+  #     headers:
+  #       Authorization: Bearer ${Z_AI_API_KEY}
