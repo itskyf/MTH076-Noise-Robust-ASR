@@ -2,6 +2,9 @@
 
 Labels used throughout: **observed** (this track's runs), **diagnostic** (uses clean references), **paper-reported**, **hypothesis**, **adapted protocol**.
 
+The later [speaker-motion experiment](motion/RESULTS.md) reuses the LibriSpeech test split and
+direct-Mel ESPnet path to compare stationary and moving sources on Google Colab.
+
 ## 1. Research problem and scientific basis
 
 **Question.** What are the benefits and limitations of restoring acoustic features (enhanced log-Mel) directly, instead of reconstructing a waveform for ASR? How do CleanMel and CleanMel+ approach this?
